@@ -175,7 +175,7 @@ body.drone #tickets{opacity:.45}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="12. 12. 2026">build 101</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -213,8 +213,10 @@ body.drone #tickets{opacity:.45}
 <div class="ov hidden" id="games">
   <div class="card"><h2 data-t="games">Režimy</h2>
     <div class="glist">
-      <div class="gitem gsel"><b data-t="gBike">Motorka</b><span data-t="gBikeD"></span><div class="gch"><button id="gBusa" data-t="busa">Yamaha R1</button><button id="gEnduro" data-t="enduro">KTM 300 EXC</button><button id="gRallyCar" data-t="rallyB">Rallye auto</button><button id="gLR" data-t="lrB">Škoda 130 LR</button><button id="gFwd" data-t="fwdB">Civic Type R</button><button id="gHeliF" data-t="heli">Bell 505 Jet Ranger</button><button id="gHeliE" data-t="heliE">EC135 „Barča“</button></div></div>
+      <div class="gitem gsel"><b data-t="gBike">Motorka</b><span data-t="gBikeD"></span><div class="gch"><button id="gBusa" data-t="busa">Yamaha R1</button><button id="gEnduro" data-t="enduro">KTM 300 EXC</button><button id="gRallyCar" data-t="rallyB">Rallye auto</button><button id="gLR" data-t="lrB">Škoda 130 LR</button><button id="gFwd" data-t="fwdB">Civic Type R</button><button id="gHeliF" data-t="heli">Bell 505 Jet Ranger</button><button id="gHeliE" data-t="heliE">EC135 „Barča“</button><button id="gHeliP" data-t="heli412">Bell 412</button></div></div>
       <div class="gitem gsel"><b data-t="gPizza">foodora</b><span id="gPizzaD"></span><small id="gPizzaB"></small><div class="gch"><button id="gScooter" data-t="scooter">Skútr</button><button id="gCar" data-t="carV">Auto</button></div></div>
+      <div class="gitem gsel"><b data-t="gChaseR">Útěk před policií</b><span data-t="gChaseRD"></span><div class="gch"><button id="gChFwd" data-t="fwdB">Civic Type R</button><button id="gChBusa" data-t="busa">Yamaha R1</button><button id="gChRally" data-t="rallyB">Lancer Evolution</button></div></div>
+      <div class="gitem gsel"><b data-t="gChaseC">Policejní hlídka</b><span data-t="gChaseCD"></span><div class="gch"><button id="gChCop" data-t="polCar">Škoda Octavia</button><button id="gChAir" data-t="heliP">Bell 412</button></div></div>
       <button class="gitem" id="gRally"><b data-t="gRally">Rallye</b><span id="gRallyD"></span><small id="gRallyB"></small></button>
       <button class="gitem" id="gMx"><b data-t="gMx">Motokros</b><span data-t="gMxD"></span><small id="gMxB"></small></button>
       <button class="gitem" id="gHill"><b data-t="gHill">Závod do vrchu Telnice</b><span id="gHillD"></span><small id="gHillB"></small></button>
@@ -251,7 +253,7 @@ const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSO
 
 /* ---------------- text ---------------- */
 const STR = {
- cs:{ctlBtn:'Ovládání vozidel',ctlPad:'Ovladač (gamepad)',ctlD:{v_car:'Auta',v_busa:'Yamaha R1',v_enduro:'KTM enduro',v_scooter:'Rozvoz',v_heli:'Vrtulníky',v_fly:'Volný let',space:'Mezerník',stick:'levá páčka',rstick:'pravá páčka',gas:'plyn',brake:'brzda, zpátečka',left:'vlevo',right:'vpravo',hbrake:'ruční brzda',nitro:'nitro',road:'na silnici',air:'do vzduchu',heli:'vrtulník',dest:'náhodný cíl',dlong:'delší cíl',map:'mapa',cam:'kamera, kapota',back:'pohled dozadu',time:'čas +1 h',beam:'dálková světla',lamp:'reflektor: normální, silný, vypnutý',ltu:'reflektor výš',ltd:'reflektor níž',ltp:'náklon reflektoru',help:'skrýt / ukázat nápovědu',eng:'motor: nastartovat / vypnout',modes:'režimy',opts:'nastavení',pause:'pauza',gasl:'plyn, předklon',brkl:'brzda, záklon',sigl:'levý blinkr',sigr:'pravý blinkr',tuck:'předklon, rychlost',leanb:'záklon, salto vzad',leanf:'předklon, salto vpřed',lspin:'vlevo, náklon',rspin:'vpravo, náklon',trick:'triky ve vzduchu',trickp:'ruční brzda, triky ve vzduchu',order:'další objednávka',cf:'cyklika vpřed',cb:'cyklika vzad',cl:'cyklika vlevo',cr:'cyklika vpravo',pl:'pedál vlevo',pr:'pedál vpravo',colu:'kolektiv nahoru',cold:'kolektiv dolů',sharp:'ostřeji',hover:'držet vis',land:'přistát',fwd:'vpřed',rev:'vzad',sl:'úkrok vlevo',sr:'úkrok vpravo',tl:'otočit vlevo',tr:'otočit vpravo',up:'nahoru',down:'dolů',fast:'rychle',landh:'přistát tady',steer:'řízení',wheeliep:'zpět wheelie, vpřed předklon',leanp:'zpět salto vzad, vpřed salto vpřed',spinp:'ve vzduchu náklon',cyc:'cyklika',ped:'pedály',flyp:'let',look:'rozhlížení',tip:'Šipky dělají totéž co W A S D.',tip_busa:'Plyn na šipce nahoru: W předklon (rychlost), S záklon (wheelie). Jen s W A S D: wheelie je W a S naráz.',tip_enduro:'Ve vzduchu: S záklon a salto vzad, W předklon a salto vpřed, A/D nakloní motorku a posune let do strany. Samotné F = heel clicker, s W superman, s S bez rukou, s A nac-nac, s D can-can. Na zemi drž plyn na šipce nahoru: W a hned S je odraz, S wheelie.',tip_heli:'Páka kolektivu zůstane, kde ji necháš (jde změnit v nastavení). Plný kolektiv zvedá nos a omezí náklon vpřed. V pádu ho přitáhni včas, těsně nad zemí už nepomůže.',tip_fly:'Šipky: vpřed, vzad a otáčení.',mouse:'Dvojklik zapne a vypne volný pohled myší, kolečko přiblíží.'},heliCrash:'Havárie! Nový vrtulník {h} čeká opodál na zemi',heliSave:'Zachráněno {m} m nad zemí!',heliSoft:'Zachráněno těsně nad zemí!',gMx:'Motokros',gMxD:'KTM 300 EXC a motokrosový areál u Chabařovic: obří skoky, salta a triky. Další skoky najdeš na polích po celé mapě.',mxBestIs:'Nejlepší skok: {p} b',onMx:'{b} · ve vzduchu W předklon / S záklon (salto), A/D náklon do stran, F + směr trik · Q/E blinkry · před dopadem srovnej motorku',onMxP:'{b} · ve vzduchu pravá páčka salto, levá náklon do stran, B + směr trik · pravá páčka vpřed a hned vzad odraz',mxJump:'{s} s · {d} m',mxPts:'{p} b',mxClean:'čistý dopad',mxBest:'rekord!',mxBack:'salto vzad',mxFront:'salto vpřed',mx_sup:'superman',mx_noh:'bez rukou',mx_nac:'nac-nac',mx_can:'can-can',mx_heel:'heel clicker',mxCannon:'Konec mapy, letíš zpátky!',gCol:'KOLEKTIV',gHover:'vis',opts:'Nastavení',optReset:'Obnovit',optMod:'S upravenou přilnavostí, výkonem nebo bez kolizí se časy rallye nezapisují.',optNoRec:'Upravené nastavení: čas se nezapisuje',o_grip:'Přilnavost',o_power:'Výkon motoru',o_brk:'Účinnost brzd',o_style:'Styl řízení',o_sens:'Citlivost řízení',o_rec:'Návrat do středu',o_boost:'Nitro',o_dtap:'Nitro dvojím stiskem plynu',o_col:'Citlivost kolektivu',o_colM:'Páka kolektivu',colStay:'Zůstává',colBack:'Vrací se do visu',o_clip:'Kolize',o_traf:'Hustota provozu',o_snd:'Zvuk',o_lang:'Jazyk',stSoft:'Jemný',stNorm:'Normální',stHard:'Ostrý',bHold:'Držet',bTog:'Přepínat',clipOn:'Zapnuté',clipOff:'Vypnuté (no clip)',sOn:'Zapnutý',sNoEng:'Bez motoru',sOff:'Vypnutý',wrecked:'Bouračka!',fellOff:'Spadl jsi!',lr:'Škoda 130 LR',fwd:'Civic Type R',rallyB:'Lancer Evolution · 4×4',lrB:'Škoda 130 LR · zadní náhon',fwdB:'Civic Type R · přední náhon',dFwd:'přední náhon',dRwd:'zadní náhon',dAwd:'4×4',gHill:'Závod do vrchu Telnice',gHillD:'Škoda 130 LR na skutečné trati EDDA Cupu: od mostku v Zadní Telnici serpentinami k horní hraně lesa, 2,8 km do kopce. Dvě jízdy, časy se sčítají.',hcGo:'ZAV Telnice · {n}. jízda · {d}',hcRun:'{n}. jízda',hcSum:'Součet',hcNext:'2. jízda',hcNew:'Nový závod',hcEnd1:'1. jízda v cíli',hcEnd2:'Závod dokončen',hcBest1:'Nejlepší jízda',hcBest2:'Nejlepší součet',gBike:'Volná jízda',gBikeD:'Projeď se po Ústí na motorce, v rallye autě nebo vrtulníkem. H kdykoli přesedneš do vrtulníku a zase přistaneš.',heliLand:'Přistát',onCar:'{b} · mezerník ruční brzda · V zpět do vzduchu · H vrtulník · N náhodný cíl',onCarP:'{b} · B ruční brzda · LB zpět do vzduchu · Y náhodný cíl',busa:'Yamaha R1',enduro:'KTM 300 EXC',scooter:'Skútr',carV:'Auto',quitBike:'Zpět do vzduchu',looped:'Přetočil ses! Moc velké wheelie',onBike:'{b} · plyn na šipkách, W předklon (rychlost), S záklon (wheelie) · Q/E blinkry · V zpět do vzduchu · H vrtulník · N náhodný cíl',onBikeP:'{b} · pravá páčka dozadu wheelie, dopředu rychlost · LB zpět do vzduchu · Y náhodný cíl',flyHelp:'VOLNÝ LET · W/S let · A/D do stran · Q/E otáčení · Shift/Z výška · F rychle · dvojklik volný pohled · Enter nebo V motorka tady · H vrtulník · G režimy',flyHelpT:'VOLNÝ LET · táhni prstem rozhlížení · ▲▼ výška · ✓ motorka tady',flyHelpP:'VOLNÝ LET · levá páčka let · pravá rozhlížení · RT/LT výška · RB rychle · A motorka tady',leanB:'ZÁKLON',leanF:'PŘEDKLON',freeFly:'Volný let',flyLand:'Na motorku',flyLandP:'Přistát',dest:'Cíl',destTo:'Jeď na {a}',destHint:'N jiný cíl · L délka jízdy',destHintP:'Y jiný cíl · ↑ délka jízdy',destArr:'Dorazil jsi: {a} · {t} · {d}',destLong:'Dlouhá jízda',destShort:'Krátká jízda',destLongOn:'Dlouhé jízdy: cíle 5 km a dál, kdekoli na mapě',destShortOn:'Krátké jízdy: cíle do 5 km',destNone:'Žádná adresa v dosahu',games:'Režimy',back:'Zpět',backExplore:'Prozkoumávat dál',quitGame:'Ukončit minihru',city:'Ústí nad Labem',gPizza:'foodora',gPizzaD:'Směna kurýra: vyzvedni jídlo v restauraci a doruč ho včas, dostaneš dýško. {n} skutečných restaurací z Ústí. Tab = další cíl.',gDrone:'Dronový závod',gDroneD:'Proleť dronem {n} obručemi nad místy Ústí co nejrychleji.',gRally:'Rallye',gRallyD:'Náhodná rychlostní zkouška po skutečných silnicích a polních cestách. Projeď všechny brány co nejrychleji, navigátor hlásí zatáčky.',gRallyB:'Dokončené zkoušky: {n}',rallyCar:'Lancer Evolution',rallyGo:'RZ {n}: {a} → {b} · {d}',rallyHelp:'RALLYE · šipky/WASD řízení · mezerník ruční brzda · Shift nitro · R zpět na trať · Esc pauza',gateN:'Brána {i}/{n}',gateOk:'Brána {i}/{n} · {t}',finR:'Zkouška dokončena',stAvg:'Průměr',nextStage:'Další zkouška',sameStage:'Znovu tuto',pnL:'vlevo',pnR:'vpravo',pnHair:'vracák',pnSharp:'ostrá',pnEasy:'mírně',pnFin:'cíl',pnThen:'pak',rallyNone:'Zkoušku se nepodařilo postavit, zkus znovu',rallySub:'Mistrovství: 12 stálých zkoušek po celé mapě, pro všechny stejných. Nejlepší časy jdou do žebříčku.',rallyRnd:'Náhodná zkouška',lbTitle:'Žebříček',lbNone:'Zatím žádný čas',lbOff:'Žebříček funguje v aplikaci Claude (přispěvatelé mohou zapisovat časy).',lbYou:'Tvůj čas {t}',lbTop:'Nejlepší: {n} {t}',driver:'Jezdec',bestTime:'Nejlepší čas: {t}',noBest:'Zatím bez rekordu',time:'Čas',ringN:'Obruč {i}/{n}',ringOk:'Obruč {i}/{n}!',hard:'Tvrdé dosednutí +5 s',finD:'Závod dokončen',again2:'Znovu',stTime:'Čas',stPen:'Trestné sekundy',stBest:'Nejlepší',newBest:'Nový rekord!',timeSkip:'Čas: {c}',hlOff:'Reflektor vypnutý',hlOn:'Reflektor zapnutý · I/K naklápí',hlHi:'Silný reflektor',lookOn:'Volný pohled: hýbej myší · dvojklik vypne',beamHi:'Dálková světla zapnuta',beamLo:'Dálková světla vypnuta',pizzaGo:'Směna kurýra začíná · nejdřív do restaurace, pak k zákazníkovi · Tab = další cíl',droneGo:'Leť k obruči 1 · Esc pauza',droneRace:'DRONOVÝ ZÁVOD · W/S let · A/D do stran · Q/E otáčení · Shift/Z výška · F rychle · dvojklik volný pohled · Esc pauza',droneRaceP:'DRONOVÝ ZÁVOD · levá páčka let · pravá rozhlížení · RT/LT výška · RB rychle · B pauza',droneRaceT:'DRONOVÝ ZÁVOD · táhni prstem rozhlížení · ▲▼ výška',sub:'Rozvážej jídlo po skutečném Ústí nad Labem. Ulice, domy, kopce i všech {n} adres podle skutečných map a laserového měření terénu.',
+ cs:{gChaseR:'Útěk před policií',gChaseRD:'Ujeďte hlídkám Policie ČR. Přibývají a po půl minutě přiletí vrtulník Bell 412. Zmizte jim z očí na 12 s.',gChaseC:'Policejní hlídka',gChaseCD:'Pronásledujte uprchlíka v Octavii (J: siréna), nebo ho sledujte z vrtulníku Bell 412, než ho hlídky zastaví.',polCar:'Škoda Octavia Policie',heliP:'Bell 412 Policie',heli412:'Bell 412 Policie',gChase:'Policejní honička',chSirOn:'Siréna a majáky zapnuty',chSirOff:'Siréna a majáky vypnuty',chGoRun:'Policie po vás jde! Ujeďte jim.',chGoCop:'Uprchlík v černém Civicu je před vámi – zastavte ho!',chGoAir:'Sledujte uprchlíka v černém Civicu, hlídky ho zastaví.',chHeliIn:'Přilétá policejní vrtulník',chSeen:'Zase vás vidí!',chLost:'Ztratili vás – teď se schovejte',chMore:'Přidává se další hlídka',chUnits:'Hlídky: {n}',chWanted:'Hledaný řidič',chNear:'nejbližší hlídka {d}',chLostT:'mimo dohled {s} s',chBust:'Zadržení',chEsc:'Únik',chDist:'uprchlík {d}',chSuspect:'Uprchlík',chTrack:'sledujete ho',chHp:'Poškození',chLostL:'Ztráta stopy',chTrackOn:'Máte ho!',chTrackOff:'Ztratili jste ho z dohledu',chEscaped:'Ujeli jste!',chBusted:'Zadrženi!',chArrest:'Zadržen!',chGone:'Uprchlík ujel',chTime:'Čas',chUnitsL:'Hlídek',ctlBtn:'Ovládání vozidel',ctlPad:'Ovladač (gamepad)',ctlD:{siren:'siréna (policie)',v_car:'Auta',v_busa:'Yamaha R1',v_enduro:'KTM enduro',v_scooter:'Rozvoz',v_heli:'Vrtulníky',v_fly:'Volný let',space:'Mezerník',stick:'levá páčka',rstick:'pravá páčka',gas:'plyn',brake:'brzda, zpátečka',left:'vlevo',right:'vpravo',hbrake:'ruční brzda',nitro:'nitro',road:'na silnici',air:'do vzduchu',heli:'vrtulník',dest:'náhodný cíl',dlong:'delší cíl',map:'mapa',cam:'kamera, kapota',back:'pohled dozadu',time:'čas +1 h',beam:'dálková světla',lamp:'reflektor: normální, silný, vypnutý',ltu:'reflektor výš',ltd:'reflektor níž',ltp:'náklon reflektoru',help:'skrýt / ukázat nápovědu',eng:'motor: nastartovat / vypnout',modes:'režimy',opts:'nastavení',pause:'pauza',gasl:'plyn, předklon',brkl:'brzda, záklon',sigl:'levý blinkr',sigr:'pravý blinkr',tuck:'předklon, rychlost',leanb:'záklon, salto vzad',leanf:'předklon, salto vpřed',lspin:'vlevo, náklon',rspin:'vpravo, náklon',trick:'triky ve vzduchu',trickp:'ruční brzda, triky ve vzduchu',order:'další objednávka',cf:'cyklika vpřed',cb:'cyklika vzad',cl:'cyklika vlevo',cr:'cyklika vpravo',pl:'pedál vlevo',pr:'pedál vpravo',colu:'kolektiv nahoru',cold:'kolektiv dolů',sharp:'ostřeji',hover:'držet vis',land:'přistát',fwd:'vpřed',rev:'vzad',sl:'úkrok vlevo',sr:'úkrok vpravo',tl:'otočit vlevo',tr:'otočit vpravo',up:'nahoru',down:'dolů',fast:'rychle',landh:'přistát tady',steer:'řízení',wheeliep:'zpět wheelie, vpřed předklon',leanp:'zpět salto vzad, vpřed salto vpřed',spinp:'ve vzduchu náklon',cyc:'cyklika',ped:'pedály',flyp:'let',look:'rozhlížení',tip:'Šipky dělají totéž co W A S D.',tip_busa:'Plyn na šipce nahoru: W předklon (rychlost), S záklon (wheelie). Jen s W A S D: wheelie je W a S naráz.',tip_enduro:'Ve vzduchu: S záklon a salto vzad, W předklon a salto vpřed, A/D nakloní motorku a posune let do strany. Samotné F = heel clicker, s W superman, s S bez rukou, s A nac-nac, s D can-can. Na zemi drž plyn na šipce nahoru: W a hned S je odraz, S wheelie.',tip_heli:'Páka kolektivu zůstane, kde ji necháš (jde změnit v nastavení). Plný kolektiv zvedá nos a omezí náklon vpřed. V pádu ho přitáhni včas, těsně nad zemí už nepomůže.',tip_fly:'Šipky: vpřed, vzad a otáčení.',mouse:'Dvojklik zapne a vypne volný pohled myší, kolečko přiblíží.'},heliCrash:'Havárie! Nový vrtulník {h} čeká opodál na zemi',heliSave:'Zachráněno {m} m nad zemí!',heliSoft:'Zachráněno těsně nad zemí!',gMx:'Motokros',gMxD:'KTM 300 EXC a motokrosový areál u Chabařovic: obří skoky, salta a triky. Další skoky najdeš na polích po celé mapě.',mxBestIs:'Nejlepší skok: {p} b',onMx:'{b} · ve vzduchu W předklon / S záklon (salto), A/D náklon do stran, F + směr trik · Q/E blinkry · před dopadem srovnej motorku',onMxP:'{b} · ve vzduchu pravá páčka salto, levá náklon do stran, B + směr trik · pravá páčka vpřed a hned vzad odraz',mxJump:'{s} s · {d} m',mxPts:'{p} b',mxClean:'čistý dopad',mxBest:'rekord!',mxBack:'salto vzad',mxFront:'salto vpřed',mx_sup:'superman',mx_noh:'bez rukou',mx_nac:'nac-nac',mx_can:'can-can',mx_heel:'heel clicker',mxCannon:'Konec mapy, letíš zpátky!',gCol:'KOLEKTIV',gHover:'vis',opts:'Nastavení',optReset:'Obnovit',optMod:'S upravenou přilnavostí, výkonem nebo bez kolizí se časy rallye nezapisují.',optNoRec:'Upravené nastavení: čas se nezapisuje',o_grip:'Přilnavost',o_power:'Výkon motoru',o_brk:'Účinnost brzd',o_style:'Styl řízení',o_sens:'Citlivost řízení',o_rec:'Návrat do středu',o_boost:'Nitro',o_dtap:'Nitro dvojím stiskem plynu',o_col:'Citlivost kolektivu',o_colM:'Páka kolektivu',colStay:'Zůstává',colBack:'Vrací se do visu',o_clip:'Kolize',o_traf:'Hustota provozu',o_snd:'Zvuk',o_lang:'Jazyk',stSoft:'Jemný',stNorm:'Normální',stHard:'Ostrý',bHold:'Držet',bTog:'Přepínat',clipOn:'Zapnuté',clipOff:'Vypnuté (no clip)',sOn:'Zapnutý',sNoEng:'Bez motoru',sOff:'Vypnutý',wrecked:'Bouračka!',fellOff:'Spadl jsi!',lr:'Škoda 130 LR',fwd:'Civic Type R',rallyB:'Lancer Evolution · 4×4',lrB:'Škoda 130 LR · zadní náhon',fwdB:'Civic Type R · přední náhon',dFwd:'přední náhon',dRwd:'zadní náhon',dAwd:'4×4',gHill:'Závod do vrchu Telnice',gHillD:'Škoda 130 LR na skutečné trati EDDA Cupu: od mostku v Zadní Telnici serpentinami k horní hraně lesa, 2,8 km do kopce. Dvě jízdy, časy se sčítají.',hcGo:'ZAV Telnice · {n}. jízda · {d}',hcRun:'{n}. jízda',hcSum:'Součet',hcNext:'2. jízda',hcNew:'Nový závod',hcEnd1:'1. jízda v cíli',hcEnd2:'Závod dokončen',hcBest1:'Nejlepší jízda',hcBest2:'Nejlepší součet',gBike:'Volná jízda',gBikeD:'Projeď se po Ústí na motorce, v rallye autě nebo vrtulníkem. H kdykoli přesedneš do vrtulníku a zase přistaneš.',heliLand:'Přistát',onCar:'{b} · mezerník ruční brzda · V zpět do vzduchu · H vrtulník · N náhodný cíl',onCarP:'{b} · B ruční brzda · LB zpět do vzduchu · Y náhodný cíl',busa:'Yamaha R1',enduro:'KTM 300 EXC',scooter:'Skútr',carV:'Auto',quitBike:'Zpět do vzduchu',looped:'Přetočil ses! Moc velké wheelie',onBike:'{b} · plyn na šipkách, W předklon (rychlost), S záklon (wheelie) · Q/E blinkry · V zpět do vzduchu · H vrtulník · N náhodný cíl',onBikeP:'{b} · pravá páčka dozadu wheelie, dopředu rychlost · LB zpět do vzduchu · Y náhodný cíl',flyHelp:'VOLNÝ LET · W/S let · A/D do stran · Q/E otáčení · Shift/Z výška · F rychle · dvojklik volný pohled · Enter nebo V motorka tady · H vrtulník · G režimy',flyHelpT:'VOLNÝ LET · táhni prstem rozhlížení · ▲▼ výška · ✓ motorka tady',flyHelpP:'VOLNÝ LET · levá páčka let · pravá rozhlížení · RT/LT výška · RB rychle · A motorka tady',leanB:'ZÁKLON',leanF:'PŘEDKLON',freeFly:'Volný let',flyLand:'Na motorku',flyLandP:'Přistát',dest:'Cíl',destTo:'Jeď na {a}',destHint:'N jiný cíl · L délka jízdy',destHintP:'Y jiný cíl · ↑ délka jízdy',destArr:'Dorazil jsi: {a} · {t} · {d}',destLong:'Dlouhá jízda',destShort:'Krátká jízda',destLongOn:'Dlouhé jízdy: cíle 5 km a dál, kdekoli na mapě',destShortOn:'Krátké jízdy: cíle do 5 km',destNone:'Žádná adresa v dosahu',games:'Režimy',back:'Zpět',backExplore:'Prozkoumávat dál',quitGame:'Ukončit minihru',city:'Ústí nad Labem',gPizza:'foodora',gPizzaD:'Směna kurýra: vyzvedni jídlo v restauraci a doruč ho včas, dostaneš dýško. {n} skutečných restaurací z Ústí. Tab = další cíl.',gDrone:'Dronový závod',gDroneD:'Proleť dronem {n} obručemi nad místy Ústí co nejrychleji.',gRally:'Rallye',gRallyD:'Náhodná rychlostní zkouška po skutečných silnicích a polních cestách. Projeď všechny brány co nejrychleji, navigátor hlásí zatáčky.',gRallyB:'Dokončené zkoušky: {n}',rallyCar:'Lancer Evolution',rallyGo:'RZ {n}: {a} → {b} · {d}',rallyHelp:'RALLYE · šipky/WASD řízení · mezerník ruční brzda · Shift nitro · R zpět na trať · Esc pauza',gateN:'Brána {i}/{n}',gateOk:'Brána {i}/{n} · {t}',finR:'Zkouška dokončena',stAvg:'Průměr',nextStage:'Další zkouška',sameStage:'Znovu tuto',pnL:'vlevo',pnR:'vpravo',pnHair:'vracák',pnSharp:'ostrá',pnEasy:'mírně',pnFin:'cíl',pnThen:'pak',rallyNone:'Zkoušku se nepodařilo postavit, zkus znovu',rallySub:'Mistrovství: 12 stálých zkoušek po celé mapě, pro všechny stejných. Nejlepší časy jdou do žebříčku.',rallyRnd:'Náhodná zkouška',lbTitle:'Žebříček',lbNone:'Zatím žádný čas',lbOff:'Žebříček funguje v aplikaci Claude (přispěvatelé mohou zapisovat časy).',lbYou:'Tvůj čas {t}',lbTop:'Nejlepší: {n} {t}',driver:'Jezdec',bestTime:'Nejlepší čas: {t}',noBest:'Zatím bez rekordu',time:'Čas',ringN:'Obruč {i}/{n}',ringOk:'Obruč {i}/{n}!',hard:'Tvrdé dosednutí +5 s',finD:'Závod dokončen',again2:'Znovu',stTime:'Čas',stPen:'Trestné sekundy',stBest:'Nejlepší',newBest:'Nový rekord!',timeSkip:'Čas: {c}',hlOff:'Reflektor vypnutý',hlOn:'Reflektor zapnutý · I/K naklápí',hlHi:'Silný reflektor',lookOn:'Volný pohled: hýbej myší · dvojklik vypne',beamHi:'Dálková světla zapnuta',beamLo:'Dálková světla vypnuta',pizzaGo:'Směna kurýra začíná · nejdřív do restaurace, pak k zákazníkovi · Tab = další cíl',droneGo:'Leť k obruči 1 · Esc pauza',droneRace:'DRONOVÝ ZÁVOD · W/S let · A/D do stran · Q/E otáčení · Shift/Z výška · F rychle · dvojklik volný pohled · Esc pauza',droneRaceP:'DRONOVÝ ZÁVOD · levá páčka let · pravá rozhlížení · RT/LT výška · RB rychle · B pauza',droneRaceT:'DRONOVÝ ZÁVOD · táhni prstem rozhlížení · ▲▼ výška',sub:'Rozvážej jídlo po skutečném Ústí nad Labem. Ulice, domy, kopce i všech {n} adres podle skutečných map a laserového měření terénu.',
   alt:'{m} m n. m.',attrDem:'výšky',
   
   keys:'Začínáš ve vzduchu: <b>W A S D</b> let · <b>Shift/Z</b> výška · <b>Enter</b> sednout na motorku · na zemi <b>W A S D</b> / šipky jízda · na motorce ve vzduchu <b>W S</b> předklon/záklon · <b>Q E</b> blinkry · <b>mezerník</b> ruční brzda · <b>Shift</b> nitro · <b>V</b> zpět do vzduchu · <b>M</b> mapa · <b>C</b> kamera · <b>dvojklik</b> volný pohled myší, <b>kolečko</b> blíž/dál · <b>B</b> pohled dozadu · <b>T</b> čas +1 h · <b>X</b> dálková světla · <b>R</b> zpět na silnici · <b>G</b> režimy · <b>O</b> nastavení · <b>P</b> pauza',
@@ -262,7 +264,7 @@ const STR = {
   record:'Nový rekord směny!',paused:'Pauza',resume:'Pokračovat',quit:'Ukončit směnu',map:'Mapa',close:'Zavřít',sound:'Zvuk',soundOff:'Zvuk vyp.',soundNoEng:'Bez motoru',lang:'EN',
   attr:'Mapová data',loadErr:'Mapu se nepodařilo načíst:',dist:'{d}',legend:'čtverec = vyzvednout v restauraci, kolečko = doručit · kolečko / + − přiblíží · tažením posuneš · C = kde jsem · M zavře',legendX:'kolečko / + − přiblíží · tažením posuneš · C = kde jsem · M zavře',cond:'stav {c} %',
   pizzeria:'Pizzerie',gas:'PLYN',brake:'BRZDA',crash:'Au! Jídlo dostalo ránu'},
- en:{ctlBtn:'Vehicle controls',ctlPad:'Gamepad',ctlD:{v_car:'Cars',v_busa:'Yamaha R1',v_enduro:'KTM enduro',v_scooter:'Delivery',v_heli:'Helicopters',help:'hide / show controls help',eng:'engine: start / shut down',v_fly:'Free flight',space:'Space',stick:'left stick',rstick:'right stick',gas:'gas',brake:'brake, reverse',left:'left',right:'right',hbrake:'handbrake',nitro:'nitro',road:'back to road',air:'take off',heli:'helicopter',dest:'random target',dlong:'longer target',map:'map',cam:'camera, bonnet',back:'look back',time:'time +1 h',beam:'high beam',lamp:'searchlight: normal, strong, off',ltu:'light up',ltd:'light down',ltp:'tilt the searchlight',modes:'modes',opts:'options',pause:'pause',gasl:'gas, lean fwd',brkl:'brake, lean back',sigl:'left signal',sigr:'right signal',tuck:'tuck in, speed',leanb:'lean back, backflip',leanf:'lean fwd, front flip',lspin:'left, lean',rspin:'right, lean',trick:'tricks in the air',trickp:'handbrake, tricks in the air',order:'next order',cf:'cyclic forward',cb:'cyclic back',cl:'cyclic left',cr:'cyclic right',pl:'left pedal',pr:'right pedal',colu:'collective up',cold:'collective down',sharp:'sharper',hover:'hold hover',land:'land',fwd:'forward',rev:'back',sl:'slide left',sr:'slide right',tl:'turn left',tr:'turn right',up:'up',down:'down',fast:'fast',landh:'land here',steer:'steering',wheeliep:'back: wheelie, forward: tuck',leanp:'back: backflip, forward: front flip',spinp:'lean in the air',cyc:'cyclic',ped:'pedals',flyp:'fly',look:'look around',tip:'The arrows do the same as W A S D.',tip_busa:'Gas on the up arrow: W leans forward (speed), S leans back (wheelie). With W A S D only, a wheelie is W and S together.',tip_enduro:'In the air: S leans back and backflips, W leans forward and front flips, A/D lean the bike and drift it sideways. F alone = heel clicker, with W superman, with S no-hander, with A nac-nac, with D can-can. On the ground hold the gas on the up arrow: W then S is a hop, S a wheelie.',tip_heli:'The collective lever stays where you leave it (the options can change that). Full collective lifts the nose and limits the forward tilt. In a drop pull it in time: just above the ground it is too late.',tip_fly:'Arrows: forward, back and turning.',mouse:'Double-click switches free look with the mouse on and off, the wheel zooms.'},heliCrash:'Crashed! A fresh {h} waits nearby',heliSave:'Saved it {m} m above the ground!',heliSoft:'Saved it just above the ground!',gMx:'Motocross',gMxD:'A KTM 300 EXC and the motocross park by Chabařovice: giant jumps, flips and tricks. More jumps wait in fields all over the map.',mxBestIs:'Best jump: {p} pts',onMx:'{b} · in the air W lean forward / S back (flip), A/D lean sideways, F + direction trick · Q/E turn signals · straighten up before you land',onMxP:'{b} · in the air right stick flips, left stick leans sideways, B + direction tricks · right stick forward then back hops',mxJump:'{s} s · {d} m',mxPts:'{p} pts',mxClean:'clean landing',mxBest:'record!',mxBack:'backflip',mxFront:'front flip',mx_sup:'superman',mx_noh:'no-hander',mx_nac:'nac-nac',mx_can:'can-can',mx_heel:'heel clicker',mxCannon:'End of the map: back you go!',gCol:'COLLECTIVE',gHover:'hover',opts:'Options',optReset:'Reset',optMod:'With changed grip or power, or without collisions, rally times are not recorded.',optNoRec:'Changed settings: the time is not recorded',o_grip:'Grip',o_power:'Acceleration power',o_brk:'Brake strength',o_style:'Steer style',o_sens:'Steer sensitivity',o_rec:'Re-centre sensitivity',o_boost:'Nitro',o_dtap:'Double-tap gas for nitro',o_col:'Collective sensitivity',o_colM:'Collective lever',colStay:'Stays put',colBack:'Springs to hover',o_clip:'Collisions',o_traf:'Traffic density',o_snd:'Sound',o_lang:'Language',stSoft:'Soft',stNorm:'Normal',stHard:'Sharp',bHold:'Hold',bTog:'Toggle',clipOn:'On (clip)',clipOff:'Off (no clip)',sOn:'On',sNoEng:'No engine',sOff:'Off',wrecked:'Wrecked!',fellOff:'You came off!',lr:'Škoda 130 LR',fwd:'Civic Type R',rallyB:'Lancer Evolution · 4×4',lrB:'Škoda 130 LR · rear drive',fwdB:'Civic Type R · front drive',dFwd:'front drive',dRwd:'rear drive',dAwd:'4×4',gHill:'Telnice hill climb',gHillD:'A Škoda 130 LR on the real EDDA Cup course: from the little bridge in Zadní Telnice up the hairpins to the top of the forest, 2.8 km uphill. Two runs, the times add up.',hcGo:'Telnice hill climb · run {n} · {d}',hcRun:'Run {n}',hcSum:'Total',hcNext:'Run 2',hcNew:'New race',hcEnd1:'Run 1 finished',hcEnd2:'Race finished',hcBest1:'Best run',hcBest2:'Best total',gBike:'Free ride',gBikeD:'Ride round Ústí on a motorbike, in the rally car or by helicopter. H takes the helicopter from wherever you are, and lands it again.',heliLand:'Land',onCar:'{b} · Space handbrake · V back to the air · H helicopter · N random destination',onCarP:'{b} · B handbrake · LB back to the air · Y random destination',busa:'Yamaha R1',enduro:'KTM 300 EXC',scooter:'Scooter',carV:'Car',quitBike:'Back to the air',looped:'Flipped it! Too much wheelie',onBike:'{b} · gas on the arrows, W lean forward (speed), S lean back (wheelie) · Q/E turn signals · V back to the air · H helicopter · N random destination',onBikeP:'{b} · right stick back for a wheelie, forward for speed · LB back to the air · Y random destination',flyHelp:'FREE FLIGHT · W/S fly · A/D strafe · Q/E turn · Shift/Z height · F fast · double-click free look · Enter or V ride a bike here · H helicopter · G modes',flyHelpT:'FREE FLIGHT · drag to look · ▲▼ height · ✓ ride a bike here',flyHelpP:'FREE FLIGHT · left stick fly · right stick look · RT/LT height · RB fast · A ride a bike here',leanB:'BACK',leanF:'FWD',freeFly:'Free flight',flyLand:'Ride the bike',flyLandP:'Land',dest:'Destination',destTo:'Ride to {a}',destHint:'N other address · L ride length',destHintP:'Y other address · ↑ ride length',destArr:'Arrived: {a} · {t} · {d}',destLong:'Long ride',destShort:'Short ride',destLongOn:'Long rides: destinations 5 km or more, anywhere on the map',destShortOn:'Short rides: destinations within 5 km',destNone:'No address in range',games:'Modes',back:'Back',backExplore:'Keep exploring',quitGame:'Quit minigame',city:'Ústí nad Labem',gPizza:'foodora',gPizzaD:'A courier shift: pick the food up at the restaurant, then deliver it in time for a tip. {n} real Ústí restaurants. Tab = next target.',gDrone:'Drone race',gDroneD:'Fly your drone through {n} rings over Ústí landmarks as fast as you can.',gRally:'Rally',gRallyD:'A random special stage on real roads and farm tracks. Clear every gate as fast as you can; your co-driver calls the corners.',gRallyB:'Stages finished: {n}',rallyCar:'Lancer Evolution',rallyGo:'SS {n}: {a} → {b} · {d}',rallyHelp:'RALLY · arrows/WASD steer · Space handbrake · Shift nitro · R back on the stage · Esc pause',gateN:'Gate {i}/{n}',gateOk:'Gate {i}/{n} · {t}',finR:'Stage complete',stAvg:'Average',nextStage:'Next stage',sameStage:'Run it again',pnL:'left',pnR:'right',pnHair:'hairpin',pnSharp:'sharp',pnEasy:'easy',pnFin:'finish',pnThen:'then',rallyNone:'Could not build a stage, try again',rallySub:'Championship: 12 fixed stages across the map, the same for everyone. Best times go on the leaderboard.',rallyRnd:'Random stage',lbTitle:'Leaderboard',lbNone:'No times yet',lbOff:'The leaderboard works in the Claude app (contributors can post times).',lbYou:'Your time {t}',lbTop:'Best: {n} {t}',driver:'Driver',bestTime:'Best time: {t}',noBest:'No record yet',time:'Time',ringN:'Ring {i}/{n}',ringOk:'Ring {i}/{n}!',hard:'Hard touchdown +5 s',finD:'Race finished',again2:'Again',stTime:'Time',stPen:'Penalty seconds',stBest:'Best',newBest:'New record!',timeSkip:'Time: {c}',hlOff:'Searchlight off',hlOn:'Searchlight on · I/K tilts it',hlHi:'Strong searchlight',lookOn:'Free look: move the mouse · double-click to end',beamHi:'High beam on',beamLo:'High beam off',pizzaGo:'Courier shift · restaurant first, then the customer · Tab = next target',droneGo:'Fly to ring 1 · Esc pause',droneRace:'DRONE RACE · W/S fly · A/D strafe · Q/E turn · Shift/Z height · F fast · double-click free look · Esc pause',droneRaceP:'DRONE RACE · left stick fly · right stick look · RT/LT height · RB fast · B pause',droneRaceT:'DRONE RACE · drag to look · ▲▼ height',sub:'Deliver food around the real Ústí nad Labem. Streets, buildings, hills and all {n} addresses come from real maps and lidar terrain.',
+ en:{gChaseR:'Police chase: run',gChaseRD:'Get away from the Czech Police. More patrols join, and after half a minute the Bell 412 helicopter comes. Stay out of sight for 12 s.',gChaseC:'Police patrol',gChaseCD:'Chase a fugitive in the Octavia (J: siren), or track it from the Bell 412 helicopter while the patrols stop it.',polCar:'Škoda Octavia Police',heliP:'Bell 412 Police',heli412:'Bell 412 Police',gChase:'Police chase',chSirOn:'Siren and lights on',chSirOff:'Siren and lights off',chGoRun:'The police are after you! Get away.',chGoCop:'The fugitive in the black Civic is ahead – stop it!',chGoAir:'Track the fugitive in the black Civic; the patrols will stop it.',chHeliIn:'The police helicopter is coming',chSeen:'They have you again!',chLost:'They lost you – now hide',chMore:'Another patrol joins in',chUnits:'Patrols: {n}',chWanted:'Wanted driver',chNear:'nearest patrol {d}',chLostT:'out of sight {s} s',chBust:'Arrest',chEsc:'Escape',chDist:'fugitive {d}',chSuspect:'Fugitive',chTrack:'tracking',chHp:'Damage',chLostL:'Trail lost',chTrackOn:'Got it!',chTrackOff:'You lost sight of it',chEscaped:'You got away!',chBusted:'Busted!',chArrest:'Arrested!',chGone:'The fugitive got away',chTime:'Time',chUnitsL:'Patrols',ctlBtn:'Vehicle controls',ctlPad:'Gamepad',ctlD:{siren:'siren (police)',v_car:'Cars',v_busa:'Yamaha R1',v_enduro:'KTM enduro',v_scooter:'Delivery',v_heli:'Helicopters',help:'hide / show controls help',eng:'engine: start / shut down',v_fly:'Free flight',space:'Space',stick:'left stick',rstick:'right stick',gas:'gas',brake:'brake, reverse',left:'left',right:'right',hbrake:'handbrake',nitro:'nitro',road:'back to road',air:'take off',heli:'helicopter',dest:'random target',dlong:'longer target',map:'map',cam:'camera, bonnet',back:'look back',time:'time +1 h',beam:'high beam',lamp:'searchlight: normal, strong, off',ltu:'light up',ltd:'light down',ltp:'tilt the searchlight',modes:'modes',opts:'options',pause:'pause',gasl:'gas, lean fwd',brkl:'brake, lean back',sigl:'left signal',sigr:'right signal',tuck:'tuck in, speed',leanb:'lean back, backflip',leanf:'lean fwd, front flip',lspin:'left, lean',rspin:'right, lean',trick:'tricks in the air',trickp:'handbrake, tricks in the air',order:'next order',cf:'cyclic forward',cb:'cyclic back',cl:'cyclic left',cr:'cyclic right',pl:'left pedal',pr:'right pedal',colu:'collective up',cold:'collective down',sharp:'sharper',hover:'hold hover',land:'land',fwd:'forward',rev:'back',sl:'slide left',sr:'slide right',tl:'turn left',tr:'turn right',up:'up',down:'down',fast:'fast',landh:'land here',steer:'steering',wheeliep:'back: wheelie, forward: tuck',leanp:'back: backflip, forward: front flip',spinp:'lean in the air',cyc:'cyclic',ped:'pedals',flyp:'fly',look:'look around',tip:'The arrows do the same as W A S D.',tip_busa:'Gas on the up arrow: W leans forward (speed), S leans back (wheelie). With W A S D only, a wheelie is W and S together.',tip_enduro:'In the air: S leans back and backflips, W leans forward and front flips, A/D lean the bike and drift it sideways. F alone = heel clicker, with W superman, with S no-hander, with A nac-nac, with D can-can. On the ground hold the gas on the up arrow: W then S is a hop, S a wheelie.',tip_heli:'The collective lever stays where you leave it (the options can change that). Full collective lifts the nose and limits the forward tilt. In a drop pull it in time: just above the ground it is too late.',tip_fly:'Arrows: forward, back and turning.',mouse:'Double-click switches free look with the mouse on and off, the wheel zooms.'},heliCrash:'Crashed! A fresh {h} waits nearby',heliSave:'Saved it {m} m above the ground!',heliSoft:'Saved it just above the ground!',gMx:'Motocross',gMxD:'A KTM 300 EXC and the motocross park by Chabařovice: giant jumps, flips and tricks. More jumps wait in fields all over the map.',mxBestIs:'Best jump: {p} pts',onMx:'{b} · in the air W lean forward / S back (flip), A/D lean sideways, F + direction trick · Q/E turn signals · straighten up before you land',onMxP:'{b} · in the air right stick flips, left stick leans sideways, B + direction tricks · right stick forward then back hops',mxJump:'{s} s · {d} m',mxPts:'{p} pts',mxClean:'clean landing',mxBest:'record!',mxBack:'backflip',mxFront:'front flip',mx_sup:'superman',mx_noh:'no-hander',mx_nac:'nac-nac',mx_can:'can-can',mx_heel:'heel clicker',mxCannon:'End of the map: back you go!',gCol:'COLLECTIVE',gHover:'hover',opts:'Options',optReset:'Reset',optMod:'With changed grip or power, or without collisions, rally times are not recorded.',optNoRec:'Changed settings: the time is not recorded',o_grip:'Grip',o_power:'Acceleration power',o_brk:'Brake strength',o_style:'Steer style',o_sens:'Steer sensitivity',o_rec:'Re-centre sensitivity',o_boost:'Nitro',o_dtap:'Double-tap gas for nitro',o_col:'Collective sensitivity',o_colM:'Collective lever',colStay:'Stays put',colBack:'Springs to hover',o_clip:'Collisions',o_traf:'Traffic density',o_snd:'Sound',o_lang:'Language',stSoft:'Soft',stNorm:'Normal',stHard:'Sharp',bHold:'Hold',bTog:'Toggle',clipOn:'On (clip)',clipOff:'Off (no clip)',sOn:'On',sNoEng:'No engine',sOff:'Off',wrecked:'Wrecked!',fellOff:'You came off!',lr:'Škoda 130 LR',fwd:'Civic Type R',rallyB:'Lancer Evolution · 4×4',lrB:'Škoda 130 LR · rear drive',fwdB:'Civic Type R · front drive',dFwd:'front drive',dRwd:'rear drive',dAwd:'4×4',gHill:'Telnice hill climb',gHillD:'A Škoda 130 LR on the real EDDA Cup course: from the little bridge in Zadní Telnice up the hairpins to the top of the forest, 2.8 km uphill. Two runs, the times add up.',hcGo:'Telnice hill climb · run {n} · {d}',hcRun:'Run {n}',hcSum:'Total',hcNext:'Run 2',hcNew:'New race',hcEnd1:'Run 1 finished',hcEnd2:'Race finished',hcBest1:'Best run',hcBest2:'Best total',gBike:'Free ride',gBikeD:'Ride round Ústí on a motorbike, in the rally car or by helicopter. H takes the helicopter from wherever you are, and lands it again.',heliLand:'Land',onCar:'{b} · Space handbrake · V back to the air · H helicopter · N random destination',onCarP:'{b} · B handbrake · LB back to the air · Y random destination',busa:'Yamaha R1',enduro:'KTM 300 EXC',scooter:'Scooter',carV:'Car',quitBike:'Back to the air',looped:'Flipped it! Too much wheelie',onBike:'{b} · gas on the arrows, W lean forward (speed), S lean back (wheelie) · Q/E turn signals · V back to the air · H helicopter · N random destination',onBikeP:'{b} · right stick back for a wheelie, forward for speed · LB back to the air · Y random destination',flyHelp:'FREE FLIGHT · W/S fly · A/D strafe · Q/E turn · Shift/Z height · F fast · double-click free look · Enter or V ride a bike here · H helicopter · G modes',flyHelpT:'FREE FLIGHT · drag to look · ▲▼ height · ✓ ride a bike here',flyHelpP:'FREE FLIGHT · left stick fly · right stick look · RT/LT height · RB fast · A ride a bike here',leanB:'BACK',leanF:'FWD',freeFly:'Free flight',flyLand:'Ride the bike',flyLandP:'Land',dest:'Destination',destTo:'Ride to {a}',destHint:'N other address · L ride length',destHintP:'Y other address · ↑ ride length',destArr:'Arrived: {a} · {t} · {d}',destLong:'Long ride',destShort:'Short ride',destLongOn:'Long rides: destinations 5 km or more, anywhere on the map',destShortOn:'Short rides: destinations within 5 km',destNone:'No address in range',games:'Modes',back:'Back',backExplore:'Keep exploring',quitGame:'Quit minigame',city:'Ústí nad Labem',gPizza:'foodora',gPizzaD:'A courier shift: pick the food up at the restaurant, then deliver it in time for a tip. {n} real Ústí restaurants. Tab = next target.',gDrone:'Drone race',gDroneD:'Fly your drone through {n} rings over Ústí landmarks as fast as you can.',gRally:'Rally',gRallyD:'A random special stage on real roads and farm tracks. Clear every gate as fast as you can; your co-driver calls the corners.',gRallyB:'Stages finished: {n}',rallyCar:'Lancer Evolution',rallyGo:'SS {n}: {a} → {b} · {d}',rallyHelp:'RALLY · arrows/WASD steer · Space handbrake · Shift nitro · R back on the stage · Esc pause',gateN:'Gate {i}/{n}',gateOk:'Gate {i}/{n} · {t}',finR:'Stage complete',stAvg:'Average',nextStage:'Next stage',sameStage:'Run it again',pnL:'left',pnR:'right',pnHair:'hairpin',pnSharp:'sharp',pnEasy:'easy',pnFin:'finish',pnThen:'then',rallyNone:'Could not build a stage, try again',rallySub:'Championship: 12 fixed stages across the map, the same for everyone. Best times go on the leaderboard.',rallyRnd:'Random stage',lbTitle:'Leaderboard',lbNone:'No times yet',lbOff:'The leaderboard works in the Claude app (contributors can post times).',lbYou:'Your time {t}',lbTop:'Best: {n} {t}',driver:'Driver',bestTime:'Best time: {t}',noBest:'No record yet',time:'Time',ringN:'Ring {i}/{n}',ringOk:'Ring {i}/{n}!',hard:'Hard touchdown +5 s',finD:'Race finished',again2:'Again',stTime:'Time',stPen:'Penalty seconds',stBest:'Best',newBest:'New record!',timeSkip:'Time: {c}',hlOff:'Searchlight off',hlOn:'Searchlight on · I/K tilts it',hlHi:'Strong searchlight',lookOn:'Free look: move the mouse · double-click to end',beamHi:'High beam on',beamLo:'High beam off',pizzaGo:'Courier shift · restaurant first, then the customer · Tab = next target',droneGo:'Fly to ring 1 · Esc pause',droneRace:'DRONE RACE · W/S fly · A/D strafe · Q/E turn · Shift/Z height · F fast · double-click free look · Esc pause',droneRaceP:'DRONE RACE · left stick fly · right stick look · RT/LT height · RB fast · B pause',droneRaceT:'DRONE RACE · drag to look · ▲▼ height',sub:'Deliver food around the real Ústí nad Labem. Streets, buildings, hills and all {n} addresses come from real maps and lidar terrain.',
   alt:'{m} m a.s.l.',attrDem:'heights',
   
   keys:'You start in the air: <b>W A S D</b> fly · <b>Shift/Z</b> height · <b>Enter</b> ride a bike · on the ground <b>W A S D</b> / arrows drive · on a bike in the air <b>W S</b> lean forward/back · <b>Q E</b> turn signals · <b>Space</b> handbrake · <b>Shift</b> nitro · <b>V</b> back to the air · <b>M</b> map · <b>C</b> camera · <b>double-click</b> free mouse look, <b>wheel</b> to zoom · <b>B</b> look back · <b>T</b> time +1 h · <b>X</b> high beam · <b>R</b> back to road · <b>G</b> modes · <b>O</b> options · <b>P</b> pause',
@@ -296,7 +298,7 @@ const COL_K = 0.4; // the collective's speed at the setting 1.0 (user: the old 0
 { const o = store.get('pu-opt', null); if (o && !o.colV){ OPT.col = o.col == null || o.col === 1 ? 1 : Math.max(0.4, Math.min(2.5, Math.round(o.col/COL_K*10)/10)); OPT.colV = 2; store.set('pu-opt', OPT); } OPT.colV = 2; }
 const optMod = () => OPT.grip !== 1 || OPT.power !== 1 || OPT.brk !== 1 || !OPT.clip; // not the standard car: no records or leaderboard times
 const optStyle = () => [0.55, 1, 1.8][OPT.style] || 1;
-const OPT_ROWS = [['grip', 0.5, 2], ['power', 0.4, 2], ['brk', 0.3, 2], ['style', ['stSoft', 'stNorm', 'stHard']], ['sens', 0.5, 2], ['rec', 0.5, 3], ['boost', ['bHold', 'bTog']], ['dtap'], ['col', 0.4, 2.5], ['colM', ['colStay', 'colBack']], ['clip', ['clipOn', 'clipOff']], ['traf', 0, 2], ['snd', ['sOn', 'sNoEng', 'sOff']], ['lang', ['Čeština', 'English']]];
+const OPT_ROWS = [['grip', 0.5, 2], ['power', 0.4, 2], ['brk', 0.3, 2], ['style', ['stSoft', 'stNorm', 'stHard']], ['sens', 0.5, 2], ['rec', 0.5, 3], ['boost', ['bHold', 'bTog']], ['dtap'], ['col', 0.4, 2.5], ['colM', ['colStay', 'colBack']], ['clip', ['clipOn', 'clipOff']], ['traf', 0, 10], ['snd', ['sOn', 'sNoEng', 'sOff']], ['lang', ['Čeština', 'English']]];
 let optAt = -1;
 const optGet = k => k === 'clip' ? (OPT.clip ? 0 : 1) : k === 'snd' ? (!sound ? 2 : engOn ? 0 : 1) : k === 'lang' ? (lang === 'cs' ? 0 : 1) : OPT[k];
 function optSet(k, v){
@@ -324,7 +326,7 @@ function openOpts(){ if (!W || G.state === 'loading') return; if (G.state !== 'g
 // ---- the control map in the options: a keyboard with what each key does in the chosen vehicle, and the gamepad
 const CTL_V = ['car', 'busa', 'enduro', 'scooter', 'heli', 'fly'];
 const CTL_ROWS = [[['Tab', 1.5], ...'QWERTYUIOP'], [['', 1.8], ...'ASDFGHJKL', ['Enter', 1.7]], [['Shift', 2.3], ...'ZXCVBNM', ['Esc', 1.2]]];
-const ctlGround = {W:'*gas', S:'*brake', A:'*left', D:'*right', Space:'*hbrake', Shift:'*nitro', R:'road', V:'air', H:'heli', N:'dest', L:'dlong', M:'map', C:'cam', B:'back', T:'time', G:'modes', O:'opts', P:'pause', Esc:'pause', X:'beam', Q:'sigl', E:'sigr', U:'help'};
+const ctlGround = {W:'*gas', S:'*brake', A:'*left', D:'*right', Space:'*hbrake', Shift:'*nitro', R:'road', V:'air', H:'heli', J:'siren', N:'dest', L:'dlong', M:'map', C:'cam', B:'back', T:'time', G:'modes', O:'opts', P:'pause', Esc:'pause', X:'beam', Q:'sigl', E:'sigr', U:'help'};
 const CTL = {car:ctlGround, busa:{...ctlGround, W:'*gasl', S:'*brkl'}, enduro:{...ctlGround, W:'*gasl', S:'*brkl', A:'*lspin', D:'*rspin', F:'*trick'},
   scooter:{...ctlGround, Tab:'order', H:'', N:'', L:'', T:''},
   heli:{W:'*cf', S:'*cb', A:'*cl', D:'*cr', Q:'*pl', E:'*pr', Shift:'*colu', Z:'*cold', F:'*sharp', Space:'*hover', H:'land', V:'land', X:'lamp', I:'*ltu', K:'*ltd', U:'help', R:'eng', M:'map', C:'cam', B:'back', T:'time', G:'modes', O:'opts', P:'pause', Esc:'pause'},
@@ -573,6 +575,7 @@ function trackRibbon(gb,p,w,lift,ys){
   }
 }
 let DRCUT = null; // (x, z, y) -> leave this piece of the strip's side out
+let DRSIDE = null; // (x, z) -> a colour for this piece of the strip's side (null: the strip's own)
 function dribbon(gb,p,w,lift,col,caps,ys,step=4){
   const h=w/2, n2=p.length/2, Y=i=>ys&&ys[i]!=null?ys[i]:null;
   for(let i=0;i<n2-1;i++){
@@ -589,8 +592,8 @@ function dribbon(gb,p,w,lift,col,caps,ys,step=4){
         const V=P.map((q,j)=>[q[0],Math.max(Q[j],T.H(q[0],q[1])+lift),q[1]]), clr=Math.min(...P.map((q,j)=>Q[j]-T.H(q[0],q[1])));
         (gb.deck&&clr>1.2?gb.deck:gb).quadV(V[0],V[1],V[2],V[3],col,UP,UP,UP,UP); } // near the ground a deck is painted like any road
       else { const h0=T.H(px0,pz0)+lift, h1=T.H(px1,pz1)+lift; // level across the width, evenly lit
-        if (DRCUT){ const hm = (h0+h1)/2, L_ = DRCUT((P[0][0]+P[1][0])/2, (P[0][1]+P[1][1])/2, hm), R_ = DRCUT((P[2][0]+P[3][0])/2, (P[2][1]+P[3][1])/2, hm);
-          if (L_ || R_){ if (!L_) gb.quadV([P[0][0],h0,P[0][1]],[P[1][0],h1,P[1][1]],[px1,h1,pz1],[px0,h0,pz0],col,UP,UP,UP,UP); if (!R_) gb.quadV([px0,h0,pz0],[px1,h1,pz1],[P[2][0],h1,P[2][1]],[P[3][0],h0,P[3][1]],col,UP,UP,UP,UP); continue; } }
+        if (DRCUT || DRSIDE){ const hm = (h0+h1)/2, lx = (P[0][0]+P[1][0])/2, lz = (P[0][1]+P[1][1])/2, rx = (P[2][0]+P[3][0])/2, rz = (P[2][1]+P[3][1])/2, L_ = DRCUT && DRCUT(lx, lz, hm), R_ = DRCUT && DRCUT(rx, rz, hm), Lc = !L_ && DRSIDE && DRSIDE(lx, lz), Rc = !R_ && DRSIDE && DRSIDE(rx, rz);
+          if (L_ || R_ || Lc || Rc){ if (!L_) gb.quadV([P[0][0],h0,P[0][1]],[P[1][0],h1,P[1][1]],[px1,h1,pz1],[px0,h0,pz0],Lc||col,UP,UP,UP,UP); if (!R_) gb.quadV([px0,h0,pz0],[px1,h1,pz1],[P[2][0],h1,P[2][1]],[P[3][0],h0,P[3][1]],Rc||col,UP,UP,UP,UP); continue; } }
         gb.quadV([P[0][0],h0,P[0][1]],[P[1][0],h1,P[1][1]],[P[2][0],h1,P[2][1]],[P[3][0],h0,P[3][1]],col,UP,UP,UP,UP); }
     }
   }
@@ -598,8 +601,8 @@ function dribbon(gb,p,w,lift,col,caps,ys,step=4){
   for(let i=1;i<n2-1;i++){ const x=p[2*i],z=p[2*i+1],ux=x-p[2*i-2],uz=z-p[2*i-1],vx=p[2*i+2]-x,vz=p[2*i+3]-z,lu=Math.hypot(ux,uz),lv=Math.hypot(vx,vz); if(lu<0.01||lv<0.01) continue;
     const cr=(ux*vz-uz*vx)/(lu*lv); if(Math.abs(cr)<0.002) continue; const sd=cr>0?1:-1; // turning right (z down): the left side gapes
     const yd=Y(i),cy=(yd??T.H(x,z))+lift,tg=yd!=null&&gb.deck&&yd-T.H(x,z)>1.2?gb.deck:gb;
-    if (DRCUT && DRCUT(x+(uz/lu+vz/lv)/2*h*sd, z-(ux/lu+vx/lv)/2*h*sd, cy)) continue;
-    tg.triV([x,cy,z],[x+uz/lu*h*sd,cy,z-ux/lu*h*sd],[x+vz/lv*h*sd,cy,z-vx/lv*h*sd],col,UP,UP,UP); }
+    const wx=x+(uz/lu+vz/lv)/2*h*sd, wz=z-(ux/lu+vx/lv)/2*h*sd; if (DRCUT && DRCUT(wx, wz, cy)) continue;
+    tg.triV([x,cy,z],[x+uz/lu*h*sd,cy,z-ux/lu*h*sd],[x+vz/lv*h*sd,cy,z-vx/lv*h*sd],(DRSIDE && DRSIDE(wx, wz))||col,UP,UP,UP); }
   // round joints: a disc at the ends and wherever the line bends; enough sides for its size (hexagons on a wide pavement
   // round a tight curve overlapped into a jagged, gear-like edge)
   const seg=Math.max(6,Math.min(32,Math.ceil(h*4)));
@@ -609,7 +612,7 @@ function dribbon(gb,p,w,lift,col,caps,ys,step=4){
     const x=p[2*i],z=p[2*i+1],yd=Y(i),cy=(yd??T.H(x,z))+lift,cn=UP,tg=yd!=null&&gb.deck&&yd-T.H(x,z)>1.2?gb.deck:gb;
     for(let k=0;k<seg;k++){const a0=k/seg*Math.PI*2,a1=(k+1)/seg*Math.PI*2,r0=[x+Math.cos(a0)*h,z+Math.sin(a0)*h],r1=[x+Math.cos(a1)*h,z+Math.sin(a1)*h]; if (DRCUT && DRCUT((r0[0]+r1[0])/2,(r0[1]+r1[1])/2,cy)) continue;
       const y_=()=>cy, n_=()=>cn;
-      tg.triV([x,cy,z],[r0[0],y_(r0),r0[1]],[r1[0],y_(r1),r1[1]],col,cn,n_(r0),n_(r1));}
+      tg.triV([x,cy,z],[r0[0],y_(r0),r0[1]],[r1[0],y_(r1),r1[1]],(DRSIDE && DRSIDE((r0[0]+r1[0])/2,(r0[1]+r1[1])/2))||col,cn,n_(r0),n_(r1));}
   }
 }
 // lanes per direction as mapped: f along the way's points, b against; one-ways have all their lanes in f
@@ -860,7 +863,7 @@ function gradeRoads(D){
   const NK = I.nx*I.nz, BD = new Float32Array(NK).fill(1e9), BY = new Float32Array(NK), LO = new Float32Array(NK).fill(1e9), OUT = new Uint8Array(NK);
   const around = (s, R, f) => { const i0 = Math.max(0, Math.ceil((Math.min(s.ax,s.bx)-R-I.x0)/I.c)), i1 = Math.min(I.nx-1, Math.floor((Math.max(s.ax,s.bx)+R-I.x0)/I.c)), j0 = Math.max(0, Math.ceil((Math.min(s.az,s.bz)-R-I.z0)/I.c)), j1 = Math.min(I.nz-1, Math.floor((Math.max(s.az,s.bz)+R-I.z0)/I.c));
     const dx = s.bx-s.ax, dz = s.bz-s.az, ll = dx*dx + dz*dz || 1, R2 = R*R;
-    for (let j=j0;j<=j1;j++){ const z = I.z0+j*I.c - s.az; for (let i=i0;i<=i1;i++){ const x = I.x0+i*I.c - s.ax; let t = (x*dx + z*dz)/ll; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = x - dx*t, ez = z - dz*t, d2 = ex*ex + ez*ez; if (d2 <= R2) f(j*I.nx+i, Math.sqrt(d2), t); } } };
+    for (let j=j0;j<=j1;j++){ const z = I.z0+j*I.c - s.az; for (let i=i0;i<=i1;i++){ const x = I.x0+i*I.c - s.ax; const tr = (x*dx + z*dz)/ll; const t = tr < 0 ? 0 : tr > 1 ? 1 : tr; const ex = x - dx*t, ez = z - dz*t, d2 = ex*ex + ez*ez; if (d2 <= R2) f(j*I.nx+i, Math.sqrt(d2), t, Math.abs(tr - t)*Math.sqrt(ll)); } } };
   for (const s of segs) around(s, s.hw + 13, (k, dd, t) => { const d = dd - s.hw, y = s.ya + (s.yb - s.ya)*t;
       if (d < BD[k]){ BD[k] = d; BY[k] = y; OUT[k] = s.out ? 1 : 0; }
       if (d < (s.out ? 9 : 7)) LO[k] = Math.min(LO[k], y + 0.17*dd); }); // the allowance lets the ground follow a street down a hill
@@ -879,7 +882,9 @@ function gradeRoads(D){
   gradeRails(D, BD, around);
   // last word: railway embankments and higher roads alongside raised the ground again. Nothing may stand over a carriageway or its pavement (2.2 m): the grid
   // points whose triangles reach that far are held at road level, further out the slope may rise (user: "grassy hills touching the road too far")
-  for (const s of segs) around(s, s.hw + 17, (k, dd, t) => { const d = dd - s.hw, y = s.ya + (s.yb - s.ya)*t, m = d < 6.5 ? y : y + (d - 6.5)*0.75; if (T.ih[k] > m){ T.ih[k] = m; if (d < 5) T.dr[k] = Math.max(T.dr[k], d <= 2.6 ? 0.6 : 0.6*(5-d)/2.4); } });
+  // gap: how far the point lies beyond the segment's end along it. A segment's end further down a sloping street held the ground beside the road
+  // at its own lower height, so on a 15 % street the ground sank 1-2 m under the road and the pavements stood on walls (user: "air floating")
+  for (const s of segs) around(s, s.hw + 17, (k, dd, t, gap) => { const d = dd - s.hw, y = s.ya + (s.yb - s.ya)*t, m = (d < 6.5 ? y : y + (d - 6.5)*0.75) + gap*0.2; if (T.ih[k] > m){ T.ih[k] = m; if (d < 5) T.dr[k] = Math.max(T.dr[k], d <= 2.6 ? 0.6 : 0.6*(5-d)/2.4); } });
 }
 // heights for a whole network at once (roads or tracks): each chain is a polyline with measured heights y, weights w and
 // stiffness lam; vertices marked in key are shared with the other chains there. Least squares: stay near the measured
@@ -1107,6 +1112,13 @@ function buildWorld(D){
   // corners stood up to 0.7 m over the ground there, with its lines and cars (user). The ground under them becomes a plane (the grid
   // nodes under the lane keep the road's own heights), and paving there lies on it
   if (w.rudceLot){ const L = w.rudceLot; levelGround(T, [L[6] - 2, L[7] - 1, L[0] - 1, L[1] - 2, 189, -666, 202, -676, 218, -651, 205, -642, L[2] + 1, L[3] + 1, L[4] - 1, L[5] + 2], D.roads.filter(r => r.c <= 9 && r.p.some((v, i) => i % 2 === 0 && Math.hypot(v - 195, r.p[i+1] + 650) < 60))); }
+  // every surface car park the same way (user: "all that air floating and transparent textures"): the asphalt was draped on the cells'
+  // highest corners, so on a slope it stood in steps up to a metre over the ground with open edges, and the parked cars on it. Now the
+  // ground under each lot is its own plane (grid nodes under a road keep the road's height) and the asphalt, bays and cars lie on it
+  { const RB = D.roads.filter(r => r.c <= 9 && !r.t).map(r => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i=0;i<r.p.length;i+=2){ x0 = Math.min(x0, r.p[i]); x1 = Math.max(x1, r.p[i]); z0 = Math.min(z0, r.p[i+1]); z1 = Math.max(z1, r.p[i+1]); } return [r, x0, z0, x1, z1]; });
+    for (const P of D.parking || []){ const p = P.p; if (p.length < 6) continue; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i=0;i<p.length;i+=2){ x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i+1]); z1 = Math.max(z1, p[i+1]); }
+      if ((x1 - x0)*(z1 - z0) > 40000) continue; // (a huge lot over a hillside is better left to follow the ground)
+      levelGround(T, p, RB.filter(([r, a0, b0, a1, b1]) => a1 > x0 - 15 && a0 < x1 + 15 && b1 > z0 - 15 && b0 < z1 + 15).map(q => q[0])); } }
   // Střekov weir (zdymadla): the lidar grid smears its ~7 m drop over 25 m of river; the water below it is lowered to the
   // level further down so the overflow and the piers show the step
   { const M = T.I, A = [1027.8, 2485.1], Bw = [1134.9, 2458.1], Lw = Math.hypot(Bw[0]-A[0], Bw[1]-A[1]), ux = (Bw[0]-A[0])/Lw, uz = (Bw[1]-A[1])/Lw;
@@ -1806,6 +1818,16 @@ function buildWorld(D){
       if (g0 - p0 > 2) Q.push([p0, g0]); if (p1 - g1 > 2) Q.push([g1, p1]); } P = Q; } return P; }; // no stubs
   // a pavement's outer edge at (x, z, y) would hang over another, lower road (the edge, or the pavement, of it)
   const walkCut = (x, z, y, ri) => { let cut = false; w.roadGrid.each(x, z, 9, q => { if (cut || q.r === ri || q.deck || D.roads[q.r].c > 9 || D.roads[q.r].t) return; const k = segQ(x, z, q.ax, q.az, q.bx, q.bz); if (k.d < q.h + 1.8 && y - 0.12 - T.H(k.x, k.z) > 0.35) cut = true; }); return cut; };
+  // a footway mapped on its own along a street (Stará: 7-10 m out, behind a verge with trees; Mapy.com panoramas 5/2023): on that side the
+  // street gets no pavement of its own at the kerb, but a grass verge at kerb height (user: "fix this with panorama")
+  const vergeC = new THREE.Color(0xa9b47c), sepWalk = (x, z, ri) => { if (Math.hypot(x - 640, z + 20) < 1100) return null; /* (not in the centre: squares and pedestrian zones there) */ let rd = null, rb = 1e9; w.roadGrid.each(x, z, 7, q => { if (q.r !== ri) return; const k = segQ(x, z, q.ax, q.az, q.bx, q.bz); if (k.d < rb){ rb = k.d; rd = q; } }); if (!rd) return null;
+    const ux = rd.bx - rd.ax, uz = rd.bz - rd.az, ul = Math.hypot(ux, uz) || 1, hw = D.roads[ri].w/2; let hit = false;
+    // (5-13 m past the kerb, with no building between: Stará's runs behind its row of trees; a sidewalk mapped right by the kerb, as in the
+    // centre, keeps the pavement)
+    const open_ = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az); for (let t = 1; t < L; t += 2){ const px = ax + (bx - ax)*t/L, pz = az + (bz - az)*t/L; let b = false; w.bgrid.each(px, pz, 0.6, s => { if (!b && segQ(px, pz, s.ax, s.az, s.bx, s.bz).d < 0.6) b = true; }); if (b) return false; } return true; };
+    w.roadGrid.each(x, z, 12, q => { if (hit) return; const c = D.roads[q.r].c; if (c !== 12 && c !== 10) return; const vx = q.bx - q.ax, vz = q.bz - q.az, vl = Math.hypot(vx, vz); if (vl < 2 || Math.abs(ux*vx + uz*vz)/(ul*vl) < 0.85) return;
+      const k = segQ(x, z, q.ax, q.az, q.bx, q.bz); if (k.d > 11) return; const kx = k.x, kz = k.z, c2 = segQ(kx, kz, rd.ax, rd.az, rd.bx, rd.bz); if (c2.d > hw + 5 && c2.d < hw + 13 && (kx - c2.x)*(x - c2.x) + (kz - c2.z)*(z - c2.z) > 0 && open_(x, z, kx, kz)) hit = true; }); // (segQ hands back one shared object)
+    return hit ? vergeC : null; }; w.sepWalk = sepWalk;
   D.roads.forEach((r, ri) => {
     const p = r.p, h = r.w/2;
     if (r.t) return;
@@ -1813,7 +1835,7 @@ function buildWorld(D){
     const g = grp(r.c);
     const dual = !!r.md;
     if (dual) medianAndKerbs(r);
-    else if ((g === 'minor' || g === 'major') && !r.nw){ DRCUT = r.b ? null : (x, z, y) => walkCut(x, z, y, ri); dribbon(walks, p, r.w + (mmRoad(r) ? 1.4 : 4.4), 0.12, walkCol, !r.b, r.y); DRCUT = null; } // pavements along town streets
+    else if ((g === 'minor' || g === 'major') && !r.nw){ DRCUT = r.b ? null : (x, z, y) => walkCut(x, z, y, ri); DRSIDE = r.b ? null : (x, z) => sepWalk(x, z, ri); dribbon(walks, p, r.w + (mmRoad(r) ? 1.4 : 4.4), 0.12, walkCol, !r.b, r.y); DRCUT = DRSIDE = null; } // pavements along town streets
     dribbon(gbs[g], p, r.w, LIFT[g], new THREE.Color(ROADCOL[g]), g !== 'foot', r.y);
     if (r.b) bridgeParts(r, mmRoad(r) ? r.w + 1.4 : g === 'minor' || g === 'major' ? r.w + 4.4 : r.w, ri); // the slab carries the pavements too
     { // lane lines: the centre line of two-way roads (solid with 4+ lanes), dashed lines between lanes going the same way
@@ -2175,9 +2197,11 @@ function buildWorld(D){
       const p = r.p, h = r.w/2 + (paved(r) ? 2.2 : 0), top = (paved(r) ? 0.12 : LIFT[grp(r.c)]) - 0.07, n2 = p.length/2;
       // the verge between two points of the edge; n: outwards at each
       const verge = (x0, z0, y0, nx0, nz0, x1, z1, y1, nx1, nz1) => { const g0 = T.HR(x0, z0), g1 = T.HR(x1, z1), dr = Math.max(y0 - g0, y1 - g1); if (dr < 0.06) return;
-        const o = dr > 1.4 ? 0.35 : 0.5 + dr, ax = x0 + nx0*o, az = z0 + nz0*o, bx = x1 + nx1*o, bz = z1 + nz1*o; if (other((ax+bx)/2, (az+bz)/2, ri, 0) || other((x0+x1)/2, (z0+z1)/2, ri, 0)) return;
+        // a high edge (an embankment) was a thin grey wall in 12 m pieces that stopped short of junctions (user: "all that air floating"): now a grass
+        // bank about 1:1 down to the ground; only a really tall one (over 3.5 m) stays a retaining wall
+        const o = dr > 3.5 ? 0.35 : 0.5 + dr, ax = x0 + nx0*o, az = z0 + nz0*o, bx = x1 + nx1*o, bz = z1 + nz1*o; if (other((ax+bx)/2, (az+bz)/2, ri, 0) || other((x0+x1)/2, (z0+z1)/2, ri, 0)) return;
         const ya = Math.min(y0, T.HR(ax, az) - 0.06), yb = Math.min(y1, T.HR(bx, bz) - 0.06);
-        quad([x0, y0, z0], [x1, y1, z1], [bx, yb, bz], [ax, ya, az], dr > 1.4 ? conc : colAt((ax+bx)/2, (az+bz)/2, (nx0+nx1)/2, (nz0+nz1)/2)); };
+        quad([x0, y0, z0], [x1, y1, z1], [bx, yb, bz], [ax, ya, az], dr > 3.5 ? conc : colAt((ax+bx)/2, (az+bz)/2, (nx0+nx1)/2, (nz0+nz1)/2)); };
       // where the pavement was left out: a wall from the carriageway's edge down to the lower road
       const wall = (x0, z0, y0, x1, z1, y1) => { const g0 = Math.min(T.HR(x0, z0), y0), g1 = Math.min(T.HR(x1, z1), y1); if (Math.max(y0 - g0, y1 - g1) > 0.06) quad([x0, y0, z0], [x1, y1, z1], [x1, g1 - 0.3, z1], [x0, g0 - 0.3, z0], conc); };
       let pnx = 0, pnz = 0;
@@ -3096,25 +3120,14 @@ function buildWorld(D){
     // traffic lights at OSM signal junctions: a pole on the right of every lane that drives in, heads facing the traffic;
     // the two crossing directions alternate on a 30 s cycle (offset per junction); NPC traffic obeys them
     w.sig = new Map(); const lamps3 = [];
-    const SIGNALS = false; // (user: no traffic lights at all, they stood mostly in the wrong places; the code stays for better data)
-    const SG = SIGNALS ? [...(D.signals || [])] : [];
-    // besides the mapped ones: lights where two main roads (tertiary and up, different names) meet, not at roundabouts
-    // and not next to mapped lights; every node of a dual-carriageway crossing gets them, on the same phase
-    if (SIGNALS){ const info = new Map(), rbs = [], have = [];
-      for (const r of D.roads){ if (!r.g || r.t || r.b) continue;
-        if (r.rb){ for (const a of r.g) rbs.push(a); continue; }
-        if (r.c > 4) continue;
-        for (const a of r.g){ let o = info.get(a); if (!o) info.set(a, o = new Set()); o.add(r.n || '#' + r.c); } }
-      for (let i=0;i<SG.length;i+=2) have.push([SG[i], SG[i+1]]);
-      let added = 0;
-      for (const [J, names] of info){ if (names.size < 2 || w.uadj[J].length < 6) continue; const x = w.NX[J], z = w.NZ[J];
-        if (Math.hypot(x - 640, z + 20) > 3600) continue; // only in the city: village and country junctions have no lights unless OSM maps them
-        if (have.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < 45) || rbs.some(k => Math.hypot(w.NX[k] - x, w.NZ[k] - z) < 40)) continue;
-        SG.push(x, z); added++; }
-      w.addedSignals = added; }
+    // only at the real signal junctions (user, after the guessed ones "stood mostly in the wrong places"): the city's list of SSZ (CIVITAS
+    // deliverable R26.1 p.18, data/ssz_usti.json) matches OSM's mapped signals, so those plus Masarykova × Sadová (K14, not in OSM). No more
+    // lights guessed where two main roads meet; the D8 tunnel's portal lights are no junction
+    const SG = []; { const S0 = D.signals || []; for (let i=0;i<S0.length;i+=2) if (Math.hypot(S0[i] + 2115, S0[i+1] + 9664) > 300) SG.push(S0[i], S0[i+1]); SG.push(-208, -664); }
     for (let i=0;i<SG.length;i+=2){
-      const J = w.nearestNode(SG[i], SG[i+1], k => w.nadj[k].length > 0);
-      if (J < 0 || Math.hypot(w.NX[J]-SG[i], w.NZ[J]-SG[i+1]) > 25 || w.sig.has(J)) continue;
+      let J = w.nearestNode(SG[i], SG[i+1], k => w.nadj[k].length > 0 && w.uadj[k].length >= 6); if (J >= 0 && Math.hypot(w.NX[J]-SG[i], w.NZ[J]-SG[i+1]) > 30) J = -1;
+      if (J < 0) J = w.nearestNode(SG[i], SG[i+1], k => w.nadj[k].length > 0); // a crossing between junctions: the node by it
+      if (J < 0 || Math.hypot(w.NX[J]-SG[i], w.NZ[J]-SG[i+1]) > 30 || w.sig.has(J)) continue;
       const off = hash(Math.round(w.NX[J]/60)*7919 + Math.round(w.NZ[J]/60)*104729 + 3) * 30; w.sig.set(J, off); // one phase per crossing
       const nb = new Set(); for (let k=0;k<w.uadj[J].length;k+=2) nb.add(w.uadj[J][k]);
       for (const b of nb){
@@ -3224,13 +3237,13 @@ function buildWorld(D){
     DRH = null;
     addLayer(pk, 4);
     if (cars.length){
-      const n = cars.length, o = new THREE.Object3D(), PCOL = [0x2f5d9e,0xe4e4e4,0x3a3a3a,0x9e2f2f,0x6b7d4a,0xc9b27c,0x5a6f86,0xf2f2f2,0x8a8f96,0x1f6f6a,0x7a2a3a,0xb8bcc0];
-      const body = new THREE.InstancedMesh(new THREE.BoxGeometry(1.8, 0.75, 4.2).translate(0, 0.68, 0), new THREE.MeshLambertMaterial({color:0xffffff}), n);
-      const cab = new THREE.InstancedMesh(new THREE.BoxGeometry(1.6, 0.6, 2.1).translate(0, 1.35, -0.2), new THREE.MeshLambertMaterial({color:0x56626d}), n);
-      // parked cars stand on the asphalt, which is draped on the cell maxima (T.HM); T.HR where that is missing
-      cars.forEach(([x, z, yaw, key], i) => { const hr = T.HR(x, z), hm = T.HM(x, z) + 0.06; o.position.set(x, hm > hr ? hm : hr, z); o.rotation.set(0, yaw + (hash(key+5) < 0.5 ? Math.PI : 0), 0); o.updateMatrix();
-        body.setMatrixAt(i, o.matrix); cab.setMatrixAt(i, o.matrix); body.setColorAt(i, new THREE.Color(PCOL[Math.floor(hash(key+9)*PCOL.length)])); });
-      body.castShadow = cab.castShadow = true; body.receiveShadow = true; chunkInst(body, 1500); chunkInst(cab, 1100);
+      const o = new THREE.Object3D(), PCOL = [0x2f5d9e,0xe4e4e4,0x3a3a3a,0x9e2f2f,0x6b7d4a,0xc9b27c,0x5a6f86,0xf2f2f2,0x8a8f96,0x1f6f6a,0x7a2a3a,0xb8bcc0], TY = ['hatch','liftback','liftback','suv','hatch','van'], by = new Map();
+      for (const c of cars){ const ty = TY[Math.floor(hash(c[3] + 13)*TY.length)]; let l = by.get(ty); if (!l) by.set(ty, l = []); l.push(c); }
+      for (const [ty, L] of by){ const M = carModel(ty, 'lo'), im = new THREE.InstancedMesh(M.body, parkMat(M), L.length);
+        // they stand on the asphalt (draped on T.HM, which is the levelled ground in a lot), else on the ground
+        L.forEach(([x, z, yaw, key], i) => { const hr = T.HR(x, z), hm = T.HM(x, z) + 0.08; o.position.set(x, Math.max(hm, hr) + 0.02, z); o.rotation.set(0, yaw + (hash(key+5) < 0.5 ? Math.PI : 0), 0); o.updateMatrix();
+          im.setMatrixAt(i, o.matrix); im.setColorAt(i, new THREE.Color(ty === 'van' && hash(key + 21) < 0.7 ? 0xf2f2f2 : PCOL[Math.floor(hash(key+9)*PCOL.length)])); });
+        im.castShadow = true; im.receiveShadow = true; chunkInst(im, 700); }
     }
     w.parkedCars = cars.length;
 
@@ -4748,6 +4761,13 @@ const CAR_T = {
     z0:1.17, z1:-2.14, bowF:0.16, bowR:0.14, roof:[[1.17,.93],[1.02,1.01],[.4,1.335],[.27,1.385],[0,1.43],[-.4,1.455],[-.9,1.44],[-1.2,1.405],[-1.5,1.32],[-1.95,1.1],[-2.14,.99]],
     base:[[1.17,.74],[.8,.78],[0,.81],[-1,.81],[-1.6,.76],[-2.14,.66]], top:[[1.17,.7],[.8,.66],[.25,.6],[-.5,.6],[-1.3,.58],[-2.14,.6]],
     rev:[.6,.87,.1,.05], tail:{z:-2.3, at:[[.66,.92,.26,.14],[-.66,.92,.26,.14],[0,1.05,.34,.03]]}, draw:(d, S) => drawSkoda(d, S, {dlo:[[.74,1.02],[.2,1.31],[-.2,1.37],[-.7,1.37],[-1.2,1.31],[-1.55,1.17],[-1.62,1.08],[-1,1.045],[0,1.015]], ws:[1.02,.33], bl:[-1.45,-2.02], b:-.2, c:-1.12, yg:.71, tl:[[.5,.99],[.46,.86],[.78,.84],[.8,.97]], name:'OCTAVIA'}), extra:E => { E.mirror(.7, 1.03, 'paint'); }},
+  combi: {f:2.28, r:-2.4, W:1.814, H:1.465, zw:1.343, R:0.32, Ra:0.37, rim:'rimd', spokes:5, sw:0.07,
+    deck:[[2.28,.5],[2.27,.65],[2.23,.75],[2.12,.80],[1.7,.89],[1.2,.975],[1.0,.99],[0,.98],[-1,1.0],[-1.6,1.03],[-2.0,1.05],[-2.28,1.05],[-2.33,1.0],[-2.36,.8],[-2.38,.62],[-2.4,.5]], bot:[[2.28,.24],[2.25,.21],[1,.2],[-1.6,.22],[-2.3,.28],[-2.4,.36]],
+    plan:[[2.28,.57],[2.24,.67],[2.14,.77],[1.9,.85],[1.5,.895],[1,.905],[-1,.907],[-1.6,.89],[-2,.86],[-2.25,.8],[-2.35,.72],[-2.4,.6]],
+    z0:1.17, z1:-2.33, bowF:0.16, bowR:0.05, roof:[[1.17,.93],[1.02,1.01],[.4,1.335],[.27,1.385],[0,1.43],[-.4,1.455],[-.9,1.46],[-1.5,1.455],[-1.9,1.44],[-2.15,1.415],[-2.26,1.36],[-2.3,1.25],[-2.33,1.06]],
+    base:[[1.17,.74],[.8,.78],[0,.81],[-1,.81],[-1.6,.79],[-2.1,.74],[-2.33,.70]], top:[[1.17,.7],[.8,.66],[.25,.6],[-.5,.6],[-1.3,.59],[-1.9,.58],[-2.2,.575],[-2.33,.56]],
+    rev:[.6,.9,.1,.05], tail:{z:-2.37, at:[[.66,.95,.24,.16],[-.66,.95,.24,.16],[0,1.42,.3,.03]]}, draw:drawPolice, extra:E => { E.mirror(.7, 1.03, 'paint'); E.sym(E.box, .035, .035, 1.55, .6, 1.41, -1.2, 'black');
+      E.box(1.24, .06, .32, 0, 1.455, -.25, 'black'); E.box(1.3, .07, .07, 0, .46, 2.35, 'black'); E.box(1.1, .06, .06, 0, .3, 2.33, 'black'); E.sym(E.box, .07, .26, .1, .42, .38, 2.3, 'black'); }},
   suv: {f:2.2, r:-2.18, W:1.84, H:1.615, zw:1.32, R:0.36, Ra:0.41, flare:0.02, rim:'rim', spokes:5, sw:0.08,
     deck:[[2.2,.6],[2.19,.8],[2.14,.89],[2,.94],[1.6,1.01],[1.2,1.08],[1,1.1],[0,1.1],[-1,1.12],[-1.8,1.14],[-2.02,1.13],[-2.08,1.0],[-2.12,.8],[-2.18,.6]], bot:[[2.2,.42],[2.12,.3],[1.9,.27],[-1.9,.3],[-2.18,.46]],
     plan:[[2.2,.62],[2.16,.72],[2.05,.8],[1.8,.87],[1.4,.905],[1,.91],[-1.2,.91],[-1.7,.88],[-2,.8],[-2.12,.72],[-2.18,.62]],
@@ -4904,8 +4924,8 @@ function wheelGeos(R, w, spokes, sw, rim, hi){ // [geometry, swatch][], the axle
   return out;
 }
 function carModel(type, hi){ // the geometry and textures of a type, made once
-  const key = type + (hi ? '+' : ''); if (CARM.has(key)) return CARM.get(key);
-  const S = CAR_T[type], d = carSheet(S, hi ? 270 : 110); S.draw(d, S); d.swatches();
+  const lo = hi === 'lo'; if (lo) hi = false; const key = type + (hi ? '+' : lo ? '-' : ''); if (CARM.has(key)) return CARM.get(key);
+  const S = CAR_T[type], d = carSheet(S, hi ? 270 : lo ? 64 : 110); S.draw(d, S); d.swatches();
   const tex = c => { const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t; }, map = tex(d.cc), mask = tex(d.mc); map.colorSpace = THREE.SRGBColorSpace;
   const P = [], N = [], U = [], tris = [];
   const deck = carCurve(S.deck), bot = carCurve(S.bot), plan = carCurve(S.plan), roof = carCurve(S.roof), base = carCurve(S.base), top = carCurve(S.top), Ra = S.Ra, ax = [S.zw, -S.zw];
@@ -4919,8 +4939,8 @@ function carModel(type, hi){ // the geometry and textures of a type, made once
   const loft = (Z, sec, dark, close) => { const R_ = Z.map(sec); if (close){ const cap = r => { const y = (r[0][1] + r[r.length-1][1])/2; return r.map(p => [0, y, p[2]]); }; R_.unshift(cap(R_[0])); R_.push(cap(R_[R_.length-1])); }
     for (let k=0;k<R_.length-1;k++) for (let i=0;i<R_[k].length-1;i++){ const A = R_[k][i], B = R_[k+1][i], C = R_[k][i+1], D = R_[k+1][i+1], sw = i >= dark && !(close && (k < 2 || k > R_.length - 4)) ? 'well' : null; tri(A, B, C, sw); tri(B, D, C, sw); } };
   const zs = (lists, a, b, step, keep = []) => { const Z = []; for (const l of lists) for (const p of l) Z.push(p[0]); for (let z=a;z<=b+1e-6;z+=step) Z.push(z); const K = keep.filter(z => z > a && z < b).sort((p, q) => p - q), out = [...K]; for (const z of Z.filter(z => z >= a - 1e-6 && z <= b + 1e-6).sort((p, q) => p - q)) if (!out.some(q => Math.abs(q - z) < (K.includes(q) ? .02 : .009))) out.push(z); return out.sort((p, q) => p - q); };
-  const ar = [], na = hi ? 14 : 8; for (const a of ax){ for (let i=1;i<na;i++) ar.push(a + Ra*Math.cos(Math.PI*i/na)); ar.push(a + Ra, a + Ra - .003, a - Ra, a - Ra + .003); }
-  loft(zs([S.deck, S.plan, S.bot], S.r, S.f, hi ? .12 : .4, ar), low, 9, true); loft(zs([S.roof], S.z1, S.z0, hi ? .08 : .3), cab, 99, false);
+  const ar = [], na = hi ? 14 : lo ? 4 : 8; for (const a of ax){ for (let i=1;i<na;i++) ar.push(a + Ra*Math.cos(Math.PI*i/na)); ar.push(a + Ra, a + Ra - .003, a - Ra, a - Ra + .003); }
+  loft(zs(lo ? [] : [S.deck, S.plan, S.bot], S.r, S.f, hi ? .12 : lo ? .55 : .4, ar), low, 9, true); loft(zs(lo ? [] : [S.roof], S.z1, S.z0, hi ? .08 : lo ? .45 : .3), cab, 99, false);
   // smooth shading except over sharp edges; each face takes the elevation it looks at
   const fn = ([a, b, c]) => { const u = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], v = [c[0]-a[0], c[1]-a[1], c[2]-a[2]], n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]], l = Math.hypot(...n); return l < 1e-9 ? null : [n[0]/l, n[1]/l, n[2]/l, l]; };
   const at = new Map(), key3 = p => Math.round(p[0]*500) + ',' + Math.round(p[1]*500) + ',' + Math.round(p[2]*500); const F = tris.map(t => ({t, n: fn(t)})).filter(q => q.n);
@@ -4933,7 +4953,7 @@ function carModel(type, hi){ // the geometry and textures of a type, made once
     sym: (f, ...a) => { const i = f === E.box ? 3 : 2; f(...a); a[i] = -a[i]; f(...a); }, mirror: (z, y, sw) => { for (const q of [1, -1]){ const X = base(z) + .13, g = new THREE.SphereGeometry(1, hi ? 14 : 8, hi ? 10 : 6); g.scale(.11, .065, .05); g.translate(q*X, y, z); put(g, sw); const a = new THREE.BoxGeometry(.16, .03, .05); a.translate(q*(X - .12), y - .05, z); put(a, 'black'); } }};
   S.extra(E); for (const a of ax) E.box(S.W - .62, S.R + Ra - .2, 2*Ra - .02, 0, (S.R + Ra)/2 + .08, a, 'well');
   const make = (P, N, U) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.computeBoundingSphere(); return g; };
-  const body = make(P, N, U), W_ = wheelGeos(S.R, .21, S.spokes, S.sw, S.rim, hi), kx = S.W/2 - .115; let wheel = null, full = null;
+  const body = make(P, N, U), W_ = lo ? (() => { const t = new THREE.CylinderGeometry(S.R, S.R, .21, 10); t.rotateZ(Math.PI/2); const c = new THREE.CylinderGeometry(S.R*.62, S.R*.62, .215, 10); c.rotateZ(Math.PI/2); return [[t, 'tyre'], [c, S.rim]]; })() : wheelGeos(S.R, .21, S.spokes, S.sw, S.rim, hi), kx = S.W/2 - .115; let wheel = null, full = null;
   if (hi){ P.length = N.length = U.length = 0; for (const [g, sw] of W_) put(g, sw); wheel = make(P, N, U); }
   else { for (const [g, sw] of W_) for (const x of [kx, -kx]) for (const z of ax){ const q = g.clone(); q.translate(x, S.R, z); put(q, sw); } full = make(P, N, U); }
   const M = {S, body: full || body, wheel, kx, map, mask, mats: new Map()}; CARM.set(key, M); return M;
@@ -4941,6 +4961,11 @@ function carModel(type, hi){ // the geometry and textures of a type, made once
 function carMat(M, color){
   const k = new THREE.Color(color).getHex(); if (M.mats.has(k)) return M.mats.get(k);
   const m = new THREE.MeshStandardMaterial({color:k, map:M.map, roughnessMap:M.mask, roughness:1, metalness:0, envMap:carSky(), envMapIntensity:carEnvI});
+}
+function parkMat(M){ // parked cars: one material per model, the instance colour on the paint only, lamps dark
+  if (M.pm) return M.pm; const m = new THREE.MeshStandardMaterial({color:0xffffff, map:M.map, roughnessMap:M.mask, roughness:1, metalness:0, envMap:carSky(), envMapIntensity:carEnvI});
+  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '').replace('#include <map_fragment>', 'vec4 carTx = texture2D(map, vMapUv); vec4 carMk = texture2D(roughnessMap, vRoughnessMapUv); vec3 pc = diffuseColor.rgb;\n#ifdef USE_COLOR\npc *= vColor.rgb;\n#endif\ndiffuseColor.rgb = mix(carTx.rgb, carTx.rgb*pc, carMk.r);'); };
+  CARMATS.push(m); return M.pm = m;
   m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 carTx = texture2D(map, vMapUv); vec4 carMk = texture2D(roughnessMap, vRoughnessMapUv); diffuseColor.rgb = mix(carTx.rgb, carTx.rgb*diffuseColor.rgb, carMk.r);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += carTx.rgb*carMk.b*0.8;'); };
   M.mats.set(k, m); CARMATS.push(m); return m;
 }
@@ -5181,6 +5206,7 @@ const VEH = {
   // the hill-climb car, a Škoda 130 LR: 97 kW, about 800 kg with the driver: 0–100 in ~6 s, ~200 km/h; rear engine, rear drive
   lr:     {vmax:58, nitro:58, off:24, offN:24, acc:7.8, accN:7.8, r:0.85, off2:1.2, body:0.9, wb:2.4, offDrag:0.3, hill:0.75, car:true, rally:true, hl:2.1,
     drv:{type:'rwd', f:0, wf:0.41, h:0.16, grip:1.08, rear:1.1, lock:0.62, iz:1.0, open:0.06, eb:1.8, roll:0.055, dive:0.02}}};
+VEH.police = {...VEH.car, vmax:58, nitro:66, acc:7.6, accN:10, wb:2.69, hl:2.34, drv:{...VEH.car.drv, grip:1.08, rear:1.15, open:0.1, roll:0.03, dive:0.015}}; // the Octavia RS-like police car
 VEH.fwd = {...VEH.car, wb:2.62, hl:2.08, vmax:58, nitro:64, acc:7.8, accN:10, drv:{...VEH.car.drv, grip:1.12, rear:1.15, open:0.05, roll:0.016, dive:0.011, ks:2.2, eb:1.8}}; // the Civic Type R: a rev-happy engine and a limited-slip diff; // the same car without the courier's sign, for free rides
 // lat: how hard the tyres corner (g, sets the deepest lean); roll: how quickly the bike tips over; susp: travel T and sag (m),
 // hw: load shifted between the wheels by braking or pulling away, cc / cr: damping going in / coming out
@@ -5195,6 +5221,7 @@ const GEARS = {
   enduro: {v:[13,19,26,33,40,47], idle:1650, red:9800, sh:0.14},
   lr:     {v:[17,26,36,47,59], idle:1300, red:8400, sh:0.2, race:1}};
 GEARS.fwd = {v:[16,26,36,47,59], idle:950, red:8700, sh:0.15, race:1};
+GEARS.police = {v:[14,25,37,48,60], idle:800, red:6200, sh:0.2};
 function stepGear(dt, gas){ // returns the share of the engine's pull that reaches the wheel
   const B = GEARS[car.kind] || GEARS.scooter, v = Math.abs(car.v) + (car.spin || 0) /* spinning wheels rev the engine */, n = B.v ? B.v.length : 1;
   if (car.gk !== car.kind){ car.gk = car.kind; car.gear = 1; car.rpm = B.idle; car.shT = 0; car.shHold = 0; }
@@ -5227,7 +5254,7 @@ function toggleBeam(){ if (!W || (G.state !== 'play' && G.state !== 'heli')) ret
 function setRide(kind){
   car.meshes = car.meshes || {};
   let m = car.meshes[kind];
-  if (!m){ m = kind === 'scooter' ? makeScooter() : kind === 'car' ? makePlayerCar() : kind === 'fwd' ? makeHatch() : kind === 'rally' ? makeRallyCar() : kind === 'lr' ? makeLR() : makeBike(kind); car.meshes[kind] = m; scene.add(m); }
+  if (!m){ m = kind === 'scooter' ? makeScooter() : kind === 'car' ? makePlayerCar() : kind === 'fwd' ? makeHatch() : kind === 'police' ? makePolice() : kind === 'rally' ? makeRallyCar() : kind === 'lr' ? makeLR() : makeBike(kind); car.meshes[kind] = m; scene.add(m); }
   if (car.mesh && car.mesh !== m) car.mesh.visible = false;
   m.visible = true; car.mesh = m; car.kind = kind; car.sig = 0; rideLamp(); car.wh = car.whv = car.lean = car.down = car.roll = car.ln = car.lnV = car.fs = car.fsT = car.bF = car.bR = car.bFv = car.bRv = car.rF = car.rR = car.prop = car.yaw = car.spin = car.dive = car.dv = car.rollV = car.axL = car.ayL = car.stS = car.skF = car.skR = car.slip = 0;
   document.body.classList.toggle('bike', !!VEH[kind].bike);
@@ -5237,6 +5264,92 @@ function rideCar(color, type, sign){
   const g = new THREE.Group(), lean = new THREE.Group(), c = makeCar(color, sign, type, true); g.add(lean); lean.add(c); for (const q of c.userData.wl) g.add(q.kn);
   const flame = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.6, 8), new THREE.MeshBasicMaterial({color:0x7fd4ff, transparent:true, opacity:0.85})); flame.rotation.x = -Math.PI/2; flame.position.set(0.42, 0.27, CAR_T[type].r - 0.28); flame.visible = false; lean.add(flame);
   g.userData = {rev: c.userData.rev, lean, front: new THREE.Object3D(), flame, box: c.children.find(o => Array.isArray(o.material)) || new THREE.Object3D(), wl: c.userData.wl, brake: c.userData.brake, ind: (S => addInd(lean, [[S.hw - 0.1, S.tail.at[0][1]*0.82, S.hl - 0.12], [S.hw - 0.1, S.tail.at[0][1], S.tail.z - 0.04]]))(CAR_T[type])}; return g;
+}
+// the Police of the Czech Republic's Octavia III combi (user's photos): silver, a blue band at the door handles with POMÁHAT A CHRÁNIT, POLICIE
+// in big letters on the front doors and the bonnet, blue and yellow-green chevrons over the rear doors and the front wings, 158 on the band behind
+function drawPolice(d, S){
+  drawSkoda(d, S, {dlo:[[.74,1.02],[.2,1.31],[-.2,1.37],[-.7,1.385],[-1.3,1.385],[-1.85,1.37],[-2.08,1.33],[-2.18,1.22],[-2.19,1.08],[-1.6,1.06],[-1,1.045],[0,1.015]], ws:[1.02,.33], bl:[-2.24,-2.325], b:-.2, c:-1.42, yg:.71, tl:[[.5,.99],[.46,.86],[.78,.84],[.8,.97]], name:'OCTAVIA'});
+  const BL = '#1d4fa6', YG = '#cfe236', IN = '#18244d';
+  // a polygon cut to z0 < z < z1 (Sutherland–Hodgman, two planes)
+  const clipZ = (P, z0, z1) => { const cut = (Q, k, s) => { const o = []; for (let i=0;i<Q.length;i++){ const a = Q[i], b = Q[(i+1)%Q.length], ia = s*(a[0] - k) >= 0, ib = s*(b[0] - k) >= 0;
+      if (ia) o.push(a); if (ia !== ib){ const t = (k - a[0])/(b[0] - a[0]); o.push([k, a[1] + (b[1] - a[1])*t]); } } return o; }; return cut(cut(P, z0, 1), z1, -1); };
+  const chev = (z0, z1, y0, y1, w) => { const sl = (y1 - y0)*.8; let k = 0; for (let z = z1 + sl; z > z0 - w; z -= w, k++){ const P = clipZ([[z, y1], [z - w, y1], [z - w - sl, y0], [z - sl, y0]], z0, z1); if (P.length > 2) d.d('s', P, {c: k % 2 ? YG : BL, r:.3}); } };
+  d.rect('s', S.r + .02, .83, S.f - .3, .95, {c:BL, r:.3});                                                  // the band
+  chev(-2.12, -.22, .4, .985, .19); chev(1.45, 2.0, .6, .86, .13);                                             // chevrons: rear doors, front wing
+  d.tx('s', 'POMÁHAT A CHRÁNIT', .3, .893, .072, {c:'#ffffff', r:.4});
+  d.tx('s', 'POLICIE', .27, .64, .2, {c:IN, r:.4}); d.tx('s', '158', -2.22, .893, .075, {c:'#ffffff', r:.4});
+  d.tx('t', 'POLICIE', 1.7, 0, .22, {c:IN, r:.4, rot:-Math.PI/2}); d.c('t', 1.32, 0, .08, {c:'#d5d9dd', r:.2}); d.c('t', 1.32, 0, .055, {c:BL, r:.3});
+  d.tx('b', 'POLICIE', 0, 1.0, .1, {c:IN, r:.4});
+  for (let k=0;k<8;k++) d.d('b', clipZ([[-.9 + k*.24, .58], [-.78 + k*.24, .58], [-.9 + k*.24, .44], [-1.02 + k*.24, .44]].map(([x, y]) => [x, y]), -.9, .9), {c: k % 2 ? YG : BL, r:.3}); // the rear bumper
+}
+// the blue lightbar and two strobes in the grille: lenses flash in turn (barFlash), their glow shows after dark
+let barGlow = null;
+function addLightbar(p){
+  if (!barGlow){ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32,32,1,32,32,32); g.addColorStop(0,'rgba(120,170,255,1)'); g.addColorStop(.2,'rgba(40,100,255,.6)'); g.addColorStop(1,'rgba(20,60,255,0)'); x.fillStyle = g; x.fillRect(0,0,64,64);
+    barGlow = new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, fog:false}); LITMS.push([barGlow, 1]); }
+  const m1 = new THREE.MeshBasicMaterial({color:0x0c1530}), m2 = new THREE.MeshBasicMaterial({color:0x0c1530}), B = {m1, m2, s1:[], s2:[]};
+  const add = (geo, m, x, y, z) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); p.add(q); };
+  for (const [s, m] of [[1, m1], [-1, m2]]){ add(new THREE.BoxGeometry(.5, .075, .27), m, s*.31, 1.52, -.25); add(new THREE.BoxGeometry(.11, .045, .03), m, s*.24, .73, 2.25);
+    for (const [x, y, z, r] of [[s*.31, 1.6, -.25, 2.4], [s*.24, .73, 2.36, 1.1]]){ const g = new THREE.Sprite(barGlow); g.position.set(x, y, z); g.scale.setScalar(r); g.visible = false; p.add(g); (s > 0 ? B.s1 : B.s2).push(g); } }
+  add(new THREE.BoxGeometry(.12, .05, .2), new THREE.MeshBasicMaterial({color:0xd8dde2}), 0, 1.515, -.25); return B;
+}
+function barFlash(B, on, now, seed = 0){ // a double flash left, a double flash right
+  if (!B) return; const k = on ? Math.floor(now/65 + seed) % 10 : -1, a = k === 0 || k === 2, b = k === 5 || k === 7;
+  B.m1.color.setHex(a ? 0x4a86ff : 0x0c1530); B.m2.color.setHex(b ? 0x4a86ff : 0x0c1530); for (const g of B.s1) g.visible = a; for (const g of B.s2) g.visible = b; }
+function makePolice(){ const g = rideCar(0xc5c9cd, 'combi'); g.userData.bar = addLightbar(g.userData.lean); return g; }
+function polCar(){ const m = makeCar(0xc5c9cd, false, 'combi', true); for (const q of m.userData.wl) m.add(q.kn); m.userData.bar = addLightbar(m); return m; }
+let polSiren = store.get('pu-polsiren', true); // the player's Octavia: siren and blue lights (J)
+function toggleSiren(){ if (car.kind !== 'police' || G.state !== 'play') return; polSiren = !polSiren; store.set('pu-polsiren', polSiren); toast(t(polSiren ? 'chSirOn' : 'chSirOff')); }
+// the Police's Bell 412 (Letecká služba Policie ČR, user's photo): a long boxy cabin with big sliding doors, two engines under one cowling,
+// four blades, the two-bladed tail rotor high on the fin; dark blue over white, the tail boom light blue with white pinstripes, POLICIE on the cowling
+function makeB412(){
+  const g = new THREE.Group(), L = c => new THREE.MeshLambertMaterial({color:c}), NAVY = '#1c2f6e', SKY = '#5b8fcc', WHT = '#eef0f1';
+  const dark = L(0x262a30), metal = L(0x8f969c), blade = L(0x2a2e33), sky = L(0x5b8fcc), navy = L(0x1c2f6e), white = L(0xeef0f1);
+  const add = (geo, mat, x, y, z, p) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; (p || g).add(m); return m; };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), run = (A, r, mat, n = 20) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(A.map(a => V(...a))), n, r, 8), mat, 0, 0, 0);
+  const Z0 = -10.6, ZL = 13.9, Y0 = 0.3, YL = 3.7, K = 2048/ZL, sheet = () => { const c = document.createElement('canvas'); c.width = 2048; c.height = Math.round(YL*K); return c.getContext('2d'); };
+  const c = sheet(), q = sheet(), poly = (x, A, f) => { x.fillStyle = f; x.beginPath(); A.forEach(([z, y], i) => x[i ? 'lineTo' : 'moveTo']((z - Z0)*K, (Y0 + YL - y)*K)); x.closePath(); x.fill(); };
+  const line = (A, f, w) => { c.strokeStyle = f; c.lineWidth = w*K; c.beginPath(); A.forEach(([z, y], i) => c[i ? 'lineTo' : 'moveTo']((z - Z0)*K, (Y0 + YL - y)*K)); c.stroke(); };
+  c.fillStyle = WHT; c.fillRect(0, 0, 2048, 1000); q.fillStyle = 'rgb(80,80,80)'; q.fillRect(0, 0, 2048, 1000);
+  poly(c, [[3.3, 1.66], [1.8, 1.55], [0, 1.5], [-2.7, 1.5], [-3.5, 1.86], [-4.3, 2.12], [-4.3, 4.1], [3.3, 4.1]], NAVY);                     // dark blue over the cabin and the cowling
+  poly(c, [[-3.5, 1.86], [-4.3, 1.78], [-10.6, 1.9], [-10.6, 4.1], [-4.3, 4.1], [-4.3, 2.12]], SKY);                                       // the light blue boom
+  for (const [y, w] of [[2.0, .025], [2.1, .02], [2.19, .015]]) line([[-4.4, y + .1], [-10.4, y + .02]], 'rgba(255,255,255,.85)', w);
+  line([[3.1, 1.5], [1.2, 1.42], [-2.7, 1.42], [-3.6, 1.8], [-4.3, 2.04]], SKY, .05); line([[3.1, 1.43], [1.2, 1.36], [-2.7, 1.36]], NAVY, .02);
+  const glass = A => { poly(c, A, '#141c23'); poly(q, A, 'rgb(14,14,14)'); line([...A, A[0], A[1]], '#15181b', 0.03); };
+  glass([[3.3, 1.34], [2.7, 1.36], [2.42, 1.46], [2.12, 2.0], [1.96, 2.42], [2.2, 2.62], [3.3, 2.62]]);           // the windscreen
+  glass([[1.78, 1.6], [0.86, 1.58], [0.86, 2.36], [1.55, 2.36], [1.86, 1.98]]);                                   // the pilot's door
+  glass([[0.5, 1.6], [-0.55, 1.6], [-0.55, 2.28], [0.5, 2.28]]); glass([[-0.75, 1.6], [-1.85, 1.6], [-1.85, 2.28], [-0.75, 2.28]]); // the sliding door
+  glass([[-2.05, 1.7], [-2.6, 1.7], [-2.6, 2.22], [-2.05, 2.22]]); glass([[2.95, 1.12], [2.35, 0.98], [2.18, 1.22], [2.75, 1.3]]);  // a small one behind, the chin window
+  line([[1.95, 1.32], [1.9, 0.82], [0.72, 0.8], [0.72, 2.46], [1.62, 2.46]], 'rgba(0,0,0,.45)', 0.014); line([[0.66, 0.8], [0.66, 2.44], [-2.0, 2.44], [-2.0, 0.8]], 'rgba(0,0,0,.45)', 0.014);
+  line([[-0.1, 0.92], [-1.3, 0.92]], 'rgba(0,0,0,.35)', 0.03); line([[-3.0, 2.58], [-3.0, 3.25]], 'rgba(0,0,0,.35)', 0.014);
+  const tex = x => { const t = new THREE.CanvasTexture(x.canvas); t.anisotropy = 8; return t; }, map = tex(c); map.colorSpace = THREE.SRGBColorSpace;
+  const skin = new THREE.MeshStandardMaterial({map, roughnessMap: tex(q), metalness:0, envMap:carSky(), envMapIntensity:carEnvI}); CARMATS.push(skin);
+  const loft = (st, N, M = 40) => { const f = [1, 2, 3, 4].map(k => carCurve(st.map(r => [r[0], r[k]]))), a0 = st[0][0], a1 = st[st.length-1][0], P = [], U = [], I = [];
+    for (let i=0;i<=N;i++){ const t = i/N, z = a0 + (a1 - a0)*(1 - (1 - t)**1.6), y0 = f[0](z), y1 = f[1](z), w = f[2](z), e = 2/f[3](z);
+      for (let j=0;j<=M;j++){ const a = -Math.PI/2 + 2*Math.PI*j/M, C = Math.cos(a), s = Math.sin(a), x = w*Math.sign(C)*Math.abs(C)**e, y = (y0 + y1)/2 + (y1 - y0)/2*Math.sign(s)*Math.abs(s)**e;
+        P.push(x, y, z); U.push((z - Z0)/ZL, (y - Y0)/YL); if (i < N && j < M){ const k = i*(M + 1) + j; I.push(k, k + 1, k + M + 1, k + 1, k + M + 2, k + M + 1); } } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I); geo.computeVertexNormals(); return add(geo, skin, 0, 0, 0); };
+  loft([[-10.1, 1.98, 2.22, 0.11, 2], [-7.5, 1.93, 2.32, 0.19, 2], [-5.0, 1.84, 2.48, 0.3, 2.1], [-3.9, 1.6, 2.6, 0.46, 2.2], [-3.2, 1.1, 2.64, 0.82, 2.6], [-2.6, 0.8, 2.64, 1.1, 3.2], [-1.5, 0.72, 2.64, 1.17, 3.6], [0.6, 0.72, 2.62, 1.17, 3.6], [1.5, 0.74, 2.52, 1.13, 3.2], [2.1, 0.78, 2.3, 1.04, 2.8], [2.6, 0.88, 1.95, 0.88, 2.5], [2.95, 1.0, 1.6, 0.62, 2.2], [3.15, 1.12, 1.38, 0.28, 2], [3.2, 1.2, 1.28, 0.03, 2]], 100);
+  loft([[-3.7, 2.55, 2.75, 0.14, 2], [-3.1, 2.55, 3.2, 0.56, 2.5], [-1.5, 2.55, 3.38, 0.72, 2.8], [0.3, 2.55, 3.33, 0.68, 2.7], [0.9, 2.58, 3.05, 0.48, 2.4], [1.3, 2.6, 2.75, 0.1, 2]], 40, 28);
+  for (const s of [1, -1]){ add(new THREE.CylinderGeometry(0.16, 0.18, 0.55, 12).rotateX(Math.PI/2 + 0.6), metal, s*0.36, 3.22, -3.15); add(new THREE.CircleGeometry(0.12, 12).rotateX(-0.97), L(0x0d0e10), s*0.36, 3.42, -3.37); }  // the two exhausts
+  add(new THREE.CircleGeometry(0.34, 18), dark, 0, 2.98, 0.95);                                                                                                // the intake
+  decal(g, 'POLICIE', 1.85, 0.42, '#ffffff', 0.735, 2.96, -1.25, 0, '800'); decal(g, 'POLICIE', 1.5, 0.34, '#1c2f6e', 1.18, 1.12, -0.6, 0, '800');
+  // tail: stabiliser, the fin with the tail rotor high on its left
+  add(new THREE.BoxGeometry(2.9, 0.06, 0.5), sky, 0, 2.05, -6.6); for (const s of [1, -1]) add(new THREE.BoxGeometry(0.04, 0.32, 0.42), sky, s*1.45, 2.14, -6.65);
+  add(sidePlate([[-9.3, 2.1], [-9.65, 2.32], [-10.15, 3.55], [-10.55, 3.6], [-10.35, 2.1], [-10.45, 1.45], [-10.15, 1.42], [-9.85, 1.95]], 0.11, 0.02), sky, 0, 0, 0);
+  add(new THREE.CylinderGeometry(0.07, 0.09, 0.3, 10).rotateZ(Math.PI/2), metal, 0.18, 3.1, -10.05);
+  const tail = new THREE.Group(); tail.position.set(0.36, 3.1, -10.05); g.add(tail); add(new THREE.BoxGeometry(0.03, 2.6, 0.2), blade, 0, 0, 0, tail); for (const s of [1, -1]) add(new THREE.BoxGeometry(0.032, 0.18, 0.202), white, 0, s*1.2, 0, tail); add(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 8).rotateZ(Math.PI/2), metal, 0, 0, 0, tail);
+  // tall skids on two bowed cross tubes, with steps
+  for (const s of [1, -1]){ run([[s*1.27, 0.06, -2.5], [s*1.27, 0.06, 0], [s*1.27, 0.06, 1.95], [s*1.27, 0.15, 2.35], [s*1.27, 0.38, 2.6]], 0.055, dark, 30); add(new THREE.BoxGeometry(0.2, 0.035, 0.7), dark, s*1.2, 0.5, 0.2); }
+  for (const z of [-1.7, 1.15]) run([[-1.27, 0.06, z], [-1.2, 0.36, z], [-0.98, 0.64, z], [-0.5, 0.76, z], [0.5, 0.76, z], [0.98, 0.64, z], [1.2, 0.36, z], [1.27, 0.06, z]], 0.05, dark, 30);
+  // mast and the four-bladed rotor
+  add(new THREE.CylinderGeometry(0.09, 0.11, 0.6, 12), metal, 0, 3.62, -0.55);
+  const head = new THREE.Group(); head.position.set(0, 3.95, -0.55); g.add(head); const rotor = new THREE.Group(); head.add(rotor);
+  add(new THREE.CylinderGeometry(0.22, 0.2, 0.16, 12), metal, 0, 0, 0, rotor); add(new THREE.CylinderGeometry(0.1, 0.1, 0.22, 10), dark, 0, 0.18, 0, rotor);
+  const cone = []; for (let k=0;k<4;k++){ const az = new THREE.Group(); az.rotation.y = k*Math.PI/2; rotor.add(az); const fl = new THREE.Group(); fl.position.x = 0.32; az.add(fl);
+    add(new THREE.BoxGeometry(0.6, 0.08, 0.2), metal, 0.25, 0, 0, fl); add(new THREE.BoxGeometry(6.4, 0.05, 0.4), blade, 3.55, 0, 0, fl); add(new THREE.BoxGeometry(0.3, 0.055, 0.402), white, 6.6, 0, 0, fl); cone.push(fl); }
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(7.0, 44).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:0x2a2d30, transparent:true, opacity:0.12, depthWrite:false, side:THREE.DoubleSide})); disc.position.y = 0.02; head.add(disc);
+  g.userData = {rotor, tail, disc, head, cone, ...heliLamps(g, add, metal, {beacon:[0, 3.66, -10.4], strobe:[0, 1.45, -10.42], nav:[1.48, 2.06, -6.62], sl:[0.86, 2.75]})}; return g;
 }
 const makeHatch = () => rideCar(0xe6e6e3, 'civic'), makePlayerCar = () => rideCar(0xd70f64, 'hatch', true), makeRallyCar = () => rideCar(0xe4e4e2, 'evo'), makeLR = () => rideCar(0xe6e6e0, 'lr');
 // motorbikes: 'busa' = a Yamaha YZF-R1 in racing blue, 'enduro' = a KTM 300 EXC, the two-stroke enduro.
@@ -5378,6 +5491,7 @@ const ENGS = {
   busa:   {f:[0,.375,.625,.75], j:0.11, nz:0.2, dr:2.4, pk:[[105,1.1,6],[290,1.3,5],[950,1.5,3],[3000,1.3,6]], lp:[680,7800], vol:0.052,
            ind:{f:[1400,3600], q:1.2, g:0.75, n:0.4}, qs:1, burb:1, lim:1, whine:[6, 0.0018]},
   enduro: {f:[0,.5], j:0.2, nz:0.5, dr:2.8, pk:[[180,1.4,5],[620,1.9,9],[2300,1.3,7]], lp:[800,6200], vol:0.055}};
+ENGS.police = {...ENGS.car, j:0.13, nz:0.25, dr:2.0, lp:[480,3200], turbo:1};
 // the Civic's high-revving four: a smooth hum low down; past 5600 rpm the VTEC cams come in and the intake honks and the note hardens
 ENGS.fwd = {f:[0,.25,.5,.75], j:0.05, nz:0.22, dr:2.0, pk:[[120,1.1,4],[380,1.4,4],[1350,1.6,3],[2700,1.3,3]], lp:[620,5400], vol:0.055,
             ind:{f:[1100,2600], q:1.4, g:0.55, n:0.3}, vtec:5600, vg:0.14, lim:1, whine:[3, 0.0012]};
@@ -5546,7 +5660,7 @@ function showHud(mode){
   $('tickets').classList.toggle('hidden', free && !(mode === 'bike' && G.dest));
   $('bDest').classList.toggle('hidden', mode !== 'bike');
   car.mesh.userData.box.visible = mode === 'food'; // the delivery box only on a courier shift
-  car.mesh.visible = mode === 'food' || mode === 'bike' || mode === 'rally';
+  car.mesh.visible = mode === 'food' || mode === 'bike' || mode === 'rally' || mode === 'chase';
   document.body.classList.toggle('food', mode === 'food');
   $('tillL').classList.toggle('hidden', free);
   $('mlab').textContent = mode === 'food' ? t('money') : t('time');
@@ -5623,7 +5737,7 @@ function renderDest(){
 /* ---------------- minigames: drone race through rings over landmarks ---------------- */
 let mis = null; // the race in progress: {kind, pts:[{x, y, z, n}], i, t, pen, objs, land, hardT}
 const MIS_N = {drone: 6};
-function clearMission(){ if (mis) for (const o of mis.objs) scene.remove(o); mis = null; }
+function clearMission(){ if (mis) for (const o of mis.objs) scene.remove(o); mis = null; chaseClear(); }
 // a chain of n spots, each 350–1400 m from the one before, so the course wanders across the town
 function chainSpots(cands, n, x, z){
   const out = []; let px = x, pz = z;
@@ -6047,6 +6161,7 @@ function playGame(kind, veh){
   if (kind === 'bike') return from === 'title' ? startBike(veh, 49, 22) : startBike(veh);
   if (kind === 'mx'){ startBike('enduro'); return mxStart(); }
   if (kind === 'rally') return startRally(veh);
+  if (kind === 'chase') return startChase(veh);
   if (kind === 'heli'){ if (veh) pickHeli(veh); if (from === 'title') startBike(undefined, 49, 22); else startBike(); const P = W.D.helipads || [], pad = P[Math.floor(Math.random()*P.length)]; return setHeli(true, false, pad); } // free roam by helicopter, from one of the heliports (Kryštof 15's base, the hospital roof)
   if (from === 'title') startGround('explore', 49, 22); else startGround('explore');
   startDroneRace();
@@ -6503,7 +6618,7 @@ function stepCar(dt){
       if (r.hit){ car.x += r.x - cx; car.z += r.z - cz; crash = Math.max(crash, bumpInto(V, r.hit.nx, r.hit.nz, 0, 0, 1.25, off)); struck = true; } }
     if (struck) break; }
   // traffic
-  if (OPT.clip) for (const n of npcs.concat(W.trainBoxes || [], W.yardNear ? W.yardNear(car.x, car.z) : [])){
+  if (OPT.clip) for (const n of npcs.concat(W.trainBoxes || [], W.yardNear ? W.yardNear(car.x, car.z) : [], CH.coll)){
     if (!n.on) continue;
     const dx = car.x - n.x, dz = car.z - n.z, reach = 7 + (n.hl || 2); if (Math.abs(dx) > reach || Math.abs(dz) > reach || Math.abs(car.y - n.y) > 2.5) continue;
     // exact footprints: our body (its real half width/length, oriented with us) against theirs, separating-axis test
@@ -6516,7 +6631,7 @@ function stepCar(dt){
       if (o < best){ best = o; const sg = Math.sign(d) || 1; bx = ax*sg; bz = az*sg; } }
     if (best > 0){
       car.x += bx*best; car.z += bz*best;
-      const hit = bumpInto(V, bx, bz, sh*n.v, ch*n.v, 1.1, 0); crash = Math.max(crash, hit*0.9); if (hit > 1.5) n.wait = 1.5; }
+      const hit = bumpInto(V, bx, bz, sh*n.v, ch*n.v, 1.1, 0); crash = Math.max(crash, hit*0.9); if (hit > 1.5) n.wait = 1.5; if (n.hp != null) n.chHit = Math.max(n.chHit || 0, hit); }
   }
   car.x = Math.min(W.X1, Math.max(W.X0, car.x)); car.z = Math.min(W.Z1, Math.max(W.Z0, car.z)); if (car.kind === 'enduro') mxEdge();
   impact = crash;
@@ -6599,7 +6714,7 @@ function hitFood(impact){
 /* traffic on the real street graph: right-hand lanes, one-ways, speed limits by road class, keeping distance,
    slowing for turns, stopping at red lights; city buses stop at the real bus stops; fewer cars late at night */
 const SPEED = [22, 19, 14, 13.9, 13, 11, 9.5, 5.5, 6, 11]; // m/s by road class (motorway … living street, service, link)
-let sigT = 0, sigUpd = 0, recT = 0, recNodes = [];
+let sigT = 0, sigUpd = 0, recT = 0, recNodes = [], camPX = null, camPZ = 0, camSp = 0; const npcFwd = new THREE.Vector3();
 function makeBus(){
   const g = new THREE.Group(), white = new THREE.MeshLambertMaterial({color:0xeceae4}), blue = new THREE.MeshLambertMaterial({color:0x2d5fa6}),
     glass = new THREE.MeshLambertMaterial({color:0x3f4d5a}), dark = new THREE.MeshLambertMaterial({color:0x22262b});
@@ -6643,7 +6758,7 @@ function initNPC(){
   // trolleybuses start on wired streets and keep to them
   const NN = W.NN, wiredStarts = []; for (let i=0;i<NN;i++) if (W.esc[i] && W.nadj[i].some(b => W.wired.has(i*NN + b))) wiredStarts.push(i);
   bridgeWires();
-  const NCAR = 118; // ordinary cars at the most; the traffic density setting (0-2, user) leaves half of them on at 1, as before
+  const NCAR = 590; // ordinary cars at the most; the traffic density setting (0-10, user: "up 10x") leaves a tenth of them on at 1, as before
   // (user asked for lighter traffic three times: was 234, 120, 84, then 59); plus 16 buses and 12 trolleybuses
   for (let k=0;k<NCAR+28;k++){
     const trolley = k >= NCAR+16 && wiredStarts.length > 0, bus = trolley || (k < 16 && busStarts.length);
@@ -6736,16 +6851,22 @@ function updateNPC(dt){
   for (const n of npcs){ if (!n.on) continue; const key = n.a*NN + n.b; let l = occ.get(key); if (!l) occ.set(key, l = []); l.push(n); }
   const cx = camera.position.x, cz = camera.position.z;
   // ambulances: the cars a little ahead of one, going the same way, pull over and slow down
-  const ambs = npcs.filter(n => n.kind === 'amb' && n.siren && n.on && n.wait <= 0 && n.v > 3), blink = Math.floor(performance.now()/180) % 2;
+  const ambs = npcs.filter(n => n.kind === 'amb' && n.siren && n.on && n.wait <= 0 && n.v > 3).concat(chSirens()), blink = Math.floor(performance.now()/180) % 2;
   for (const n of npcs){ n.yield = false; if (n.kind === 'amb') continue;
     for (const a of ambs){ const sh = Math.sin(a.h), ch = Math.cos(a.h), dx = n.x - a.x, dz = n.z - a.z, al = dx*sh + dz*ch, la = Math.abs(dx*ch - dz*sh);
       if (al > 0 && al < 55 && la < 7 && Math.cos(n.h - a.h) > 0.5){ n.yield = true; break; } } }
-  // keep the streets around the camera busy: a few cars far out of sight move to a road 200-450 m away
-  if ((recT -= dt) <= 0){ recT = 2; recNodes = []; W.nodeGrid.each(cx, cz, 450, i => { if (W.nadj[i].length && W.NB[i] === 0){ const d = Math.hypot(W.NX[i]-cx, W.NZ[i]-cz); if (d > 200 && d < 450 && [...W.nadj[i]].some(j => (W.ecls.get(i*W.NN + j) ?? 6) <= 4 || Math.random() < 0.2)) recNodes.push(i); } }); }
+  // cars switch on, off or move in only where you do not see it happen: behind you or well off to the side, and beyond what you
+  // cover in ~9 s (user: "cars pop up too close when you are going at high speeds"); past 650 m a car is too small to notice anyway
+  if (camPX !== null && dt > 0) camSp += (Math.min(90, Math.hypot(cx - camPX, cz - camPZ)/dt) - camSp)*Math.min(1, dt*2); camPX = cx; camPZ = cz;
+  const fw = camera.getWorldDirection(npcFwd), fwl = Math.hypot(fw.x, fw.z) || 1, fwx = fw.x/fwl, fwz = fw.z/fwl, hideR = Math.max(160, camSp*9);
+  const unseen = (x, z) => { const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz); return d > 650 || d > hideR && dx*fwx + dz*fwz < d*0.45; };
+  // keep the streets around the camera busy: a few cars far out of sight move to a road 200-450 m away (further when you are fast)
+  const r0 = Math.max(200, hideR), r1 = Math.max(450, hideR + 250);
+  if ((recT -= dt) <= 0){ recT = 2; recNodes = []; W.nodeGrid.each(cx, cz, r1, i => { if (W.nadj[i].length && W.NB[i] === 0){ const d = Math.hypot(W.NX[i]-cx, W.NZ[i]-cz); if (d > r0 && d < r1 && [...W.nadj[i]].some(j => (W.ecls.get(i*W.NN + j) ?? 6) <= 4 || Math.random() < 0.2)) recNodes.push(i); } }); }
   if (recNodes.length) for (let tries = 0; tries < 3; tries++){ const n = npcs[Math.floor(Math.random()*npcs.length)];
-    if (n.kind !== 'car' || n.rOff || n.tOff || hash(n.k*29 + 3) >= OPT.traf/2 || (n.on && Math.hypot(n.x - cx, n.z - cz) < 750)) continue; // switched-off cars are reused too
+    if (n.kind !== 'car' || n.rOff || n.tOff || hash(n.k*29 + 3) >= OPT.traf/10 || (n.on && Math.hypot(n.x - cx, n.z - cz) < 750)) continue; // switched-off cars are reused too
     if (!n.on) n.on = hash(n.k*13+1) >= late; // (the density check then decides at the new place)
-    const a = recNodes[Math.floor(Math.random()*recNodes.length)], b = W.nadj[a][Math.floor(Math.random()*W.nadj[a].length)];
+    const a = recNodes[Math.floor(Math.random()*recNodes.length)], b = W.nadj[a][Math.floor(Math.random()*W.nadj[a].length)]; if (!unseen(W.NX[a], W.NZ[a])) continue;
     Object.assign(n, {a, b, prev: null, next: null, t: Math.random()*0.8, v: 5, init: false, wait: 0}); }
   // rally stages are closed roads: no traffic at all while racing
   const rally = G.mode === 'rally' && G.state === 'play';
@@ -6753,13 +6874,13 @@ function updateNPC(dt){
     if (rally){ if (n.on){ n.on = false; n.rOff = true; } n.mesh.visible = false; continue; }
     if (n.rOff){ n.rOff = false; n.on = true; n.init = false; }
     // the traffic density setting: cars by a fixed share, buses only when it is turned well down
-    if (!(n.kind === 'car' ? hash(n.k*29 + 3) < OPT.traf/2 : hash(n.k*31 + 7) < OPT.traf*1.5)){ if (n.on){ n.on = false; n.tOff = true; n.lead = null; } n.mesh.visible = false; continue; }
+    if (!(n.kind === 'car' ? hash(n.k*29 + 3) < OPT.traf/10 : hash(n.k*31 + 7) < OPT.traf*1.5)){ if (n.on){ n.on = false; n.tOff = true; n.lead = null; } n.mesh.visible = false; continue; }
     if (n.tOff){ n.tOff = false; n.on = true; n.init = false; }
-    const far = Math.hypot(n.x - cx, n.z - cz) > 160;
+    const far = unseen(n.x, n.z);
     // busy traffic only in the city centre: further out a car is on with a falling probability (switched only out of sight)
     if (far && n.kind === 'car') n.on = hash(n.k*13+1) >= late && hash(n.k*7+5) < trafficDensity(n.x, n.z);
     // never more than three cars close together: a 4th car in a tight queue, out of sight, goes away
-    if (n.kind === 'car' && n.on && n.q > 3 && Math.hypot(n.x - cx, n.z - cz) > 220){ n.on = false; n.q = 0; n.lead = null; }
+    if (n.kind === 'car' && n.on && n.q > 3 && far){ n.on = false; n.q = 0; n.lead = null; }
     if (!n.on){ n.mesh.visible = false; continue; }
     let ax = W.NX[n.a], az = W.NZ[n.a], bx = W.NX[n.b], bz = W.NZ[n.b];
     let L = Math.hypot(bx-ax, bz-az) || 0.01;
@@ -6982,6 +7103,7 @@ function drawMini(){
   x.restore();
   // markers (clamped to the rim)
   const marks = mis ? (mis.pts[mis.i] ? [{x:mis.pts[mis.i].x, z:mis.pts[mis.i].z, c:mis.kind === 'drone' ? '#ff8a1f' : '#e0a400', l:String(mis.i + 1)}] : [])
+    : G.mode === 'chase' ? chMarks()
     : G.mode === 'food' ? G.orders.map(o => ({x:stop(o).rx, z:stop(o).rz, c:o.state === 'shop' ? PINK : o.col, sq:o.state === 'shop', l:String(o.id)}))
     : car.kind === 'enduro' && G.mode === 'bike' && G.state === 'play' && W.jumps ? W.jumps.filter(j => Math.hypot(j.x - cr.x, j.z - cr.z) < 100*MS/zoom*1.6).map(j => ({x:j.x, z:j.z, c:'#a5672a', l:'▲', sm:true})) : [];
   for (const m of marks){
@@ -7238,7 +7360,7 @@ function makeEC135(){
   g.userData = {rotor, tail, disc, head, cone, ...heliLamps(g, add, metal, {beacon:[0, 3.5, -6.05], strobe:[0, 2, -6.56], nav:[1.3, 2.18, -4.9], sl:[0.8, 3.68]})}; return g;
 }
 // which one you fly: the last one picked in the menu
-let heliKind = store.get('pu-heli', 'bell') === 'ec135' ? 'ec135' : 'bell'; const heliMeshes = {}, heliName = () => heliKind === 'ec135' ? 'Eurocopter EC135 „Barča“' : 'Bell 505';
+let heliKind = ['ec135', 'b412'].includes(store.get('pu-heli', 'bell')) ? store.get('pu-heli') : 'bell'; const heliMeshes = {}, heliName = () => heliKind === 'ec135' ? 'Eurocopter EC135 „Barča“' : heliKind === 'b412' ? 'Bell 412 Policie' : 'Bell 505';
 function pickHeli(k){ heliKind = k; store.set('pu-heli', k); }
 // rotor wash: dust (or spray over water) blown out from under the disc when it is low
 const wash = {pts:null, n:90, life:null, vel:null};
@@ -7270,7 +7392,7 @@ function washStep(dt, agl, ground){
 // (n1), and the starter motor's whirr during a start; wind with speed
 let hsnd = null;
 function heliRotorBuf(kind){ // a few revolutions, each blade pass a little different
-  const sr = AC.sampleRate, ec = kind === 'ec135', B = ec ? 4 : 2, rev = 1/6.57, n = Math.round(sr*rev), R = 6, mk = () => AC.createBuffer(1, n*R, sr);
+  const sr = AC.sampleRate, ec = kind === 'ec135', B = ec || kind === 'b412' ? 4 : 2, rev = kind === 'b412' ? 1/5.4 : 1/6.57, n = Math.round(sr*rev), R = 6, mk = () => AC.createBuffer(1, n*R, sr);
   const th = mk(), sl = mk(), T = th.getChannelData(0), Sd = sl.getChannelData(0); let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647)/2147483647 - 0.5;
   for (let p=0; p<B*R; p++){ const at = Math.round(p*n/B), a = 0.85 + 0.3*Math.random(), f = ec ? 72 : 52, dk = ec ? 0.028 : 0.045, ds = ec ? 0.006 : 0.009;
     for (let i=0; i<n/B; i++){ const k = (at + i) % (n*R), tt = i/sr; T[k] += a*Math.sin(2*Math.PI*f*tt)*Math.exp(-tt/dk)*(1 - Math.exp(-tt/0.002)); Sd[k] += a*rnd()*2*Math.exp(-tt/ds); } }
@@ -7289,11 +7411,11 @@ function heliSound(rv, col, air, live = true){
     const slS = AC.createBufferSource(); slS.buffer = slB; slS.loop = true; slS.playbackRate.value = 0.001; const slF = F_('bandpass', 1100, 0.8), slG = G_(0); slS.connect(F_('highpass', 260)).connect(slF).connect(slG).connect(out); slS.start();
     const tr = O_('sawtooth', ec ? 597 : 85), trF = F_('bandpass', ec ? 600 : 170, ec ? 5 : 2.5), trG = G_(0); tr.connect(trF).connect(trG).connect(out);
     const tr2 = O_('sine', ec ? 1194 : 255), tr2G = G_(0); tr2.connect(tr2G).connect(out);
-    const tw = O_('sine', 3000), tw2 = O_('triangle', 4400), twG = G_(0), tw2G = G_(0); tw.connect(twG).connect(out); tw2.connect(tw2G).connect(out);
+    const twN = noise(), tw = F_('bandpass', 3000, 9), twL = F_('lowpass', 3600, 0.5), twG = G_(0); twN.connect(tw).connect(twL).connect(twG).connect(out); // a hiss with a pitch, not a pure tone
     const ex = noise(), exF = F_('lowpass', 500, 0.9), exG = G_(0); ex.connect(exF).connect(exG).connect(out);
     const st = O_('sawtooth', 90), stF = F_('lowpass', 700), stG = G_(0); st.connect(stF).connect(stG).connect(out);
     const wd = noise(), wdF = F_('bandpass', 700, 0.5), wdG = G_(0); wd.connect(wdF).connect(wdG).connect(out);
-    hsnd = {kind: heliKind, out, thS, thG, slS, slF, slG, tr, trG, tr2, tr2G, tw, tw2, twG, tw2G, exF, exG, st, stG, wdF, wdG, src: [thS, slS, ex, wd], on: false};
+    hsnd = {kind: heliKind, out, thS, thG, slS, slF, slG, tr, trG, tr2, tr2G, tw, twG, exF, exG, st, stG, wdF, wdG, src: [thS, slS, ex, wd, twN], on: false};
   }
   const T_ = (p, v, tc) => p.setTargetAtTime(v, AC.currentTime, tc), n1 = heli.n1 ?? 1, on = live && (rv > 0.003 || n1 > 0.01);
   if (!on && !hsnd.on) return; hsnd.on = on;
@@ -7303,8 +7425,9 @@ function heliSound(rv, col, air, live = true){
   T_(hsnd.thS.playbackRate, r, 0.05); T_(hsnd.slS.playbackRate, r, 0.05);
   T_(hsnd.thG.gain, 0.55*Math.min(1, rv*1.2)*(0.6 + 0.4*load), 0.12); T_(hsnd.slG.gain, rv*rv*(0.05 + 0.13*load + 0.45*bvi)*(ec ? 0.75 : 1), 0.12); T_(hsnd.slF.frequency, 700 + 900*rv + 400*bvi, 0.2);
   T_(hsnd.tr.frequency, (ec ? 597 : 85)*r, 0.05); T_(hsnd.tr2.frequency, (ec ? 1194 : 255)*r, 0.05);
-  const ped = Math.abs((inp.left || 0) - (inp.right || 0)); T_(hsnd.trG.gain, rv*rv*(ec ? 0.05 : 0.09)*(0.7 + 0.5*load + 0.4*ped), 0.12); T_(hsnd.tr2G.gain, rv*rv*(ec ? 0.012 : 0.006), 0.12);
-  const fw = (ec ? 3400 : 2900)*(0.15 + 0.85*n1); T_(hsnd.tw.frequency, fw, 0.25); T_(hsnd.tw2.frequency, fw*1.47, 0.25); T_(hsnd.twG.gain, 0.011*smooth(0.05, 0.6, n1)*(ec ? 1.3 : 1), 0.2); T_(hsnd.tw2G.gain, 0.004*smooth(0.3, 0.9, n1), 0.2);
+  const ped = Math.abs((inp.left || 0) - (inp.right || 0)); T_(hsnd.trG.gain, rv*rv*(ec ? 0.05 : 0.09)*(0.7 + 0.5*load + 0.4*ped), 0.12); T_(hsnd.tr2G.gain, rv*rv*(ec ? 0.004 : 0.004), 0.12);
+  // the turbine's whine: loudest while it spools up, then settling low under the rotor once it runs steady, and less still in fast flight
+  const fw = (ec ? 2600 : 2300)*(0.15 + 0.85*n1), spool = Math.max(0, 1 - smooth(0.7, 1, n1)); T_(hsnd.tw.frequency, fw, 0.25); T_(hsnd.twG.gain, 0.09*smooth(0.05, 0.5, n1)*(0.35 + 0.65*spool)*(1 - 0.4*smooth(15, 45, air)), 0.3);
   const lit = heli.engOn !== false && n1 > 0.2; T_(hsnd.exG.gain, lit ? 0.05 + 0.12*load*n1 : 0, 0.3); T_(hsnd.exF.frequency, 320 + 420*n1, 0.3);
   const starting = heli.engOn !== false && (heli.stT || 0) < 11 && n1 < 0.62; T_(hsnd.stG.gain, starting ? 0.035 : 0, 0.15); T_(hsnd.st.frequency, 70 + 380*Math.min(1, n1/0.3), 0.2);
   T_(hsnd.wdG.gain, 0.12*Math.min(1, (air/55)**2), 0.3); T_(hsnd.wdF.frequency, 500 + 12*air, 0.3);
@@ -7313,7 +7436,7 @@ const heli = {x:0, y:0, z:0, h:0, hvx:0, hvz:0, hvy:0, tiltF:0, tiltS:0, rotorV:
 function setHeli(on, land, pad){ // pad: a heliport to start from
   if (on && G.state === 'play'){
     if (pad) placeOnRoad(pad.x, pad.z); // the bike waits on the road by the heliport
-    heliMesh = heliMeshes[heliKind]; if (!heliMesh){ heliMesh = heliMeshes[heliKind] = heliKind === 'ec135' ? makeEC135() : makeHeli(); scene.add(heliMesh); }
+    heliMesh = heliMeshes[heliKind]; if (!heliMesh){ heliMesh = heliMeshes[heliKind] = heliKind === 'ec135' ? makeEC135() : heliKind === 'b412' ? makeB412() : makeHeli(); scene.add(heliMesh); }
     // start on the ground beside the scooter, engine cold; the scooter waits there
     const lx = Math.cos(car.h), lz = -Math.sin(car.h);
     let x = car.x, z = car.z; for (const d of [7, -7, 12, -12, 0]){ const px = car.x + lx*d, pz = car.z + lz*d; if (!collide(px, pz, 5).hit){ x = px; z = pz; break; } }
@@ -7358,6 +7481,7 @@ function heliOff(){ if (heliBeam) heliBeam.visible = false; if (headlamp && heli
 // turns height into speed while the rotor revs up. Pulling the collective or flaring then spends the stored rotor energy.
 const HELI = {g: 9.81, tmax: 1.75, cyc: 0.32, cycFast: 0.5, bank: 0.5, kq: 0.0011, kl: 0.03, kv: 0.35, pmax: 0.75};
 const HELI_EC = {...HELI, tmax: 1.85, pmax: 0.95, kq: 0.00103}; // the EC135: two engines, a little faster
+const HELI_412 = {...HELI, tmax: 1.72, pmax: 0.88, kq: 0.00106, cyc: 0.29}; // the Bell 412: twin engines, heavy, steady // the EC135: two engines, a little faster
 const heliEu = new THREE.Euler(0, 0, 0, 'YXZ'), heliUp = new THREE.Vector3();
 function heliWind(t){ // a light breeze from the west-south-west with gusts
   const g = 1 + 0.35*Math.sin(t*0.21) + 0.25*Math.sin(t*0.53 + 1.3) + 0.15*Math.sin(t*1.7 + 0.4);
@@ -7407,7 +7531,7 @@ function heliReset(){ // a clear, fairly level place as near as there is one
   Object.assign(heli, {hvx:0, hvy:0, hvz:0, tiltF:0, tiltS:0, cF:0, cR:0, wF:0, wR:0, yr:0, col:0, rotorV:1, st:3, drop:0, low:99, thr:0, crash:0, engOn:true, n1:1, stT:99}); camRefOk = false;
 }
 function stepHeli1(dt){
-  const H = heliKind === 'ec135' ? HELI_EC : HELI, ground = Math.max(W.surfaceY(heli.x, heli.z, heli.y), W.roofAt(heli.x, heli.z, heli.y)), agl = heli.y - ground;
+  const H = heliKind === 'ec135' ? HELI_EC : heliKind === 'b412' ? HELI_412 : HELI, ground = Math.max(W.surfaceY(heli.x, heli.z, heli.y), W.roofAt(heli.x, heli.z, heli.y)), agl = heli.y - ground;
   const onGround = agl < 0.05 && heli.hvy <= 0.01 && heli.hvy > -0.8; // (faster down than that is a touchdown, below)
   heli.wt = (heli.wt || 0) + dt;
   heli.st = (heli.st || 0) + dt;
@@ -7541,14 +7665,14 @@ function orbView(dt){
   camera.position.set(x, Math.max(W.surfaceY(x, z, ty) + 0.35, ty + Math.sin(ORB.p)*ORB.d), z); if (!h) lidCam(camera.position); camera.up.set(0, 1, 0); camLook.set(V.x, ty, V.z); camera.lookAt(camLook);
 }
 // bonnet view (C): from the car's bonnet, the rider's eyes, the helicopter's nose. [height, forward, looking down]
-const BON = {car:[1.32, 0.78, 0.06], fwd:[1.17, 0.78, 0.06], rally:[1.26, 0.98, 0.06], lr:[1.2, 0.75, 0.06], busa:[1.42, -0.04, 0.24], enduro:[1.6, 0.06, 0.16], scooter:[1.6, 0.08, 0.15], heli:[1.78, 1.75, 0.12], ec135:[1.6, 3.8, 0.12]}, bonQ = new THREE.Quaternion(), bonE = new THREE.Euler(0, 0, 0, 'YXZ'), BON_Y = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+const BON = {car:[1.32, 0.78, 0.06], fwd:[1.17, 0.78, 0.06], rally:[1.26, 0.98, 0.06], lr:[1.2, 0.75, 0.06], busa:[1.42, -0.04, 0.24], enduro:[1.6, 0.06, 0.16], scooter:[1.6, 0.08, 0.15], heli:[1.78, 1.75, 0.12], ec135:[1.6, 3.8, 0.12], police:[1.3, 0.9, 0.06], b412:[1.98, 1.6, 0.12]}, bonQ = new THREE.Quaternion(), bonE = new THREE.Euler(0, 0, 0, 'YXZ'), BON_Y = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
 const camNext = () => { camMode = [3, 2, 0, 1][camMode]; };
 function bonView(){
   const st = G.state === 'pause' ? G.prev : G.state === 'games' ? G.prevG : G.state === 'map' ? bigV.from : G.state, h = G.state === 'heli', R = car.mesh && car.mesh.userData.rider;
   const on = camMode === 3 && !ORB.on && !inp.back && (h ? !(heli.crash > 0) : st === 'play' && !(car.down > 0)) && !!BON[h ? 'heli' : car.kind];
   if (R){ const v = !on || h; R.head.visible = v; for (const m of [...R.torso.children, ...R.upper.flatMap(u => u.children)]) if (m.isMesh) m.visible = v; } // from the rider's eyes the shoulders and upper arms only cut into the near plane (user) 
   const near = on ? 0.2 : 0.5; if (st !== 'heli' || h) if (camera.near !== near){ camera.near = near; camera.updateProjectionMatrix(); }
-  if (!on) return; const [y, z, dn] = BON[h ? heliKind === 'ec135' ? 'ec135' : 'heli' : car.kind], ud = car.mesh.userData, o = h ? heliMesh : ud.body || ud.lean; o.updateWorldMatrix(true, false);
+  if (!on) return; const [y, z, dn] = BON[h ? heliKind === 'bell' ? 'heli' : heliKind : car.kind], ud = car.mesh.userData, o = h ? heliMesh : ud.body || ud.lean; o.updateWorldMatrix(true, false);
   camera.position.set(0, y, z); o.localToWorld(camera.position); o.getWorldQuaternion(camera.quaternion).multiply(BON_Y); bonE.set(-dn, 0, 0); camera.quaternion.multiply(bonQ.setFromEuler(bonE));
   if (!h && !(VEH[car.kind] || {}).car){ const w = 0.45*(1 - (car.pvW || 0)); bonE.setFromQuaternion(camera.quaternion); bonE.z = 0; camera.quaternion.slerp(bonQ.setFromEuler(bonE), w); } // a rider keeps the head more upright than the bike
   if (shake > 0) camera.position.y += 0.12*shake*shakeW(SHK.t += dt, 37, 53, 83); camera.position.y = Math.max(camera.position.y, W.surfaceY(camera.position.x, camera.position.z, car.y) + 0.3); if (!h) camPos.set(car.x - Math.sin(car.h)*7, car.y + 3, car.z - Math.cos(car.h)*7);
@@ -7599,7 +7723,7 @@ function freeHeli(){
   if (G.mode === 'explore'){ G.mode = 'bike'; setRide(store.get('pu-bike', 'busa')); showHud('bike'); }
   setHeli(true);
 }
-function toggleDrone(){ if (G.mode === 'drone') return;
+function toggleDrone(){ if (G.mode === 'drone' || G.mode === 'chase') return;
   if (G.state === 'heli') return freeHeli();
   if (G.state === 'play' && G.mode === 'bike'){ setDrone(true); G.mode = 'explore'; showHud('explore'); return; } // back up into the air: the main mode
   if (G.state === 'play') setDrone(true); else if (G.state === 'drone') setDrone(false, G.mode === 'explore'); }
@@ -7673,6 +7797,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyR' && G.state === 'heli' && !e.repeat) heliEngine();
   if (e.code === 'KeyV') toggleDrone();
   if (e.code === 'KeyH') freeHeli();
+  if (e.code === 'KeyJ') toggleSiren();
   if (e.code === 'KeyX') toggleBeam();
   if (e.code === 'KeyQ') turnSig(1); if (e.code === 'KeyE') turnSig(-1);
   if (e.code === 'KeyN' && G.state === 'play' && G.mode === 'bike') newDest();
@@ -7697,10 +7822,10 @@ for (const [id, k] of [['tL','left'],['tR','right'],['tG','up'],['tB','down'],['
 }
 $('bStart').onclick = () => { audioInit(); if (AC && AC.state === 'suspended') AC.resume(); startExplore(49, 22); }; // Mírové náměstí
 $('bRetry').onclick = () => { if (G.last === 'rally') startRally(G.lastSeed); };
-$('bAgain').onclick = () => { if (G.last === 'rally' && G.lastSeed === HILL.id) return startRally(HILL.id); if (G.last === 'rally'){ const k = STAGES.findIndex(d => d.id === G.lastSeed); return startRally(k >= 0 ? STAGES[(k + 1) % STAGES.length].id : undefined); } if (G.last === 'drone'){ startGround('explore'); startDroneRace(); } else newGame(); };
+$('bAgain').onclick = () => { if (G.last === 'chase') return startChase(CH.spec); if (G.last === 'rally' && G.lastSeed === HILL.id) return startRally(HILL.id); if (G.last === 'rally'){ const k = STAGES.findIndex(d => d.id === G.lastSeed); return startRally(k >= 0 ? STAGES[(k + 1) % STAGES.length].id : undefined); } if (G.last === 'drone'){ startGround('explore'); startDroneRace(); } else newGame(); };
 $('bExplore').onclick = () => startExplore();
 $('bGames').onclick = $('bGamesT').onclick = $('bGamesP').onclick = () => openGames(); $('bGamesBack').onclick = () => closeGames();
-$('gMx').onclick = () => playGame('mx'); $('gBusa').onclick = () => playGame('bike', 'busa'); $('gEnduro').onclick = () => playGame('bike', 'enduro'); $('gScooter').onclick = () => playGame('food', 'scooter'); $('gCar').onclick = () => playGame('food', 'car'); $('gHeliF').onclick = () => playGame('heli', 'bell'); $('gHeliE').onclick = () => playGame('heli', 'ec135'); $('gRallyCar').onclick = () => playGame('bike', 'rally'); $('gLR').onclick = () => playGame('bike', 'lr'); $('gFwd').onclick = () => playGame('bike', 'fwd'); $('gHill').onclick = () => { HC = []; playGame('rally', HILL.id); }; $('gRally').onclick = () => openRallyList(); $('bRallyRnd').onclick = () => playGame('rally'); $('bRallyBack').onclick = () => { $('rally').classList.add('hidden'); fillGames(); $('games').classList.remove('hidden'); };
+$('gMx').onclick = () => playGame('mx'); $('gBusa').onclick = () => playGame('bike', 'busa'); $('gEnduro').onclick = () => playGame('bike', 'enduro'); $('gScooter').onclick = () => playGame('food', 'scooter'); $('gCar').onclick = () => playGame('food', 'car'); $('gHeliF').onclick = () => playGame('heli', 'bell'); $('gHeliE').onclick = () => playGame('heli', 'ec135'); $('gHeliP').onclick = () => playGame('heli', 'b412'); $('gChFwd').onclick = () => playGame('chase', 'fwd'); $('gChBusa').onclick = () => playGame('chase', 'busa'); $('gChRally').onclick = () => playGame('chase', 'rally'); $('gChCop').onclick = () => playGame('chase', 'cop'); $('gChAir').onclick = () => playGame('chase', 'air'); $('gRallyCar').onclick = () => playGame('bike', 'rally'); $('gLR').onclick = () => playGame('bike', 'lr'); $('gFwd').onclick = () => playGame('bike', 'fwd'); $('gHill').onclick = () => { HC = []; playGame('rally', HILL.id); }; $('gRally').onclick = () => openRallyList(); $('bRallyRnd').onclick = () => playGame('rally'); $('bRallyBack').onclick = () => { $('rally').classList.add('hidden'); fillGames(); $('games').classList.remove('hidden'); };
 $('bLang').onclick = () => { lang = lang === 'cs' ? 'en' : 'cs'; store.set('pu-lang', lang); applyLang(); if (W) buildLandmarks(); };
 $('bMap').onclick = e => { e.currentTarget.blur(); toggleMap(); }; $('bMapClose').onclick = () => toggleMap(false); $('bZin').onclick = () => bigZoom(1/1.5); $('bZout').onclick = () => bigZoom(1.5); $('bZme').onclick = () => { bigV.m = Math.min(bigV.m, 3); bigCentre(); };
 $('bDrone').onclick = e => { e.currentTarget.blur(); toggleDrone(); };
@@ -7710,12 +7835,264 @@ $('bPause').onclick = () => setPause(true); $('bResume').onclick = () => setPaus
 $('bQuit').onclick = () => { $('pause').classList.add('hidden'); if (G.mode === 'food'){ G.state = G.prev === 'drone' ? 'drone' : 'play'; if (G.state === 'drone') leaveFlight(); endShift(); } else { G.state = G.prev; leaveFlight(); startExplore(); } };
 $('bOpts').onclick = $('bOptsT').onclick = $('bOptsP').onclick = e => { e.currentTarget.blur(); openOpts(); }; $('bCtl').onclick = () => ctlShow(true); $('bOptBack').onclick = () => ctlOpen() ? ctlShow(false) : closeGames(); $('bOptReset').onclick = () => { Object.assign(OPT, OPT_DEF); store.set('pu-opt', OPT); if (W) unstick(); fillOpts(); };
 
+/* ---------------- police chase (user: "add police chase mode, octavia and bell 412, you can be chased or be the police"): run from
+   the Police in a fast car or on the R1 (their Octavias close in, after half a minute the Bell 412 joins them), or be the police, in the
+   Octavia or in the Bell 412 above a fugitive while the patrols do the stopping. The chase cars drive themselves: they follow a route
+   along the streets (A*), steer for a point ahead on it and slow for its bends; close by they go for their quarry directly ---------------- */
+const CH = {on:false, role:'', spec:'', units:[], fug:null, heli:null, pool:[], coll:[], t:0, bust:0, lost:0, arrest:0, seen:true, lx:0, lz:0, hudT:0, nextT:0, maxU:0, heliT:30};
+const CH_SPEC = {fwd:{role:'run', veh:'fwd', n:'fwdB'}, rally:{role:'run', veh:'rally', n:'rallyB'}, busa:{role:'run', veh:'busa', n:'busa'}, cop:{role:'cop', veh:'police', n:'polCar'}, air:{role:'air', veh:'b412', n:'heliP'}};
+const chV = new THREE.Vector3();
+function chaseClear(){
+  for (const u of CH.units) u.mesh.visible = false; if (CH.fug) CH.fug.mesh.visible = false; if (CH.heli){ CH.heli.mesh.visible = false; CH.heli.beam.visible = false; if (CH.spot) CH.spot.intensity = 0; }
+  if (CH.on && G.state === 'heli' && CH.role === 'air'){ heliOff(); G.state = 'play'; }
+  if (CH.prevHeli){ heliKind = CH.prevHeli; CH.prevHeli = null; } // the Bell 412 was only for the chase: free flight keeps the helicopter you chose
+  CH.units = []; CH.coll = []; CH.fug = null; CH.on = false; CH.role = ''; if (CH.heli) CH.heli.on = false;
+}
+// a road node r0–r1 m from (cx, cz), out of the camera's view if asked
+function chSpot(cx, cz, r0, r1, hide){
+  camera.getWorldDirection(chV); const cp = camera.position;
+  for (let k = 0; k < 80; k++){ const a = Math.random()*Math.PI*2, r = r0 + Math.random()*(r1 - r0), i = W.nearestNode(cx + Math.sin(a)*r, cz + Math.cos(a)*r, j => W.nadj[j].length > 0 && W.inMain(j) && !W.NB[j]);
+    if (i < 0) continue; const x = W.NX[i], z = W.NZ[i], d = Math.hypot(x - cx, z - cz); if (d < r0*0.75 || d > r1*1.3) continue;
+    if (hide && k < 60){ const dx = x - cp.x, dz = z - cp.z, dc = Math.hypot(dx, dz) || 1; if (dc < 420 && (dx*chV.x + dz*chV.z)/dc > 0.2) continue; }
+    return i; }
+  return -1;
+}
+function chPut(u, i, tx, tz){ // onto node i, facing along the road that points most towards (tx, tz)
+  const x = W.NX[i], z = W.NZ[i]; let h = Math.atan2(tx - x, tz - z), best = -2;
+  for (const j of W.nadj[i]){ const a = Math.atan2(W.NX[j] - x, W.NZ[j] - z), c = Math.cos(a - Math.atan2(tx - x, tz - z)); if (c > best){ best = c; h = a; } }
+  Object.assign(u, {x, z, h, y: W.surfaceY(x, z, W.T.H(x, z) + 1), v: 8, route: null, rn: null, ri: 0, rT: 0, st: 0, rev: 0, chHit: 0, far: 0}); u.mesh.visible = true;
+}
+function chUnit(i, tx, tz){
+  let m = CH.pool.find(q => !CH.units.some(u => u.mesh === q)); if (!m){ m = polCar(); scene.add(m); CH.pool.push(m); }
+  const u = {kind:'pol', mesh:m, id: CH.units.length*3.7, vmax: 50, hl: 2.36, hw: 0.92, on: true, wait: 0, hp: 100}; chPut(u, i, tx, tz); CH.units.push(u); CH.coll = CH.units.concat(CH.fug ? [CH.fug] : []); return u;
+}
+function chFugitive(i, tx, tz){
+  if (!CH.fm){ CH.fm = makeCar(0x16181b, false, 'civic', true); for (const q of CH.fm.userData.wl) CH.fm.add(q.kn); scene.add(CH.fm); }
+  const u = {kind:'fug', mesh: CH.fm, id: 1.3, vmax: 45, hl: 2.08, hw: 0.86, on: true, wait: 0, hp: 100}; chPut(u, i, tx, tz); u.h += Math.PI; u.h = Math.atan2(Math.sin(u.h), Math.cos(u.h));
+  CH.fug = u; CH.coll = CH.units.concat([u]); return u;
+}
+function chRoute(u, tx, tz){
+  // from the next junction on the route it is on (the nearest one could be on the far side of a dual carriageway), else the nearest one ahead
+  const ok = i => W.nadj[i].length > 0 && W.inMain(i), fx = Math.sin(u.h), fz = Math.cos(u.h), g = W.nearestNode(tx, tz, ok); let s = -1;
+  if (u.rn && u.route){ const k = Math.min(u.ri + 1, u.rn.length - 1); if (k >= 0 && Math.hypot(W.NX[u.rn[k]] - u.x, W.NZ[u.rn[k]] - u.z) < 70) s = u.rn[k]; }
+  if (s < 0) s = W.nearestNode(u.x, u.z, i => ok(i) && ((W.NX[i] - u.x)*fx + (W.NZ[i] - u.z)*fz > 0 || Math.hypot(W.NX[i] - u.x, W.NZ[i] - u.z) < 4));
+  if (s < 0) s = W.nearestNode(u.x, u.z, ok);
+  u.route = null; u.rn = null; u.ri = 0; if (s < 0 || g < 0) return;
+  const p = s === g ? [s] : astar(W, s, g) || [s], P = []; u.rn = p; for (const i of p) P.push(W.NX[i], W.NZ[i]); if (Math.hypot(W.NX[g] - tx, W.NZ[g] - tz) < 60) P.push(tx, tz); else P.push(W.NX[g], W.NZ[g]);
+  u.route = P;
+}
+function chCarrot(u, L, peek){ // the point L metres on along the route from the nearest place on it
+  const P = u.route; if (!P || !P.length) return null; const n = P.length/2; if (n === 1) return [P[0], P[1]];
+  let bi = u.ri, bd = 1e9, bt = 0; for (let i = u.ri; i < Math.min(n - 1, u.ri + 10); i++){ const q = segQ(u.x, u.z, P[2*i], P[2*i+1], P[2*i+2], P[2*i+3]); if (q.d < bd - 0.01){ bd = q.d; bi = i; bt = q.t; } }
+  if (!peek) u.ri = bi;
+  let i = bi, x = P[2*i] + (P[2*i+2] - P[2*i])*bt, z = P[2*i+1] + (P[2*i+3] - P[2*i+1])*bt, rem = L;
+  while (i < n - 1){ const ex = P[2*i+2] - x, ez = P[2*i+3] - z, l = Math.hypot(ex, ez); if (l >= rem) return [x + ex/l*rem, z + ez/l*rem]; rem -= l; i++; x = P[2*i]; z = P[2*i+1]; }
+  return [P[2*n-2], P[2*n-1]];
+}
+function chWall(ax, az, bx, bz, y){ let hit = false; const l = Math.hypot(bx - ax, bz - az); W.bgrid.each((ax + bx)/2, (az + bz)/2, l/2 + 1, s => { if (!hit && s.top > y + 1.2 && !(s.bot != null && s.bot > y + 2) && segX(ax, az, bx, bz, s.ax, s.az, s.bx, s.bz) <= 1) hit = true; }); return hit; }
+// one chase car's driving: tg = {x, z, vx, vz}; mode 'hunt' goes for it (directly when close), 'go' only drives there
+function chDrive(u, dt, tg, mode){
+  const fug = u.kind === 'fug', vmax = u.vmax*(fug ? 0.4 + 0.6*Math.max(0, u.hp)/100 : 1)*(u.hp <= 0 ? 0 : 1), sp = Math.abs(u.v);
+  const dT = Math.hypot(tg.x - u.x, tg.z - u.z), direct = mode === 'hunt' && dT < 60 && Math.abs((tg.y ?? u.y) - u.y) < 4 && !chWall(u.x, u.z, tg.x, tg.z, u.y);
+  u.rT -= dt; if (!direct && (u.rT <= 0 || !u.route)){ u.rT = (fug ? 3 : 1.2) + Math.random()*0.6; chRoute(u, tg.x, tg.z); }
+  const L1 = 7 + sp*0.55, L2 = 18 + sp*1.35;
+  let c1, c2; if (direct){ const lead = Math.min(1.1, dT/35), p = [tg.x + (tg.vx || 0)*lead, tg.z + (tg.vz || 0)*lead]; c1 = c2 = p; } else { c1 = chCarrot(u, L1); c2 = chCarrot(u, L2, true) || c1; }
+  if (!c1) c1 = c2 = [tg.x, tg.z];
+  const ang = p => { const a = Math.atan2(p[0] - u.x, p[1] - u.z) - u.h; return Math.atan2(Math.sin(a), Math.cos(a)); }; let a1 = ang(c1); const a2 = ang(c2);
+  // cars ahead in its path: steer round them, and if there is no room, slow to their speed
+  const fx = Math.sin(u.h), fz = Math.cos(u.h), look = 12 + sp*0.9; let avoid = 0, cap = 1e9;
+  const seeCar = n => { if (n === u || n === tg.ref) return; const dx = n.x - u.x, dz = n.z - u.z; if (Math.abs(dx) > look || Math.abs(dz) > look || Math.abs((n.y ?? u.y) - u.y) > 3) return; const al = dx*fx + dz*fz, lat = dx*fz - dz*fx;
+    if (al < 1 || al > look || Math.abs(lat) > 2.8) return; const w = 1 - al/look; avoid += (lat >= 0 ? -1 : 1)*w*(1.25 - Math.abs(lat)/2.8); if (Math.abs(lat) < 1.6 && al < 9) cap = Math.min(cap, Math.max(0, (n.v || 0)*Math.cos((n.h ?? u.h) - u.h)) + al*0.6); };
+  for (const n of npcs) if (n.on) seeCar(n); for (const n of CH.coll) seeCar(n);
+  if (avoid) a1 += Math.max(-0.5, Math.min(0.5, avoid*0.45));
+  const LAT = fug ? 8.5 : 9.5, vc = (a, L) => Math.abs(a) < 0.03 ? 1e9 : Math.sqrt(LAT*L/(2*Math.sin(Math.min(Math.PI/2, Math.abs(a)))));
+  let vt = Math.min(vmax, vc(a1, L1), vc(a2, L2)*1.15); if (Math.abs(a1) > 1.9) vt = Math.min(vt, 7);
+  if (direct){ const ts = Math.hypot(tg.vx || 0, tg.vz || 0); vt = Math.min(vt, dT < 7 ? Math.max(0, ts - 1.5) : ts + 3 + (dT - 7)*0.75); } // close in fast, then match its speed (a little slower, so it does not shove you along)
+  if (mode === 'go' && dT < 12) vt = Math.min(vt, dT*0.8); vt = Math.min(vt, cap);
+  u.pT = (u.pT || 0) + dt; if (u.pT > 1){ const moved = Math.hypot(u.x - (u.px ?? u.x + 9), u.z - (u.pz ?? u.z)); u.st = moved < 3 && u.vtA > 5 && u.hp > 0 ? u.st + 1 : 0; u.pT = 0; u.px = u.x; u.pz = u.z; u.vtA = 0; if (u.st >= 2){ u.rev = 1.4; u.st = 0; } }
+  u.vtA = Math.max(u.vtA || 0, vt); if (u.rev > 0){ u.rev -= dt; vt = -6; }
+  u.vt = vt; u.dir = direct; u.a1 = a1; u.a2 = a2;
+  const acc = vt > u.v ? (fug ? 6.8 : 7.2) : 10; u.v += Math.max(-acc*dt, Math.min(acc*dt, vt - u.v));
+  const ym = sp < 0.3 ? 0 : Math.min(sp/5.2, LAT*1.25/sp); u.yr = Math.max(-ym, Math.min(ym, (u.rev > 0 ? -1 : 1)*a1*3.2)); u.h += u.yr*dt*(u.v < 0 ? -1 : 1);
+  chMove(u, dt);
+}
+function chMove(u, dt){ // walls, the map's edge, the ground or the deck under it, the body's pitch and lean
+  const sx = Math.sin(u.h), sz = Math.cos(u.h); let nx = u.x + sx*u.v*dt, nz = u.z + sz*u.v*dt;
+  if (OPT.clip) for (const off of [1.4, -1.4]){ const px = nx + sx*off, pz = nz + sz*off, r = collide(px, pz, 1.0, u.y); if (!r.hit) continue;
+    nx += r.x - px; nz += r.z - pz; const vn = (sx*r.hit.nx + sz*r.hit.nz)*u.v; if (vn < 0){ u.v *= 0.86; const tx = -r.hit.nz, tz = r.hit.nx, al = sx*tx + sz*tz, th = al >= 0 ? Math.atan2(tx, tz) : Math.atan2(-tx, -tz), d = Math.atan2(Math.sin(th - u.h), Math.cos(th - u.h)); u.h += d*0.25; if (-vn > 9) puff(px, u.y + 0.6, pz, 0x8a8f96, 0.6, 1.2, 0.8, 0.5); } }
+  u.x = Math.min(W.X1, Math.max(W.X0, nx)); u.z = Math.min(W.Z1, Math.max(W.Z0, nz)); u.y = W.surfaceY(u.x, u.z, u.y + 0.5);
+  const pf = W.surfaceY(u.x + sx*1.6, u.z + sz*1.6, u.y + 0.6), pb = W.surfaceY(u.x - sx*1.6, u.z - sz*1.6, u.y + 0.6), pitch = Math.atan2(pf - pb, 3.2);
+  u.roll = (u.roll || 0) + (Math.max(-0.07, Math.min(0.07, -(u.yr || 0)*u.v*0.011)) - (u.roll || 0))*Math.min(1, dt*5);
+  u.mesh.position.set(u.x, u.y, u.z); u.mesh.rotation.set(-pitch, u.h, u.roll, 'YXZ');
+  const st = Math.max(-0.5, Math.min(0.5, (u.yr || 0)*2.7/Math.max(2, Math.abs(u.v)))); for (const q of u.mesh.userData.wl || []){ q.wm.rotation.x += u.v*dt/q.R; if (q.front) q.kn.rotation.y = st; }
+}
+// cars bumping into each other: pushed apart, the speed into each other shared out; a police car into the fugitive damages it
+function chBumps(){
+  const L = CH.coll; for (let i=0;i<L.length;i++) for (let j=i+1;j<L.length;j++){ const a = L[i], b = L[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d > 4.3 || d < 1e-3 || Math.abs(a.y - b.y) > 2.5) continue;
+    const nx = dx/d, nz = dz/d, pen = 4.3 - d; a.x -= nx*pen/2; a.z -= nz*pen/2; b.x += nx*pen/2; b.z += nz*pen/2;
+    const ca = Math.sin(a.h)*nx + Math.cos(a.h)*nz, cb = Math.sin(b.h)*nx + Math.cos(b.h)*nz, cl = a.v*ca - b.v*cb; if (cl <= 0) continue;
+    a.v -= cl*0.55*ca; b.v += cl*0.55*cb; // the speed into each other, shared out along each car's own heading (never more than there was)
+    if (a.kind !== b.kind){ const f = a.kind === 'fug' ? a : b; if (cl > 2) f.hp -= Math.min(cl, 25)*2.2; if (cl > 6) thudAt(f, cl); } }
+  // the player's hits (stepCar notes them)
+  for (const u of L){ if (!(u.chHit > 0)) continue; if (u.kind === 'fug' && u.chHit > 1.5){ u.hp -= Math.min(u.chHit, 15)*4; u.v *= 0.82; u.h += (Math.random() - 0.5)*0.15; } else if (u.kind === 'pol') u.v *= 0.75; u.chHit = 0; }
+  // and the traffic: a chase car shoves its way past, the car it hits stops for a moment
+  for (const u of L) for (const n of npcs){ if (!n.on) continue; const dx = u.x - n.x, dz = u.z - n.z; if (Math.abs(dx) > 4.4 || Math.abs(dz) > 4.4 || Math.abs(u.y - n.y) > 2.5) continue; const d = Math.hypot(dx, dz), r = 2.4 + (n.hl || 2)*0.55; if (d >= r || d < 1e-3) continue;
+    u.x += dx/d*(r - d); u.z += dz/d*(r - d); const vn = -u.v*(Math.sin(u.h)*dx + Math.cos(u.h)*dz)/d; if (vn > 0){ u.v -= Math.sign(u.v)*Math.min(Math.abs(u.v), vn*0.5); if (vn > 9){ n.wait = 1.5; thudAt(u, vn*0.6); } } }
+}
+function thudAt(u, v){ const d = Math.hypot(u.x - car.x, u.z - car.z); if (d < 120) thud(Math.min(12, v)*Math.max(0.2, 1 - d/120)); }
+// the Bell 412 of the Police: flies itself, above and a little behind its quarry, the searchlight on it after dark
+function chHeli(){
+  if (!CH.heli){ const mesh = makeB412(); scene.add(mesh);
+    const n = 28, P = [], C = []; for (let i=0;i<n;i++){ const a = i/n*Math.PI*2, b = (i+1)/n*Math.PI*2, r1 = 0.2; P.push(0,0,0, Math.cos(a)*r1,Math.sin(a)*r1,1, Math.cos(b)*r1,Math.sin(b)*r1,1); C.push(1,0.95,0.82, 0,0,0, 0,0,0); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    const bm = new THREE.MeshBasicMaterial({vertexColors:true, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, fog:false}); LITMS.push([bm, 0.06]);
+    const beam = new THREE.Mesh(geo, bm); beam.renderOrder = 38; beam.frustumCulled = false; scene.add(beam);
+    CH.spot = new THREE.SpotLight(0xfff2dc, 0, 300, 0.13, 0.5, 1.1); scene.add(CH.spot, CH.spot.target);
+    CH.heli = {mesh, beam, x:0, y:0, z:0, h:0, vx:0, vz:0, tf:0, ts:0, on:false}; }
+  return CH.heli;
+}
+function chHeliStep(dt, tg){
+  const H = CH.heli; if (!H || !H.on) return false;
+  const tx = tg.x - (tg.vx || 0)*1.2, tz = tg.z - (tg.vz || 0)*1.2, ty = Math.max(W.T.H(H.x, H.z), W.T.H(tx, tz)) + 72;
+  const dx = tx - H.x, dz = tz - H.z, d = Math.hypot(dx, dz), want = Math.min(46, d*0.35 + Math.hypot(tg.vx || 0, tg.vz || 0)*0.9), wx = d > 0.1 ? dx/d*want : 0, wz = d > 0.1 ? dz/d*want : 0;
+  const ax = Math.max(-6, Math.min(6, (wx - H.vx)*0.8)), az = Math.max(-6, Math.min(6, (wz - H.vz)*0.8)); H.vx += ax*dt; H.vz += az*dt; H.x += H.vx*dt; H.z += H.vz*dt; H.y += (ty - H.y)*Math.min(1, dt*0.5);
+  const sp = Math.hypot(H.vx, H.vz), hT = sp > 9 ? Math.atan2(H.vx, H.vz) : Math.atan2(tg.x - H.x, tg.z - H.z); H.h += Math.atan2(Math.sin(hT - H.h), Math.cos(hT - H.h))*Math.min(1, dt*1.1);
+  const fx = Math.sin(H.h), fz = Math.cos(H.h), aF = ax*fx + az*fz, aS = ax*fz - az*fx, vF = H.vx*fx + H.vz*fz;
+  H.tf += (Math.max(-0.2, Math.min(0.28, 0.005*vF + 0.035*aF)) - H.tf)*Math.min(1, dt*2); H.ts += (Math.max(-0.35, Math.min(0.35, -0.05*aS)) - H.ts)*Math.min(1, dt*2);
+  const m = H.mesh, U = m.userData; m.position.set(H.x, H.y, H.z); m.rotation.set(H.tf, H.h, -H.ts, 'YXZ'); U.rotor.rotation.y += dt*35; U.tail.rotation.x += dt*170; U.disc.material.opacity = 0.15;
+  const ms = performance.now() % 1300; U.beacon.visible = ms < 140 || (ms > 300 && ms < 380); U.strobe.visible = (performance.now() + 400) % 1600 < 60;
+  // can it see its quarry? (not under a bridge or a deck, and not too far off)
+  const hd = Math.hypot(tg.x - H.x, tg.z - H.z), under = W.camCeil(tg.x, tg.z, tg.y ?? W.T.H(tg.x, tg.z)) != null, sees = hd < 150 && !under;
+  m.updateMatrixWorld(); const o = H.beam.position.set(0, ...U.sl); m.localToWorld(o); const gy = (tg.y ?? W.T.H(tg.x, tg.z)) + 0.5, L = Math.hypot(tg.x - o.x, gy - o.y, tg.z - o.z);
+  H.beam.visible = sees; if (sees){ H.beam.lookAt(tg.x, gy, tg.z); H.beam.scale.set(Math.min(14, L*0.12), Math.min(14, L*0.12), L); }
+  CH.spot.position.copy(o); CH.spot.target.position.set(tg.x, gy, tg.z); CH.spot.intensity = sees ? smooth(0.85, 0.35, dayF)*6.5*Math.pow(L, 1.2) : 0; CH.spot.distance = L*2 + 60;
+  return sees;
+}
+// the siren: a wail from the nearest police car (a yelp when it is right behind you); the player's own Octavia muffled
+let polSnd = null;
+function chSiren(){
+  if (!AC) return; const lx = G.state === 'heli' ? heli.x : car.x, lz = G.state === 'heli' ? heli.z : car.z;
+  let d = 1e9; if (CH.on) for (const u of CH.units) d = Math.min(d, Math.hypot(u.x - lx, u.z - lz));
+  const own = car.kind === 'police' && polSiren && G.state === 'play';
+  if (!polSnd){ if (d > 400 && !own) return; const o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), gn = AC.createGain(), g2 = AC.createGain(); o.type = 'triangle'; o2.type = 'square'; g2.gain.value = 0.18; f.type = 'lowpass'; f.frequency.value = 2200; gn.gain.value = 0;
+    o.connect(f); o2.connect(g2).connect(f); f.connect(gn).connect(AC.destination); o.start(); o2.start(); polSnd = {o, o2, f, gn}; }
+  const s = sound && (G.state === 'play' || G.state === 'heli'), v = s ? Math.max(own ? 0.022 : 0, 0.05*Math.max(0, 1 - d/380)**2) : 0, now = performance.now()/1000;
+  const yelp = CH.on && CH.role === 'run' && d < 60, ph = yelp ? (now % 0.34)/0.34 : 0.5 - 0.5*Math.cos(now*2*Math.PI/3.8), fq = yelp ? 700 + 750*ph : 650 + 650*ph;
+  polSnd.gn.gain.setTargetAtTime(v, AC.currentTime, 0.08); polSnd.o.frequency.setTargetAtTime(fq, AC.currentTime, 0.01); polSnd.o2.frequency.setTargetAtTime(fq*0.5, AC.currentTime, 0.01); polSnd.f.frequency.setTargetAtTime(own && d > 200 ? 1300 : 2400, AC.currentTime, 0.1);
+}
+// the police cars with sirens on, for the traffic to pull over for
+function chSirens(){ const o = CH.on ? CH.units.filter(u => u.v > 3) : []; if (car.kind === 'police' && polSiren && G.state === 'play' && car.v > 3) o.push({x:car.x, z:car.z, h:car.h, v:car.v}); return o; }
+// the start: a main road in town
+function chStartNode(){ for (let k = 0; k < 400; k++){ const i = Math.floor(Math.random()*W.NN); if (!W.nadj[i].length || !W.inMain(i) || W.NB[i] || Math.hypot(W.NX[i] - CENTRE.x, W.NZ[i] - CENTRE.z) > 2300) continue;
+    if (W.nadj[i].some(j => (W.ecls.get(i*W.NN + j) ?? 6) <= 3)) return i; } return W.nearestNode(CENTRE.x, CENTRE.z, i => W.nadj[i].length > 0); }
+function startChase(k){
+  audioInit(); if (AC && AC.state === 'suspended') AC.resume();
+  const S = CH_SPEC[k] || CH_SPEC.fwd; chaseClear(); setRide(S.role === 'run' ? S.veh : 'police');
+  const i0 = chStartNode(); startGround('chase', W.NX[i0], W.NZ[i0]);
+  Object.assign(CH, {on:true, role:S.role, spec:k, t:0, bust:0, lost:0, arrest:0, seen:true, lx:car.x, lz:car.z, hudT:0, nextT:35, heliT:S.role === 'run' ? 30 : 0, maxU:0, ended:false});
+  const ahead = (d0, d1) => { const fx = Math.sin(car.h), fz = Math.cos(car.h); for (let q = 0; q < 6; q++){ const i = chSpot(car.x + fx*(d0 + d1)/2, car.z + fz*(d0 + d1)/2, 0, (d1 - d0)/2 + 20*q); if (i >= 0) return i; } return chSpot(car.x, car.z, d0, d1); };
+  if (S.role === 'run'){ for (let n = 0; n < 2; n++){ const i = chSpot(car.x, car.z, 140, 220, true); if (i >= 0) chUnit(i, car.x, car.z); } toast(t('chGoRun'), 'bad', 5000); }
+  else { const fi = ahead(70, 120); if (fi >= 0) chFugitive(fi, car.x, car.z);
+    // the patrols start behind you, well back from the fugitive
+    const n = S.role === 'air' ? 2 : 1, fx = CH.fug ? CH.fug.x : car.x, fz = CH.fug ? CH.fug.z : car.z;
+    for (let q = 0; q < n; q++){ let i = -1; for (let k = 0; k < 12 && i < 0; k++){ const j = chSpot(car.x - Math.sin(car.h)*80, car.z - Math.cos(car.h)*80, 0, 60 + k*15); if (j >= 0 && Math.hypot(W.NX[j] - fx, W.NZ[j] - fz) > 150 && !CH.units.some(u => Math.hypot(u.x - W.NX[j], u.z - W.NZ[j]) < 20)) i = j; }
+      if (i >= 0) chUnit(i, fx, fz); }
+    if (S.role === 'air'){ CH.prevHeli = heliKind; heliKind = 'b412'; setHeli(true); const f = CH.fug || car, y = W.T.H(f.x, f.z) + 75;
+      Object.assign(heli, {x: f.x - Math.sin(f.h)*120, z: f.z - Math.cos(f.h)*120, y, h: f.h, hvx: 0, hvz: 0, hvy: 0, rotorV: 1, n1: 1, stT: 99, engOn: true, col: 1/HELI_412.tmax, st: 5}); car.mesh.visible = false;
+      camRefOk = false; camPos.set(heli.x - Math.sin(heli.h)*16, heli.y + 6, heli.z - Math.cos(heli.h)*16); }
+    toast(t(S.role === 'air' ? 'chGoAir' : 'chGoCop'), 'good', 5000); }
+  CH.maxU = CH.units.length; $('mlab').textContent = t('time');
+}
+const chMe = () => G.state === 'heli' ? {x:heli.x, z:heli.z, y:heli.y, vx:heli.hvx, vz:heli.hvz} : {x:car.x, z:car.z, y:car.y, vx:Math.sin(car.mh ?? car.h)*car.v, vz:Math.cos(car.mh ?? car.h)*car.v};
+function chaseLogic(dt){
+  if (!CH.on || CH.ended) return; CH.t += dt; const me = chMe(), now = performance.now();
+  if (CH.role === 'run'){
+    // the police see you when one of them is within 180 m (and on your level), or their helicopter has you in its light
+    const tg = {...me, v: Math.abs(car.v)}; let near = 1e9;
+    for (const u of CH.units) near = Math.min(near, Math.hypot(u.x - me.x, u.z - me.z) + (Math.abs(u.y - me.y) > 8 ? 60 : 0));
+    if (CH.t > CH.heliT && !(CH.heli && CH.heli.on)){ const H = chHeli(), a = Math.random()*Math.PI*2; Object.assign(H, {on:true, x: me.x + Math.sin(a)*450, z: me.z + Math.cos(a)*450, y: W.T.H(me.x, me.z) + 110, vx:0, vz:0}); H.mesh.visible = true; toast(t('chHeliIn'), 'bad', 3000); }
+    const hs = CH.heli && CH.heli.on ? chHeliStep(dt, tg) : false, seen = near < 200 || hs || CH.t < 15;
+    if (seen){ if (!CH.seen && CH.lost > 2) toast(t('chSeen'), 'bad', 2000); CH.seen = true; CH.lost = 0; CH.lx = me.x; CH.lz = me.z; CH.lvx = tg.vx; CH.lvz = tg.vz; }
+    else { if (CH.seen) toast(t('chLost'), 'good', 2000); CH.seen = false; CH.lost += dt; }
+    for (const u of CH.units){ let g;
+      if (CH.seen) g = tg; else { if (!u.srch || Math.hypot(u.x - u.srch[0], u.z - u.srch[1]) < 25){ const a = Math.random()*Math.PI*2, r = u.srch ? 80 + Math.random()*220 : 0; u.srch = [CH.lx + (CH.lvx || 0)*3 + Math.sin(a)*r, CH.lz + (CH.lvz || 0)*3 + Math.cos(a)*r]; u.route = null; } g = {x: u.srch[0], z: u.srch[1]}; }
+      chDrive(u, dt, g, CH.seen ? 'hunt' : 'go');
+      // too far behind and out of sight: it comes round again nearer
+      const d = Math.hypot(u.x - me.x, u.z - me.z); u.far = d > 600 || u.st > 0 && u.rev > 0 && d > 150 ? (u.far || 0) + dt : 0;
+      if (u.far > 3){ const i = chSpot(CH.seen ? me.x : CH.lx, CH.seen ? me.z : CH.lz, 230, 340, true); if (i >= 0){ chPut(u, i, me.x, me.z); u.srch = null; } } }
+    // reinforcements
+    if ((CH.nextT -= dt) <= 0 && CH.units.length < 5){ CH.nextT = 35; const i = chSpot(me.x, me.z, 250, 350, true); if (i >= 0){ chUnit(i, me.x, me.z); CH.maxU = Math.max(CH.maxU, CH.units.length); toast(t('chMore'), 'bad', 2200); } }
+    // busted: a police car right by you while you are (nearly) stopped, or crashed with them close
+    let touch = 1e9; for (const u of CH.units) touch = Math.min(touch, Math.hypot(u.x - me.x, u.z - me.z));
+    const down = car.wr > 0 || car.down > 0;
+    if (touch < 7.5 && Math.abs(car.v) < 5) CH.bust += dt/2.5; else if (down && touch < 25) CH.bust += dt/1.5; else CH.bust = Math.max(0, CH.bust - dt*0.35);
+    if (CH.bust >= 1) return chFinish(false); if (CH.lost >= 12) return chFinish(true);
+  } else {
+    const f = CH.fug; if (!f) return chFinish(false);
+    // the fugitive heads for somewhere far away, away from whoever is closest behind it; it picks again when it gets there
+    let pd = 1e9, px = me.x, pz = me.z; for (const p of [me, ...CH.units]){ const d = Math.hypot(p.x - f.x, p.z - f.z); if (d < pd){ pd = d; px = p.x; pz = p.z; } }
+    f.dT = (f.dT || 0) - dt; if (!f.dest || Math.hypot(f.dest[0] - f.x, f.dest[1] - f.z) < 70 || (f.dT <= 0 && pd < 90)){ f.dT = 10;
+      let best = null, bs = -1e9; for (let q = 0; q < 14; q++){ const i = chSpot(f.x, f.z, 900, 1900); if (i < 0) continue; const dx = W.NX[i] - f.x, dz = W.NZ[i] - f.z, l = Math.hypot(dx, dz), ax = f.x - px, az = f.z - pz, al = Math.hypot(ax, az) || 1;
+        const s = (dx*ax + dz*az)/(l*al) + 0.4*Math.cos(Math.atan2(dx, dz) - f.h); if (s > bs){ bs = s; best = [W.NX[i], W.NZ[i]]; } } if (best){ f.dest = best; f.route = null; f.rT = 0; } }
+    f.vmax = 44; if (f.dest) chDrive(f, dt, {x: f.dest[0], z: f.dest[1]}, 'go'); else chMove(f, dt);
+    if (f.hp <= 0){ f.v *= Math.max(0, 1 - dt*1.5); if (!f.smk || (f.smk -= dt) <= 0){ f.smk = 0.25; puff(f.x, f.y + 1.1, f.z, 0x55585c, 1.6, 1.6, 1.6, 0.6); } }
+    const tg = {x: f.x, z: f.z, y: f.y, vx: Math.sin(f.h)*f.v, vz: Math.cos(f.h)*f.v, ref: f};
+    // who knows where it is: the player in the Octavia within 260 m, the helicopter tracking it from within 150 m, a patrol within 130 m
+    const dMe = Math.hypot(me.x - f.x, me.z - f.z), air = CH.role === 'air', under = W.camCeil(f.x, f.z, f.y) != null;
+    let seen = air ? dMe < 150 && heli.y - f.y < 260 && !under : dMe < 260; for (const u of CH.units) if (Math.hypot(u.x - f.x, u.z - f.z) < 130) seen = true;
+    if (seen){ if (!CH.seen && CH.lost > 2) toast(t('chTrackOn'), 'good', 1800); CH.seen = true; CH.lost = 0; CH.lx = f.x; CH.lz = f.z; } else { if (CH.seen) toast(t('chTrackOff'), 'bad', 2200); CH.seen = false; CH.lost += dt; }
+    CH.track = air && dMe < 150 && !under;
+    for (const u of CH.units){ chDrive(u, dt, CH.seen ? tg : {x: CH.lx, z: CH.lz}, CH.seen ? 'hunt' : 'go'); const d = Math.hypot(u.x - f.x, u.z - f.z); u.far = d > 700 ? (u.far || 0) + dt : 0;
+      if (u.far > 3 && CH.seen){ const i = chSpot(f.x, f.z, 260, 380, true); if (i >= 0) chPut(u, i, f.x, f.z); } }
+    // arrest: it has (nearly) stopped and the police are right there
+    let close = air ? false : dMe < 10; for (const u of CH.units) if (Math.hypot(u.x - f.x, u.z - f.z) < 8.5) close = true;
+    if (close && Math.abs(f.v) < 4) CH.arrest += dt/3; else CH.arrest = Math.max(0, CH.arrest - dt*0.4);
+    if (CH.arrest >= 1) return chFinish(true); if (CH.lost >= 20) return chFinish(false);
+  }
+  chBumps();
+  for (const u of CH.units) barFlash(u.mesh.userData.bar, true, now, u.id*7);
+  if ((CH.hudT -= dt) <= 0){ CH.hudT = 0.2; chHud(); }
+}
+function chBar(lab, k, col){ return `<div class="meta"><span>${esc(lab)}</span><span style="flex:1;margin-left:8px;height:9px;border-radius:5px;background:rgba(0,0,0,.12);overflow:hidden"><span style="display:block;height:100%;width:${Math.round(Math.max(0, Math.min(1, k))*100)}%;background:${col}"></span></span></div>`; }
+function chHud(){
+  $('money').textContent = fmtT(CH.t); const me = chMe();
+  let h;
+  if (CH.role === 'run'){ let near = 1e9; for (const u of CH.units) near = Math.min(near, Math.hypot(u.x - me.x, u.z - me.z));
+    $('dlab').textContent = t('chUnits', {n: CH.units.length + (CH.heli && CH.heli.on ? 1 : 0)});
+    h = `<div class="tk sel"><div class="row"><span class="dot" style="background:#c8102e">!</span><span class="adr">${esc(t('chWanted'))}${CH.heli && CH.heli.on ? ' · 🚁' : ''}</span></div>
+      <div class="meta"><span>${esc(CH.seen ? t('chNear', {d: fmtD(near)}) : t('chLostT', {s: Math.floor(CH.lost)}))}</span><b class="num">${esc(t('chUnits', {n: CH.units.length}))}</b></div>
+      ${chBar(t('chBust'), CH.bust, '#c8102e')}${chBar(t('chEsc'), CH.lost/12, '#2e9e4f')}</div>`; }
+  else { const f = CH.fug, d = f ? Math.hypot(f.x - me.x, f.z - me.z) : 0;
+    $('dlab').textContent = t('chDist', {d: fmtD(d)});
+    h = `<div class="tk sel"><div class="row"><span class="dot" style="background:#1d4fa6">P</span><span class="adr">${esc(t('chSuspect'))}</span></div>
+      <div class="meta"><span>${esc(CH.seen ? t('chDist', {d: fmtD(d)}) : t('chLostT', {s: Math.floor(CH.lost)}))}</span><b class="num">${esc(CH.role === 'air' ? (CH.track ? '◉ ' + t('chTrack') : '○ ' + t('chTrack')) : '')}</b></div>
+      ${chBar(t('chHp'), f ? 1 - Math.max(0, f.hp)/100 : 0, '#e07a26')}${chBar(t('chBust'), CH.arrest, '#1d4fa6')}${chBar(t('chLostL'), CH.lost/20, '#c8102e')}</div>`; }
+  $('tickets').innerHTML = h; $('tickets').classList.remove('hidden');
+}
+function chMarks(){ const m = CH.units.map(u => ({x:u.x, z:u.z, c:'#1d4fa6', l:'P', sm:true}));
+  if (CH.fug) m.push(CH.seen ? {x:CH.fug.x, z:CH.fug.z, c:'#c8102e', l:'!'} : {x:CH.lx, z:CH.lz, c:'#8a8f96', l:'?'});
+  if (CH.heli && CH.heli.on) m.push({x:CH.heli.x, z:CH.heli.z, c:'#1c2f6e', l:'H', sm:true}); return m; }
+function chFinish(win){
+  if (CH.ended) return; CH.ended = true; const run = CH.role === 'run', tm = CH.t, k = run ? 'pu-chase-run' : 'pu-chase-cop', best = store.get(k, 0);
+  const rec = win && (run ? tm > best : !best || tm < best); if (rec) store.set(k, tm); if (win) store.set('pu-chase-n', store.get('pu-chase-n', 0) + 1);
+  const spec = CH.spec, maxU = CH.maxU, hp = CH.fug ? Math.max(0, Math.round(CH.fug.hp)) : 0;
+  if (G.state === 'heli'){ placeOnRoad(heli.x, heli.z); heliOff(); }
+  for (const u of CH.units) u.v = 0; G.state = 'end'; G.last = 'chase'; G.route = null;
+  $('end').querySelector('h2').textContent = t(run ? (win ? 'chEscaped' : 'chBusted') : (win ? 'chArrest' : 'chGone'));
+  $('endSub').textContent = `${t('gChase')} · ${t(CH_SPEC[spec].n)}`;
+  const stt = [[t('chTime'), fmtT(tm)], run ? [t('chUnitsL'), String(maxU)] : [t('chHp'), (100 - hp) + ' %'], [t('stBest'), best || rec ? fmtT(rec ? tm : best) : '—']];
+  $('endStats').innerHTML = stt.map(([a,b]) => `<div><span class="num">${esc(b)}</span><small>${esc(a)}</small></div>`).join('');
+  $('endBest').textContent = rec && best ? t('newBest') : ''; $('bAgain').textContent = t('again2'); $('bRetry').classList.add('hidden'); G.endStage = null; renderEndLb();
+  $('end').classList.remove('hidden'); $('touch').classList.add('hidden'); $('tickets').classList.add('hidden'); if (eng) eng.mute();
+  beep(win ? [523, 659, 784, 1047] : [440, 349, 262], 0.12);
+}
+
 /* ---------------- main loop ---------------- */
 let last = performance.now(), orbit = 0;
 const tmpV = new THREE.Vector3();
 // the dials: a rev counter (with the gear) and a speedometer. The faces are painted once per vehicle, only the needles every frame
 const DIAL = {face:null, key:'', sp:0, rp:0, A0:Math.PI*0.75, SW:Math.PI*1.5};
-const TOPS = {scooter:[160,20], car:[240,20], rally:[240,20], lr:[240,20], busa:[360,30], enduro:[180,20], drone:[0,0], heli:[320,20]}; // the speedometer's end and the step between its numbers
+const TOPS = {scooter:[160,20], car:[240,20], police:[240,20], rally:[240,20], lr:[240,20], busa:[360,30], enduro:[180,20], drone:[0,0], heli:[320,20]}; // the speedometer's end and the step between its numbers
 function dialFace(x, cx, cy, r, max, step, minor, red, title){
   const g = x.createRadialGradient(cx, cy - r*0.3, r*0.1, cx, cy, r); g.addColorStop(0, 'rgba(44,47,52,.93)'); g.addColorStop(1, 'rgba(16,17,20,.93)');
   x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = g; x.fill(); x.lineWidth = r*0.045; x.strokeStyle = '#8d9299'; x.stroke(); x.lineWidth = r*0.015; x.strokeStyle = '#e8eaec'; x.beginPath(); x.arc(cx, cy, r*1.012, 3.6, 5.6); x.stroke();
@@ -7781,7 +8158,7 @@ function frame(now){
   pollPad(dt);
   if (!W || !car.mesh) return;
   flyBtn();
-  updateNPC(G.state === 'play' || G.state === 'title' || G.state === 'drone' || G.state === 'heli' ? dt : 0); sirenUpdate(dt);
+  updateNPC(G.state === 'play' || G.state === 'title' || G.state === 'drone' || G.state === 'heli' ? dt : 0); sirenUpdate(dt); chSiren(); barFlash(car.mesh.userData.bar, polSiren && (G.state === 'play' || G.state === 'end'), performance.now());
   if (W.trainsStep) W.trainsStep(G.state === 'play' || G.state === 'title' || G.state === 'drone' || G.state === 'heli' ? dt : 0);
   { const rv = car.mesh.userData.rev; if (rv) rv.visible = G.state === 'play' && (car.v < -0.15 || (inp.down > 0.05 && car.v < -0.05)); } // reversing lights
   sigStep(dt);
@@ -7793,9 +8170,9 @@ function frame(now){
     gameLogic(dt);
     CLOCK = G.start + G.time / SHIFT * 300;
   }
-  else if (G.state === 'play'){ stepCar(dt/2); stepCar(dt/2); CLOCK = (CLOCK + dt * 0.625) % 1440; if (G.mode === 'rally') rallyLogic(dt); else exploreLogic(dt); }
+  else if (G.state === 'play'){ stepCar(dt/2); stepCar(dt/2); CLOCK = (CLOCK + dt * 0.625) % 1440; if (G.mode === 'rally') rallyLogic(dt); else { exploreLogic(dt); if (G.mode === 'chase') chaseLogic(dt); } }
   else if (G.state === 'drone' || G.state === 'heli'){
-    if (mis){ CLOCK = (CLOCK + dt * 0.625) % 1440; }
+    if (mis || G.mode === 'chase'){ CLOCK = (CLOCK + dt * 0.625) % 1440; }
     else { CLOCK = (CLOCK + dt * 6) % 1440; if (G.hudT !== undefined){ G.hudT -= dt; if (G.hudT <= 0){ G.hudT = 0.5; $('clock').textContent = clockStr(CLOCK); } } } }
   else if (G.state === 'title' || G.state === 'end' || (G.state === 'games' && G.prevG === 'title')) CLOCK = (CLOCK + dt * 0.625) % 1440;
   setDayTime(CLOCK);
@@ -7824,7 +8201,7 @@ function frame(now){
   const frozen = (G.state === 'map' && bigV.from !== 'play') || (G.state === 'pause' && (G.prev === 'drone' || G.prev === 'heli')) || (G.state === 'games' && (G.prevG === 'drone' || G.prevG === 'heli'));
   if (G.state !== 'heli' && hsnd && hsnd.on) heliSound(0, 0, 0, false);
   if (G.state === 'drone'){ stepDrone(dt); if (mis) missionLogic(dt); }
-  else if (G.state === 'heli'){ stepHeli(dt); if (frameN & 1) drawMini(); if (mis) missionLogic(dt);
+  else if (G.state === 'heli'){ stepHeli(dt); if (frameN & 1) drawMini(); if (mis) missionLogic(dt); if (G.mode === 'chase') chaseLogic(dt);
     if (eng) eng.mute(); }
   else if (frozen){ /* the view stays where the flight was paused */ }
   else if (G.state === 'title' || G.state === 'loading' || (G.state === 'games' && G.prevG === 'title')){
