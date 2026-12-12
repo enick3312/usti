@@ -175,7 +175,7 @@ body.drone #tickets{opacity:.45}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="12. 12. 2026">build 101</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="12. 12. 2026">build 102</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -6174,7 +6174,7 @@ const pick = A => A[Math.floor(Math.random()*A.length)];
 // the player's friends (the user's list): about one order in six comes from one of them
 const FRIENDS = {'Pod Školou 2215/1':['Rotty'], 'V Lukách 2504/4':['Gaba'], 'Stará 2469/41':['Honzik', 'Vlada'], 'Hornická 2697/13':['Duchy'],
   'Hornická 2522/21':['Dimic'], 'Stará 2471/45':['Helca'], 'Stará 2520/45a':['Ota', 'Kampic'], 'V Kutišti 2480/8':['Pavlik'], 'V Kutišti 2477/14':['Nikita'],
-  'Stará 2486/57':['Andrej'], 'Sienkiewiczova 2024/10':['Bisonek']};
+  'Stará 2486/57':['Andrej'], 'Presslova 1972/4':['Bisonek']}; // (Bisonek moved to Presslova 4: user)
 // the gamer segment: which game, and a note in each language (same index = same joke)
 const GAMERS = [
   ['Hráči CS2', ['LAN party, nevyrušovat', 'hrajou turnaj, nech to za dveřmi', 'pět lidí, jedna peněženka'], 'CS2 players', ['LAN party, do not disturb', 'mid-tournament, leave it at the door', 'five people, one wallet']],
@@ -6190,7 +6190,7 @@ const GAMERS = [
   ['Hráč FIFY', ['prohrál 0:5, je hladový a naštvaný', 'utratil všechno za packy', 'ovladač už letěl'], 'FIFA player', ['lost 0–5, hangry', 'spent everything on packs', 'the controller has already been thrown']]];
 function customerFor(a){
   const fr = FRIENDS[a.name];
-  if (fr){ const who = fr.length > 1 && Math.random() < 0.3 ? fr.join(' + ') : pick(fr);
+  if (fr){ const who = pick(fr); // friends at one address live in different flats of the block: each orders on his own (user)
     const i = Math.floor(Math.random()*6);
     return [who, ['objednává zase', 'dýško prý bude', 'zve na pivo', 'večer se hraje CS', 'zaplatí prý příště', 'zvonit dvakrát'][i],
       who, ['ordering again', 'a tip, supposedly', 'offers you a beer', 'CS tonight', 'will pay next time, supposedly', 'ring twice'][i]]; }
