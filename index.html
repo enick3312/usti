@@ -175,7 +175,7 @@ body.drone #tickets{opacity:.45}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="12. 12. 2026">build 102</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="12. 12. 2026">build 103</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -4961,13 +4961,13 @@ function carModel(type, hi){ // the geometry and textures of a type, made once
 function carMat(M, color){
   const k = new THREE.Color(color).getHex(); if (M.mats.has(k)) return M.mats.get(k);
   const m = new THREE.MeshStandardMaterial({color:k, map:M.map, roughnessMap:M.mask, roughness:1, metalness:0, envMap:carSky(), envMapIntensity:carEnvI});
+  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 carTx = texture2D(map, vMapUv); vec4 carMk = texture2D(roughnessMap, vRoughnessMapUv); diffuseColor.rgb = mix(carTx.rgb, carTx.rgb*diffuseColor.rgb, carMk.r);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += carTx.rgb*carMk.b*0.8;'); };
+  M.mats.set(k, m); CARMATS.push(m); return m;
 }
 function parkMat(M){ // parked cars: one material per model, the instance colour on the paint only, lamps dark
   if (M.pm) return M.pm; const m = new THREE.MeshStandardMaterial({color:0xffffff, map:M.map, roughnessMap:M.mask, roughness:1, metalness:0, envMap:carSky(), envMapIntensity:carEnvI});
   m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '').replace('#include <map_fragment>', 'vec4 carTx = texture2D(map, vMapUv); vec4 carMk = texture2D(roughnessMap, vRoughnessMapUv); vec3 pc = diffuseColor.rgb;\n#ifdef USE_COLOR\npc *= vColor.rgb;\n#endif\ndiffuseColor.rgb = mix(carTx.rgb, carTx.rgb*pc, carMk.r);'); };
   CARMATS.push(m); return M.pm = m;
-  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 carTx = texture2D(map, vMapUv); vec4 carMk = texture2D(roughnessMap, vRoughnessMapUv); diffuseColor.rgb = mix(carTx.rgb, carTx.rgb*diffuseColor.rgb, carMk.r);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += carTx.rgb*carMk.b*0.8;'); };
-  M.mats.set(k, m); CARMATS.push(m); return m;
 }
 function makeCar(color, player, type='hatch', ride=false){ // ride: you drive it, so it is finer and its wheels are separate (they steer and turn)
   const M = carModel(type, ride), S = M.S, g = new THREE.Group(), mat = carMat(M, color), m = new THREE.Mesh(M.body, mat); m.castShadow = true; g.add(m);
