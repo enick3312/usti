@@ -175,7 +175,7 @@ body.drone #tickets{opacity:.45}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="12. 12. 2026">build 120</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="12. 12. 2026">build 122</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -303,7 +303,9 @@ function applyLang(){
 }
 let W = null, sound = store.get('pu-sound', true), engOn = store.get('pu-eng', true);
 // ---- the options menu (after slowroads.io, the user's example): how the car drives, collisions, sound, language
-const OPT_DEF = {grip:1, power:1, brk:1, style:1, sens:1, rec:1, boost:0, dtap:false, clip:true, col:1, colM:0, traf:1}, OPT = {...OPT_DEF, ...store.get('pu-opt', {})};
+const OPT_DEF = {grip:1, power:1, brk:1, style:1, sens:1, rec:1, boost:0, dtap:false, clip:true, col:1, colM:0, traf:0.3, trafV:2}, OPT = {...OPT_DEF, ...store.get('pu-opt', {})};
+// the traffic scale was stretched (user: "not very dense even at 10"): the old 0-10 is now 0-3, so a setting saved before keeps its amount of cars
+if (OPT.trafV !== 2){ OPT.traf = Math.round(OPT.traf*0.3*10)/10; OPT.trafV = 2; }
 const COL_K = 0.4; // the collective's speed at the setting 1.0 (user: the old 0.4 is the new 1.0); settings saved on the old scale are converted once, the old default becomes the new one
 { const o = store.get('pu-opt', null); if (o && !o.colV){ OPT.col = o.col == null || o.col === 1 ? 1 : Math.max(0.4, Math.min(2.5, Math.round(o.col/COL_K*10)/10)); OPT.colV = 2; store.set('pu-opt', OPT); } OPT.colV = 2; }
 const optMod = () => OPT.grip !== 1 || OPT.power !== 1 || OPT.brk !== 1 || !OPT.clip; // not the standard car: no records or leaderboard times
@@ -385,7 +387,7 @@ function boostInput(){
 
 /* ---------------- data ---------------- */
 async function loadData(){
-  const V = '?v=41'; // bump when data.json / veg.json change
+  const V = '?v=42'; // bump when data.json / veg.json change
   const vegP = fetch('veg.json' + V).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); vegP.catch(() => {});
   const res = await fetch('data.json' + V);
   if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -731,10 +733,13 @@ function setDayTime(mins){
 // share of cars running at (x,z): all of them in the centre of Ústí (Mírové náměstí to hl. n.), fewer in the
 // housing estates, a sprinkling on village roads
 function trafficDensity(x, z){ const d = Math.hypot(x - 640, z + 20); return d < 1400 ? 1 : d < 3200 ? 1 - 0.65*(d - 1400)/1800 : 0.2; }
-// the traffic setting 0-10 -> how many cars of the pool may drive: the amounts the game showed before the position fix (user: keep them),
-// measured 10 at 1, 52 at 3, 190 at 10; each car has a fixed rank (n.tr), so the same cars stay on as the slider moves
-const TRAF_N = [0, 10, 30, 52, 75, 95, 115, 135, 155, 175, 190];
-const trafN = () => { const s = Math.max(0, Math.min(10, OPT.traf)), i = Math.min(9, Math.floor(s)); return TRAF_N[i] + (TRAF_N[i+1] - TRAF_N[i])*(s - i); };
+// the traffic setting 0-10 -> how many cars of the pool may drive. 0-3 holds what used to be the whole 0-10 scale (the amounts the game
+// showed before the position fix: 10 at old 1, 52 at old 3, 190 at old 10); from 3 on it climbs to 600 cars at 10 (user: "not very dense
+// even at 10"). Each car has a fixed rank (n.tr), so the same cars stay on as the slider moves
+const TRAF_N = [0, 10, 30, 52, 75, 95, 115, 135, 155, 175, 190], TRAF_MAX = 600;
+const trafOld = () => Math.max(0, Math.min(10, OPT.traf/0.3));       // the setting on the old scale (buses, lights)
+const trafN = () => { const s = Math.max(0, Math.min(10, OPT.traf)); if (s > 3) return 190 + (TRAF_MAX - 190)*(s - 3)/7;
+  const o = s/0.3, i = Math.min(9, Math.floor(o)); return TRAF_N[i] + (TRAF_N[i+1] - TRAF_N[i])*(o - i); };
 function nightTraffic(){ const h = ((CLOCK/60) % 24 + 24) % 24; return h >= 23 || h < 5 ? 0.6 : h >= 21 || h < 6 ? 0.3 : 0; }
 const clockStr = m => { m = ((m % 1440) + 1440) % 1440; return `${Math.floor(m/60)}:${String(Math.floor(m%60)).padStart(2,'0')}`; };
 setDayTime(CLOCK);
@@ -841,8 +846,22 @@ function footbridgePristavni(D){
   const Y = T.H(873, 214) + 5.2;
   deck.y = [Y, Y]; up.y = [T.H(863, 204), Y]; down.y = [Y, T.H(881, 224)];
 }
+// Přístavní over the mouth of the Bílina (user's screenshot, Mapy.com panorama 4/2023: a level riverside road): the two short decks
+// came with heights 2-3.5 m under the road on either side, so both carriageways dipped into a step at the bridge
+function bridgeLevel(D, name, ends, ya, yb){
+  const r = D.roads.find(r => r.b && r.n === name && r.p.length === 4 && Math.hypot(r.p[0]-ends[0], r.p[1]-ends[1]) < 2 && Math.hypot(r.p[2]-ends[2], r.p[3]-ends[3]) < 2);
+  if (r) r.y = [ya, yb];
+}
+// under the Forum the lower Malá hradební meets the raised one 5 m above it; the path between them (OSM: a footway) climbed the wall
+// as a bare tilted strip (user's screenshot): its steep middle becomes a flight of steps, the level ends stay paths
+function forumSteps(D){
+  const r = D.roads.find(r => r.c === 12 && !r.b && r.p.length === 8 && Math.hypot(r.p[2]-549, r.p[3]-324) < 1.5 && Math.hypot(r.p[4]-549, r.p[5]-316) < 1.5); if (!r) return;
+  const p = r.p, cp = q => ({...r, p:q, g:undefined, y:undefined}); r.hide = 1;
+  D.roads.push(cp(p.slice(0, 4)), {...cp(p.slice(2, 6)), s:1}, cp(p.slice(4, 8)));
+}
 function gradeRoads(D){
-  strekovCut(D); roundabouts(D); footbridgePristavni(D);
+  strekovCut(D); forumSteps(D); roundabouts(D); footbridgePristavni(D);
+  bridgeLevel(D, 'Přístavní', [762, 365, 777, 335], 10.7, 10.6); bridgeLevel(D, 'Přístavní', [766, 339, 752, 368], 10.5, 10.6);
   const I = T.I, segs = [], H0 = T.H;
   // rail bridges crossing a road: the lidar ground still holds the embankment fill there, so the road would hump up
   // under the tracks. Under the deck the road gets a straight line between the ground on either side, dipping where
@@ -1926,6 +1945,14 @@ function buildWorld(D){
       }
     }
   });
+  // U Trati by the rail yard: OSM has it as two one-way carriageways a few metres apart, and the ground between them showed as a
+  // grass strip down the middle (user's screenshot); it is one wide asphalt surface (Mapy.com panorama 4/2023), so the gap is paved
+  { const A = D.roads.filter(r => r.n === 'U Trati' && r.o && r.c <= 4 && !r.b && !r.t);
+    for (let u=0;u<A.length;u++) for (let v=u+1;v<A.length;v++){ const a = A[u], b = A[v], mid = [];
+      for (let i=0;i<a.p.length;i+=2){ const x = a.p[i], z = a.p[i+1]; let q = null;
+        for (let j=0;j<b.p.length-2;j+=2){ const k = segQ(x, z, b.p[j], b.p[j+1], b.p[j+2], b.p[j+3]); if (!q || k.d < q.d) q = {d:k.d, x:k.x, z:k.z}; } // segQ hands back one shared object
+        if (q.d > 0.5 && q.d < 13) mid.push((x + q.x)/2, (z + q.z)/2); else if (mid.length >= 4) break; else mid.length = 0; }
+      if (mid.length >= 4){ const g = grp(a.c); dribbon(gbs[g], mid, 7, LIFT[g] - 0.01, new THREE.Color(ROADCOL[g]), false); w.uTratiPaved = (w.uTratiPaved || 0) + mid.length/2; } } }
   // Mariánský most, its T over Přístavní and the two ramps (Mapy.com panoramas 5/2023): dark raked steel railings on a concrete kerb
   // over the river and along the bridge, concrete barriers with green anti-dazzle blades on the railway side, plain concrete down
   // the Děčín ramp; the islands between the arms of the T are paved, not holes. The roads that climb to its south end get the railing too
@@ -2254,6 +2281,23 @@ function buildWorld(D){
       let a = Math.atan2(dz, dx); if (a < 0) a += Math.PI*2; const f = a/(Math.PI*2)*NB, k = Math.floor(f) % NB, e = I.e[k] + (I.e[(k+1) % NB] - I.e[k])*(f - Math.floor(f));
       if (d2 < e*e) return TOP; } return 0; };
   }
+  // the Forum's car park entrances (Mapy.com panorama 4/2023: two openings in the wall under the raised Malá hradební, at the lower
+  // street's level). OSM has the ramps behind them as tunnels, which are not drawn, so the two lanes ran into the bank: each gets
+  // a concrete portal with a dark mouth where its lane meets the bank
+  { const dark = new THREE.Color(0x18191b), reveal = new THREE.Color(0x55524c), conc = new THREE.Color(0x9a958b); let n = 0;
+    for (const r of D.roads){ if (!r.t || r.c !== 8 || r.b) continue; const p = r.p, m = p.length;
+      for (const [e, f] of [[0, 2], [m-2, m-4]]){ const mx = p[e], mz = p[e+1]; if (Math.hypot(mx-549, mz-326) > 10) continue;
+        let ux = p[f]-mx, uz = p[f+1]-mz; const l = Math.hypot(ux, uz); ux /= l; uz /= l; const nx = -uz, nz = ux, y0 = T.H(mx, mz) + 0.05, hw = 2.9, fr = 0.6, H = 3.0, DP = 5;
+        const at = (d, o, y) => [mx + ux*d + nx*o, y, mz + uz*d + nz*o], out = [-ux, 0, -uz], yb = y0 - 0.4, yt = y0 + H + fr;
+        solid.quad(at(0.7, -hw, y0 - 0.1), at(0.7, hw, y0 - 0.1), at(0.7, hw, y0 + H), at(0.7, -hw, y0 + H), dark, out);                 // the dark inside
+        solid.quad(at(0, -hw, y0 + H), at(0.7, -hw, y0 + H), at(0.7, hw, y0 + H), at(0, hw, y0 + H), reveal, [0, -1, 0]);               // soffit of the opening
+        for (const sd of [1, -1]){
+          solid.quad(at(0, hw*sd, yb), at(0.7, hw*sd, yb), at(0.7, hw*sd, y0 + H), at(0, hw*sd, y0 + H), reveal, [-nx*sd, 0, -nz*sd]);  // its sides
+          solid.quad(at(0, hw*sd, yb), at(0, (hw+fr)*sd, yb), at(0, (hw+fr)*sd, yt), at(0, hw*sd, yt), conc, out);                   // the frame's posts
+          solid.quad(at(0, (hw+fr)*sd, yb), at(DP, (hw+fr)*sd, yb), at(DP, (hw+fr)*sd, yt), at(0, (hw+fr)*sd, yt), conc, [nx*sd, 0, nz*sd]); }
+        solid.quad(at(0, -hw, y0 + H), at(0, hw, y0 + H), at(0, hw, yt), at(0, -hw, yt), conc, out);                                     // lintel
+        solid.quad(at(0, -hw-fr, yt), at(0, hw+fr, yt), at(DP, hw+fr, yt), at(DP, -hw-fr, yt), conc, [0, 1, 0]); n++; } }                // top
+    w.garageMouths = n; }
   { const m = new THREE.Mesh(solid.geo(), new THREE.MeshLambertMaterial({vertexColors:true})); m.castShadow = m.receiveShadow = true; scene.add(m); }
   // the ground is pressed ~0.6 m under the roads (its 6 m grid cannot follow them exactly), so from low down you saw under the edges of the roads and pavements, and
   // over a crest the road behind it (road strips write no depth). Every road gets a grass verge from its edge (the pavement's, if it has one) down to the ground,
@@ -4710,6 +4754,115 @@ function buildWorld(D){
         box(g, x, y + 0.42, z, 1, 0, 0.9, 0.22, 0.06, WOOD); box(g, x, y + 0.5, bz, 1, 0, 0.9, 0.03, 0.42, WOOD); for (const o of [-0.7, 0.7]) box(g, x + o, y, z, 1, 0, 0.04, 0.22, 0.44, IRON); }
     }
 
+    // ---- street details from OSM the user picked (2026-12-12; tools/add_street2.py): gates, lift gates and bollards; towers, masts and
+    // chimneys; railway signals; stop and give-way signs (the few mapped ones, and give-way signs where a side road meets a main road)
+    { const K = {gate:new THREE.Color(0x34403a), post:new THREE.Color(0x5f6366), red:new THREE.Color(0xc8312b), white:new THREE.Color(0xeeeeea), conc:new THREE.Color(0xbab7af),
+        brick:new THREE.Color(0x8e4a36), soot:new THREE.Color(0x2a2522), dark:new THREE.Color(0x1d1f22), steel:new THREE.Color(0x8d969c), radome:new THREE.Color(0xf2f2ee)};
+      const cyl = (g, x, z, y0, r0, y1, r1, n, col, cap = true) => { for (let k=0;k<n;k++){ const a0 = k/n*Math.PI*2, a1 = (k+1)/n*Math.PI*2, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+          g.quad([x+c0*r0,y0,z+s0*r0],[x+c1*r0,y0,z+s1*r0],[x+c1*r1,y1,z+s1*r1],[x+c0*r1,y1,z+s0*r1],col,[(c0+c1)/2,0,(s0+s1)/2]);
+          if (cap) g.tri([x,y1,z],[x+c0*r1,y1,z+s0*r1],[x+c1*r1,y1,z+s1*r1],col,UP); } };
+      const anyRoad = (x, z, R) => { let best = null, bd = R; w.roadGrid.each(x, z, R, s => { if (s.deck || D.roads[s.r].t) return; const q = segQ(x,z,s.ax,s.az,s.bx,s.bz); if (q.d - s.h < bd){ bd = q.d - s.h; best = {s, qx:q.x, qz:q.z, d:q.d}; } }); return best; };
+      // gates (OSM: on the way they close, or in a fence): a car road's gate stands open, its leaves back along the kerbs; one in a fence is shut.
+      // Lift gates: a red and white arm that rises when a car comes near (w.updateGates). Bollards: white posts with a red band, across the path
+      w.liftArms = []; const GT = D.gates || [], arms = new THREE.Group(); scene.add(arms); let nG = 0;
+      for (let i=0;i<GT.length;i+=4){ const x = GT[i], z = GT[i+1], k = GT[i+2], a = GT[i+3], r = anyRoad(x, z, 2.5);
+        let ux, uz, hw; // u: along the barrier (across the way); hw: half the opening
+        if (r){ const s = r.s, l = Math.hypot(s.bx-s.ax, s.bz-s.az) || 1; ux = -(s.bz-s.az)/l; uz = (s.bx-s.ax)/l; hw = Math.min(4.5, s.h + 0.35); }
+        else if (a !== -999){ ux = Math.cos(a/100); uz = Math.sin(a/100); hw = k === 2 ? 0.8 : 1.6; } else continue;
+        const cx = r ? r.qx : x, cz = r ? r.qz : z, vx = -uz, vz = ux, g = ftile(sTiles, cx, cz), car_ = r && D.roads[r.s.r].c <= 9;
+        const at = (o, p = 0) => [cx + ux*o + vx*p, cz + uz*o + vz*p], Y = (q) => T.HR(q[0], q[1]); nG++;
+        if (k === 2){ const n = r ? Math.max(1, Math.min(5, Math.round(2*hw/1.5))) : 1;
+          for (let j=0;j<n;j++){ const q = at(n === 1 ? 0 : -hw + 0.4 + (2*hw - 0.8)*j/(n-1)), y = Y(q); cyl(g, q[0], q[1], y - 0.1, 0.09, y + 0.72, 0.09, 8, K.white, false); cyl(g, q[0], q[1], y + 0.72, 0.09, y + 0.9, 0.08, 8, K.red); } continue; }
+        const A = at(-hw), B = at(hw), yA = Y(A), yB = Y(B);
+        if (k === 1){
+          box(g, A[0], yA - 0.1, A[1], ux, uz, 0.2, 0.2, 1.1, K.white); box(g, A[0], yA + 0.85, A[1], ux, uz, 0.21, 0.21, 0.15, K.red);
+          post(g, B[0], B[1], yB - 0.1, yB + 0.78, 0.04, K.post); box(g, B[0], yB + 0.78, B[1], ux, uz, 0.05, 0.12, 0.05, K.post);
+          const ag = new GB(), L = 2*hw + 0.1; for (let s = 0.15, j = 0; s < L; s += 0.5, j++){ const e = Math.min(L, s + 0.5); box(ag, (s + e)/2, -0.05, 0, 1, 0, (e - s)/2, 0.05, 0.1, j % 2 ? K.white : K.red); }
+          const piv = new THREE.Object3D(); piv.position.set(A[0], yA + 0.88, A[1]); piv.rotation.y = Math.atan2(-uz, ux);
+          const m = new THREE.Mesh(ag.geo(), new THREE.MeshLambertMaterial({vertexColors:true})); m.castShadow = true; piv.add(m); arms.add(piv); w.liftArms.push({piv, x: cx, z: cz, v: 0}); continue; }
+        for (const [q, y] of [[A, yA], [B, yB]]) box(g, q[0], y - 0.1, q[1], ux, uz, 0.08, 0.08, 1.85, K.post);
+        if (car_){ const lf = Math.min(hw, 3); for (const [q, y] of [[A, yA], [B, yB]]){ const e = [q[0] + vx*lf, q[1] + vz*lf];      // open: back along the kerbs
+            plate(g, q[0], q[1], y + 0.1, y + 1.65, e[0], e[1], y + 0.1, y + 1.65, K.gate); } }
+        else { plate(g, A[0], A[1], yA + 0.08, yA + 1.6, B[0], B[1], yB + 0.08, yB + 1.6, K.gate); bar(g, A[0], yA + 1.62, A[1], B[0], yB + 1.62, B[1], 0.06, K.post); } }
+      w.updateGates = dt => { const cx = camera.position.x, cz = camera.position.z;
+        for (const A of w.liftArms){ if (Math.abs(A.x - cx) > 300 || Math.abs(A.z - cz) > 300) continue;
+          let near = car.mesh && car.mesh.visible && Math.hypot(car.x - A.x, car.z - A.z) < 15;
+          if (!near) for (const n of npcs) if (n.on && Math.abs(n.x - A.x) < 13 && Math.abs(n.z - A.z) < 13){ near = true; break; }
+          A.v += ((near ? 1.4 : 0) - A.v)*Math.min(1, dt*2.2); A.piv.rotation.z = A.v; } };
+      // towers, masts, chimneys: a telecom tower in concrete, lattice towers, guyed masts in red and white, chimneys (brick, the tall ones
+      // concrete with red and white bands at the top), the stadium's floodlight masts. They stand in the way of a helicopter
+      const MS = D.masts || [], FL = []; for (let i=0;i<MS.length;i+=4) if (MS[i+2] === 4) FL.push([MS[i], MS[i+1]]);
+      const lattice = (g, x, z, y, h, b0, b1, legs, col, bands) => { const P = (hh, b) => Array.from({length:legs}, (_, j) => { const a = j/legs*Math.PI*2 + Math.PI/4; return [x + Math.cos(a)*b, y + hh, z + Math.sin(a)*b]; });
+        const N = Math.max(4, Math.round(h/5)); for (let s=0;s<N;s++){ const h0 = h*s/N, h1 = h*(s+1)/N, L0 = P(h0, b0 + (b1-b0)*s/N), L1 = P(h1, b0 + (b1-b0)*(s+1)/N), c = bands && s >= N - 6 && s % 2 ? K.red : bands && s >= N - 6 ? K.white : col;
+          for (let j=0;j<legs;j++){ const a0 = L0[j], a1 = L1[j], b_ = L1[(j+1)%legs], c0 = L0[(j+1)%legs]; bar(g, ...a0, ...a1, 0.18, c); bar(g, ...a0, ...b_, 0.07, c); bar(g, ...c0, ...a1, 0.07, c); bar(g, ...a1, ...b_, 0.08, c); } } };
+      for (let i=0;i<MS.length;i+=4){ const x = MS[i], z = MS[i+1], k = MS[i+2], h = MS[i+3], y = T.HR(x, z), g = ftile(sTiles, x, z);
+        if (k === 3){ const rb = Math.max(1.2, Math.min(4, h*0.045)), rt = rb*0.62, tall = h >= 55, f = s => rb + (rt - rb)*s;
+          cyl(g, x, z, y - 1, rb, y + h*0.86, f(0.86), 12, tall ? K.conc : K.brick, false);
+          if (tall) for (let j=0;j<3;j++) cyl(g, x, z, y + h*(0.86 + j*0.045), f(0.86 + j*0.045), y + h*(0.905 + j*0.045), f(0.905 + j*0.045), 12, j % 2 ? K.white : K.red, false);
+          else cyl(g, x, z, y + h*0.86, f(0.86), y + h*0.995, f(0.995), 12, K.brick, false);
+          cyl(g, x, z, y + h*0.995, rt, y + h, rt, 12, K.soot); solidBox(x, z, 1, 0, rb*0.9, rb*0.9, y + h, y - 1); }
+        else if (k === 0){ cyl(g, x, z, y - 1, 1.7, y + h*0.62, 1.2, 10, K.conc, false); cyl(g, x, z, y + h*0.62, 2.7, y + h*0.75, 2.7, 12, K.white);
+          cyl(g, x, z, y + h*0.75, 1.1, y + h*0.8, 1.0, 10, K.conc); for (let j=0;j<4;j++) cyl(g, x, z, y + h*(0.8 + j*0.05), 0.45 - j*0.05, y + h*(0.85 + j*0.05), 0.4 - j*0.05, 6, j % 2 ? K.white : K.red, j === 3);
+          solidBox(x, z, 1, 0, 1.6, 1.6, y + h*0.8, y - 1); }
+        else if (k === 1 || k === 5){ const b0 = Math.max(2, h*0.09); lattice(g, x, z, y, h, b0, 0.8, 4, K.steel, false); solidBox(x, z, 1, 0, b0*0.6, b0*0.6, y + h, y - 1);
+          if (k === 5){ const m = new THREE.Mesh(new THREE.IcosahedronGeometry(3.2, 1), new THREE.MeshLambertMaterial({color:0xf2f2ee, flatShading:true})); m.position.set(x, y + h + 2.6, z); m.castShadow = true; scene.add(m); farOff(m, 5000); } }
+        else if (k === 2){ lattice(g, x, z, y, h, 0.6, 0.45, 3, K.steel, true); solidBox(x, z, 1, 0, 0.6, 0.6, y + h, y - 1);
+          for (const fr of [0.45, 0.85]) for (let j=0;j<3;j++){ const a = j/3*Math.PI*2 + 0.4, d = h*0.42, ex = x + Math.cos(a)*d, ez = z + Math.sin(a)*d; bar(g, x, y + h*fr, z, ex, T.HR(ex, ez), ez, 0.03, K.post); } }
+        else { let fx = 0, fz = 0, n = 0; for (const [a, b] of FL) if (Math.hypot(a - x, b - z) < 400){ fx += a; fz += b; n++; } fx /= n || 1; fz /= n || 1;
+          const l = Math.hypot(fx - x, fz - z) || 1, ux = (fx - x)/l, uz = (fz - z)/l;
+          cyl(g, x, z, y - 0.5, 0.55, y + h, 0.28, 8, K.steel); box(g, x + ux*0.6, y + h - 1.2, z + uz*0.6, ux, uz, 0.25, 2.0, 2.4, K.post); box(g, x + ux*0.86, y + h - 1.0, z + uz*0.86, ux, uz, 0.02, 1.85, 2.0, K.white); solidBox(x, z, 1, 0, 0.5, 0.5, y + h, y - 1); } }
+      // railway signals beside the track they are for, on the right of it (as mapped): main / combined signals on a 5 m mast with a dark head
+      // and one lamp lit, low shunting signals with a blue or white lamp
+      const RG = new Grid(40); for (const q of D.rails || []){ const P = q.p; for (let i=0;i<P.length-2;i+=2) RG.add(P[i], P[i+1], P[i+2], P[i+3], {q, i}); }
+      const railAt = (x, z) => { let b = null; RG.each(x, z, 6, o => { const P = o.q.p, s = segQ(x, z, P[o.i], P[o.i+1], P[o.i+2], P[o.i+3]); if (s.d < 6 && (!b || s.d < b.d)){ const Y = o.q.y, j = o.i/2; b = {d:s.d, x:s.x, z:s.z, y: Y ? Y[j] + (Y[j+1]-Y[j])*s.t : T.HR(s.x, s.z)}; } }); return b; };
+      const lampG = new GB(), LC = {r:new THREE.Color(0xff2a1a), g:new THREE.Color(0x2bff6a), y:new THREE.Color(0xffc21a), b:new THREE.Color(0x3a6bff), w:new THREE.Color(0xf4f4ff), off:new THREE.Color(0x30332f)};
+      const lamp = (cx, cy, cz, dx, dz, r, col) => { const vx = -dz*r, vz = dx*r, X = cx - dx*0.005, Z = cz - dz*0.005; lampG.quad([X-vx, cy-r, Z-vz], [X+vx, cy-r, Z+vz], [X+vx, cy+r, Z+vz], [X-vx, cy+r, Z-vz], col, [-dx, 0, -dz]); };
+      const RS = D.rsig || []; let nR = 0;
+      for (let i=0;i<RS.length;i+=6){ const dx = RS[i+2]/100, dz = RS[i+3]/100, l = Math.hypot(dx, dz) || 1, ux = dx/l, uz = dz/l, k = RS[i+4], sd = RS[i+5], t = railAt(RS[i], RS[i+1]); if (!t) continue;
+        const off = k ? 1.75 : 2.5, px = t.x - uz*off*sd, pz = t.z + ux*off*sd, y = t.y, g = ftile(sTiles, px, pz), hs = hash(i*7 + 11); nR++;
+        if (!k){ post(g, px, pz, y - 0.8, y + 3.9, 0.07, K.steel); box(g, px, y + 3.9, pz, ux, uz, 0.12, 0.22, 1.35, K.dark); box(g, px + ux*0.13, y + 3.65, pz + uz*0.13, ux, uz, 0.01, 0.3, 0.2, K.white);
+          const lit = hs < 0.45 ? 2 : hs < 0.8 ? 1 : 0;   // 2: red (bottom), 1: green, 0: yellow (top)
+          [0, 1, 2].forEach(j => lamp(px - ux*0.125, y + 5.02 - j*0.4, pz - uz*0.125, ux, uz, 0.1, j === lit ? [LC.y, LC.g, LC.r][j] : LC.off)); }
+        else { box(g, px, y - 0.4, pz, ux, uz, 0.15, 0.15, 0.7, K.conc); box(g, px, y + 0.3, pz, ux, uz, 0.13, 0.2, 0.5, K.dark);
+          lamp(px - ux*0.135, y + 0.68, pz - uz*0.135, ux, uz, 0.07, hs < 0.6 ? LC.b : LC.w); lamp(px - ux*0.135, y + 0.45, pz - uz*0.135, ux, uz, 0.07, LC.off); } }
+      { const m = new THREE.Mesh(lampG.geo(), new THREE.MeshBasicMaterial({vertexColors:true})); scene.add(m); farOff(m, 1500); }
+      // stop and give-way signs: the mapped ones, and a give-way sign on every side road (unclassified, residential, a link) that meets a main
+      // road (tertiary or bigger: the pair of arms straight through, of a bigger class) and on every road into a roundabout; none at lights
+      const SN = [], sigPts = []; if (w.sig) for (const J of w.sig.keys()) sigPts.push([w.NX[J], w.NZ[J]]);
+      const addSign = (x, z, dx, dz, hw, k) => { const sx = x - dz*(hw + 1.0), sz = z + dx*(hw + 1.0); if (onCarRoad(sx, sz, 0.3) || inBuilding(sx, sz, 0.5)) return false;
+        if (SN.some(s => Math.abs(s[0] - sx) < 6 && Math.abs(s[2] - sz) < 6)) return false; SN.push([sx, T.HR(sx, sz), sz, Math.atan2(-dx, -dz), k]); return true; };
+      const HS = D.hsig || [];
+      for (let i=0;i<HS.length;i+=5){ const dx = HS[i+2]/100, dz = HS[i+3]/100, r = nearestCar(HS[i], HS[i+1], 6); if (!r) continue; const l = Math.hypot(dx, dz) || 1;
+        addSign(r.qx - dx/l*2, r.qz - dz/l*2, dx/l, dz/l, r.s.h, HS[i+4]); }
+      { const JM = new Map(); D.roads.forEach((r, ri) => { if (r.t || r.b || r.s != null || !(r.c <= 7 || r.c === 9)) return; const p = r.p, n = p.length/2;
+          for (let k=0;k<n;k++){ const key = Math.round(p[2*k]*2) + ',' + Math.round(p[2*k+1]*2); let J = JM.get(key); if (!J) JM.set(key, J = {x:p[2*k], z:p[2*k+1], A:[]});
+            for (const s of [-1, 1]){ if (k + s < 0 || k + s >= n) continue; const ex = p[2*(k+s)] - p[2*k], ez = p[2*(k+s)+1] - p[2*k+1], el = Math.hypot(ex, ez) || 1; J.A.push({ri, k, s, ux:ex/el, uz:ez/el, c:r.c === 9 ? 6 : r.c, rb:!!r.rb}); } } });
+        const walk = (r, k, s, d) => { const p = r.p, n = p.length/2; let acc = 0, j = k; while (j + s >= 0 && j + s < n){ const ax = p[2*j], az = p[2*j+1], bx = p[2*(j+s)], bz = p[2*(j+s)+1], l = Math.hypot(bx-ax, bz-az);
+            if (acc + l >= d){ const t = (d - acc)/l; return [ax + (bx-ax)*t, az + (bz-az)*t, -(bx-ax)/l, -(bz-az)/l]; } acc += l; j += s; } return null; };
+        for (const J of JM.values()){ if (J.A.length < 3 || sigPts.some(([a, b]) => Math.abs(a - J.x) < 25 && Math.abs(b - J.z) < 25)) continue;
+          const ring = J.A.some(a => a.rb); let main = 99, mw = 0;
+          if (ring) { for (const a of J.A) if (a.rb){ main = Math.min(main, a.c); mw = Math.max(mw, D.roads[a.ri].w/2); } }
+          else { for (const a of J.A) for (const b of J.A) if (a !== b && a.ux*b.ux + a.uz*b.uz < -0.75){ const c = Math.max(a.c, b.c); if (c < main){ main = c; mw = Math.max(D.roads[a.ri].w, D.roads[b.ri].w)/2; } }
+            if (main > 4) continue; }
+          for (const a of J.A){ const r = D.roads[a.ri]; if (ring ? a.rb : a.c <= main) continue; if (r.o && a.s !== -1) continue; // one-way away from the junction
+            if (r.c === 9 && main <= 1) continue;                                                                                   // a motorway slip road merges
+            const q = walk(r, a.k, a.s, Math.max(6, mw + 3)); if (q) addSign(q[0], q[1], q[2], q[3], r.w/2, 0); } } }
+      if (SN.length){ const tex = (stop) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), sh = c.cloneNode(), y = sh.getContext('2d');
+          const path = (ctx, s) => { ctx.beginPath(); if (stop) for (let j=0;j<8;j++){ const a = (j + 0.5)/8*Math.PI*2; ctx.lineTo(64 + Math.cos(a)*60*s, 64 + Math.sin(a)*60*s); } else for (const [px, py] of [[4, 12], [124, 12], [64, 116]]) ctx.lineTo(64 + (px - 64)*s, 46.7 + (py - 46.7)*s); ctx.closePath(); };
+          if (stop){ x.fillStyle = '#fff'; path(x, 1); x.fill(); x.fillStyle = '#c8202a'; path(x, 0.9); x.fill(); x.fillStyle = '#fff'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('STOP', 64, 66); }
+          else { x.fillStyle = '#c8202a'; path(x, 1); x.fill(); x.fillStyle = '#fff'; path(x, 0.62); x.fill(); }
+          y.fillStyle = '#000'; y.fillRect(0, 0, 128, 128); y.fillStyle = '#fff'; path(y, 1); y.fill();
+          const t = new THREE.CanvasTexture(c), a = new THREE.CanvasTexture(sh); t.colorSpace = THREE.SRGBColorSpace; return [t, a]; };
+        const o = new THREE.Object3D(), poleG = new THREE.CylinderGeometry(0.035, 0.035, 2.6, 6).translate(0, 1.3, 0), plane = new THREE.PlaneGeometry(0.9, 0.9);
+        const pole = new THREE.InstancedMesh(poleG, new THREE.MeshLambertMaterial({color:0x8f9499}), SN.length);
+        SN.forEach(([x, y, z], i) => { o.position.set(x, y - 0.1, z); o.rotation.set(0, 0, 0); o.updateMatrix(); pole.setMatrixAt(i, o.matrix); }); chunkInst(pole, 700);
+        for (const k of [0, 1]){ const L = SN.filter(s => s[4] === k); if (!L.length) continue; const [t, a] = tex(k === 1);
+          const face = new THREE.InstancedMesh(plane, new THREE.MeshLambertMaterial({map:t, alphaMap:a, alphaTest:0.5}), L.length), back = new THREE.InstancedMesh(plane, new THREE.MeshLambertMaterial({color:0x9a9fa4, alphaMap:a, alphaTest:0.5}), L.length);
+          L.forEach(([x, y, z, yaw], i) => { const fx = Math.sin(yaw), fz = Math.cos(yaw); o.position.set(x + fx*0.04, y + 2.15, z + fz*0.04); o.rotation.set(0, yaw, 0); o.updateMatrix(); face.setMatrixAt(i, o.matrix);
+            o.position.set(x + fx*0.03, y + 2.15, z + fz*0.03); o.rotation.set(0, yaw + Math.PI, 0); o.updateMatrix(); back.setMatrixAt(i, o.matrix); });
+          chunkInst(face, 700); chunkInst(back, 700); } }
+      w.street2 = {gates: nG, lift: w.liftArms.length, masts: MS.length/4, rsig: nR, signs: SN.length}; w.signList = SN; }
+
     { const fm = new THREE.MeshLambertMaterial({vertexColors:true}), gm = new THREE.MeshLambertMaterial({color:0xa9c6d6, transparent:true, opacity:0.32, side:THREE.DoubleSide, depthWrite:false});
       for (const g of sTiles.values()){ let tall = false; for (let i=0;i<g.p.length && !tall;i+=27) if (g.p[i+1] - T.H(g.p[i], g.p[i+2]) > 11.5) tall = true; const m = new THREE.Mesh(g.geo(), fm); m.castShadow = m.receiveShadow = true; scene.add(m); if (!tall) farOff(m, 2300); }
       for (const g of gTiles.values()){ const m = new THREE.Mesh(g.geo(), gm); m.renderOrder = 31; scene.add(m); farOff(m, 1900); } }
@@ -6888,7 +7041,7 @@ function initNPC(){
   // trolleybuses start on wired streets and keep to them
   const NN = W.NN, wiredStarts = []; for (let i=0;i<NN;i++) if (W.esc[i] && W.nadj[i].some(b => W.wired.has(i*NN + b))) wiredStarts.push(i);
   bridgeWires();
-  const NCAR = 200; // ordinary cars at the most (all of them at traffic 10); trafShare() picks how many the setting lets drive
+  const NCAR = TRAF_MAX; // ordinary cars at the most (all of them at traffic 10); trafShare() picks how many the setting lets drive
   // (user asked for lighter traffic three times: was 234, 120, 84, then 59); plus 16 buses and 12 trolleybuses
   for (let k=0;k<NCAR+28;k++){
     const trolley = k >= NCAR+16 && wiredStarts.length > 0, bus = trolley || (k < 16 && busStarts.length);
@@ -6975,6 +7128,7 @@ function chooseNext(a, b, n){ if (n && n.route) return n.route[Math.min(n.ri + 1
   for (let i = 0; i < opts.length; i++){ r -= wt[i]; if (r <= 0) return opts[i]; }
   return opts[opts.length - 1]; }
 function updateNPC(dt){
+  if (W.updateGates) W.updateGates(dt);
   const NN = W.NN; sigT += dt; sigUpd -= dt; if (sigUpd <= 0){ sigUpd = 0.25; W.updateSignals(sigT); }
   const late = nightTraffic(); // share of cars parked for the night
   for (const n of npcs){ let c = 1, o = n.lead; while (o && o.on && c < 6){ c++; o = o.lead; } n.q = c; } // place in a tight queue (1 = free)
@@ -7005,13 +7159,13 @@ function updateNPC(dt){
     if (rally){ if (n.on){ n.on = false; n.rOff = true; } n.mesh.visible = false; continue; }
     if (n.rOff){ n.rOff = false; n.on = true; n.init = false; }
     // the traffic density setting: cars by a fixed share, buses only when it is turned well down
-    if (!(n.kind === 'car' ? n.tr < trafN() : hash(n.k*31 + 7) < OPT.traf*1.5)){ if (n.on){ n.on = false; n.tOff = true; n.lead = null; } n.mesh.visible = false; continue; }
+    if (!(n.kind === 'car' ? n.tr < trafN() : hash(n.k*31 + 7) < trafOld()*1.5)){ if (n.on){ n.on = false; n.tOff = true; n.lead = null; } n.mesh.visible = false; continue; }
     if (n.tOff){ n.tOff = false; n.on = true; n.init = false; }
     const far = unseen(n.x, n.z);
     // busy traffic only in the city centre: further out a car is on with a falling probability (switched only out of sight)
     if (far && n.kind === 'car') n.on = hash(n.k*13+1) >= late && hash(n.k*7+5) < trafficDensity(n.x, n.z);
-    // never more than three cars close together: a 4th car in a tight queue, out of sight, goes away
-    if (n.kind === 'car' && n.on && n.q > 3 && far){ n.on = false; n.q = 0; n.lead = null; }
+    // never more than three cars close together (more on the busy settings): a car further back in a tight queue, out of sight, goes away
+    if (n.kind === 'car' && n.on && n.q > Math.max(3, Math.round(OPT.traf*2)) && far){ n.on = false; n.q = 0; n.lead = null; }
     if (!n.on){ n.mesh.visible = false; continue; }
     let ax = W.NX[n.a], az = W.NZ[n.a], bx = W.NX[n.b], bz = W.NZ[n.b];
     let L = Math.hypot(bx-ax, bz-az) || 0.01;
