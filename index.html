@@ -3309,12 +3309,32 @@ function buildWorld(D){
 
     // car parks: asphalt, painted bays and parked cars (surface lots in rows facing an aisle, street-side bays in a line)
     const pk = new GB(), lines = new GB(), pkCol = new THREE.Color(0x6a6c70), white = new THREE.Color(0xe7e5de), cars = [];
-    const line = (x0, z0, x1, z1) => { const l = Math.hypot(x1-x0, z1-z0) || 1, nx = -(z1-z0)/l*0.06, nz = (x1-x0)/l*0.06, y0 = T.HM(x0,z0)+0.14, y1 = T.HM(x1,z1)+0.14;
+    // a lot's surface: the levelled ground (T.HM), but beside a street it meets the street's own height: a strip of street-side bays or a lot's
+    // edge by a street on an embankment lay down in a trench with its cars 1-3.5 m under the road (user: "parked cars deep under ground")
+    let lotK = 0; const roadY = (x, z, pad) => { let y = -1e9; w.roadGrid.each(x, z, 12, s => { if (s.deck || D.roads[s.r].c > 9 || D.roads[s.r].t) return; const q = segQ(x, z, s.ax, s.az, s.bx, s.bz); if (q.d < s.h + pad) y = Math.max(y, T.H(q.x, q.z) + 0.05); }); return y; };
+    const lotH0 = (x, z) => Math.max(T.HM(x, z), T.HR(x, z), roadY(x, z, lotK === 1 ? 6 : 3.5));
+    // ... and is one level (a plane, at most 8 % steep) fitted to it: where a mapped lot runs up an embankment (the one under the
+    // railway by the Benzina on Předmostí, user's screenshot) the asphalt and its cars no longer climb the bank in grey humps
+    let lotP = null; const lotH = (x, z) => { const h = lotH0(x, z); return lotP ? Math.min(h, lotP[0] + lotP[1]*(x - lotP[3]) + lotP[2]*(z - lotP[4]) + 0.5) : h; };
+    const lotHigh = (x, z) => lotP && T.H(x, z) > lotP[0] + lotP[1]*(x - lotP[3]) + lotP[2]*(z - lotP[4]) + 0.7; // the bank rises here
+    const lotPlane = p => { lotP = null; const n = p.length/2; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i=0;i<n;i++){ x0 = Math.min(x0, p[2*i]); x1 = Math.max(x1, p[2*i]); z0 = Math.min(z0, p[2*i+1]); z1 = Math.max(z1, p[2*i+1]); }
+      const st = Math.max(2, Math.sqrt((x1-x0)*(z1-z0)/400)), ox = (x0+x1)/2, oz = (z0+z1)/2, S_ = [];
+      for (let x = x0 + st/2; x < x1; x += st) for (let z = z0 + st/2; z < z1; z += st) if (inPoly(p, x, z)) S_.push([x - ox, z - oz, lotH0(x, z)]);
+      if (S_.length < 6) return; let A = S_, a = 0, b = 0, c = 0;
+      for (let it = 0; it < 6; it++){ let sx=0, sz=0, sh=0, sxx=0, szz=0, sxz=0, sxh=0, szh=0; const m = A.length;
+        for (const [x, z, h] of A){ sx += x; sz += z; sh += h; sxx += x*x; szz += z*z; sxz += x*z; sxh += x*h; szh += z*h; }
+        const mx = sx/m, mz = sz/m, mh = sh/m, cxx = sxx/m - mx*mx, czz = szz/m - mz*mz, cxz = sxz/m - mx*mz, cxh = sxh/m - mx*mh, czh = szh/m - mz*mh, det = cxx*czz - cxz*cxz;
+        if (Math.abs(det) > 1e-6){ b = (cxh*czz - czh*cxz)/det; c = (czh*cxx - cxh*cxz)/det; } else { b = 0; c = 0; }
+        const g = Math.hypot(b, c); if (g > 0.08){ b *= 0.08/g; c *= 0.08/g; }
+        const r = A.map(([x, z, h]) => h - b*x - c*z).sort((u, v) => u - v); a = r[Math.floor(r.length*0.4)];
+        const B = A.filter(([x, z, h]) => h - (a + b*x + c*z) < 0.6); if (B.length === A.length || B.length < 6) break; A = B; }
+      lotP = [a, b, c, ox, oz]; };
+    const line = (x0, z0, x1, z1) => { const l = Math.hypot(x1-x0, z1-z0) || 1, nx = -(z1-z0)/l*0.06, nz = (x1-x0)/l*0.06, y0 = lotH(x0,z0)+0.14, y1 = lotH(x1,z1)+0.14;
       lines.quadV([x0+nx,y0,z0+nz],[x1+nx,y1,z1+nz],[x1-nx,y1,z1-nz],[x0-nx,y0,z0-nz],white,UP,UP,UP,UP); };
-    const park = (x, z, hx, hz, key) => { if (hash(key) > 0.66 || onCarRoad(x, z, 0.6) || inBuilding(x, z, 1.6)) return; cars.push([x, z, Math.atan2(hx, hz), key]); solidBox(x, z, hx, hz, 2.15, 0.9, T.HR(x,z)+1.5); };
-    DRH = T.HM; // asphalt on the cell maxima (and fine triangles), so no ground shows through the car parks
+    const park = (x, z, hx, hz, key) => { if (hash(key) > 0.66 || onCarRoad(x, z, 0.6) || inBuilding(x, z, 1.6) || lotHigh(x, z) || lotHigh(x + hx*2, z + hz*2) || lotHigh(x - hx*2, z - hz*2)) return; cars.push([x, z, Math.atan2(hx, hz), key, lotK, lotP]); solidBox(x, z, hx, hz, 2.15, 0.9, lotH(x,z)+1.5); };
+    DRH = lotH; // asphalt on the cell maxima (and fine triangles), so no ground shows through the car parks
     (D.parking || []).forEach((P, pi) => {
-      const p = P.p, n = p.length/2; if (n < 3) return;
+      const p = P.p, n = p.length/2; if (n < 3) return; lotK = P.k; lotPlane(p);
       drapePoly(pk, p, pkCol, 0.08, 3);
       let ux = 1, uz = 0, bl = 0; for (let i=0;i<n;i++){ const j = (i+1)%n, dx = p[2*j]-p[2*i], dz = p[2*j+1]-p[2*i+1], l = Math.hypot(dx, dz); if (l > bl){ bl = l; ux = dx/l; uz = dz/l; } }
       const vx = -uz, vz = ux, ox = p[0], oz = p[1]; let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
@@ -3330,7 +3350,7 @@ function buildWorld(D){
         const clearOfRoads = (x, z) => { let hit = false; w.roadGrid.each(x, z, 12, s => { if (!hit && !s.deck && segQ(x, z, s.ax, s.az, s.bx, s.bz).d < s.h + 0.15) hit = true; }); return !hit; };
         const tryBay = (cx, cz, ax_, az_, key) => { // centre, unit vector along the bay's depth
           const bx_ = -az_, bz_ = ax_, C = [[2.5, 1.25], [2.5, -1.25], [-2.5, -1.25], [-2.5, 1.25]].map(([d, s2]) => [cx + ax_*d + bx_*s2, cz + az_*d + bz_*s2]);
-          if (!C.every(([x, z]) => inPoly(p, x, z) && clearOfRoads(x, z)) || !clearOfRoads(cx, cz) || inBuilding(cx, cz, 2.6)) return false;
+          if (!C.every(([x, z]) => inPoly(p, x, z) && clearOfRoads(x, z) && !lotHigh(x, z)) || !clearOfRoads(cx, cz) || inBuilding(cx, cz, 2.6)) return false;
           // overlap with a bay already drawn (rectangles 5 x 2.5 m, separating-axis test; touching sides are fine)
           const hit = ([x, z, a2x, a2z]) => { const dx = x - cx, dz = z - cz; if (dx*dx + dz*dz > 31) return false;
             const b2x = -a2z, b2z = a2x;
@@ -3355,18 +3375,23 @@ function buildWorld(D){
         }
       }
     });
-    DRH = null;
+    DRH = null; lotP = null;
     addLayer(pk, 4);
     if (cars.length){
       const o = new THREE.Object3D(), PCOL = [0x2f5d9e,0xe4e4e4,0x3a3a3a,0x9e2f2f,0x6b7d4a,0xc9b27c,0x5a6f86,0xf2f2f2,0x8a8f96,0x1f6f6a,0x7a2a3a,0xb8bcc0], TY = ['hatch','liftback','liftback','suv','hatch','van'], by = new Map();
       for (const c of cars){ const ty = TY[Math.floor(hash(c[3] + 13)*TY.length)]; let l = by.get(ty); if (!l) by.set(ty, l = []); l.push(c); }
       for (const [ty, L] of by){ const M = carModel(ty, 'lo'), im = new THREE.InstancedMesh(M.body, parkMat(M), L.length);
-        // they stand on the asphalt (draped on T.HM, which is the levelled ground in a lot), else on the ground
-        L.forEach(([x, z, yaw, key], i) => { const hr = T.HR(x, z), hm = T.HM(x, z) + 0.08; o.position.set(x, Math.max(hm, hr) + 0.02, z); o.rotation.set(0, yaw + (hash(key+5) < 0.5 ? Math.PI : 0), 0); o.updateMatrix();
+        // they stand on the asphalt (lotH: the levelled ground in a lot, the street's height beside one), on all four wheels: the body takes
+        // the slope under it, so on a sloping lot no end sinks into it
+        o.rotation.order = 'YXZ';
+        L.forEach(([x, z, yaw0, key, k, lp], i) => { lotK = k; lotP = lp; const yaw = yaw0 + (hash(key+5) < 0.5 ? Math.PI : 0), fx = Math.sin(yaw), fz = Math.cos(yaw), sx = fz, sz = -fx;
+          const h = (a, b) => Math.max(lotH(x + fx*a + sx*b, z + fz*a + sz*b) + 0.08, T.HR(x + fx*a + sx*b, z + fz*a + sz*b)), hFL = h(1.5, 0.75), hFR = h(1.5, -0.75), hBL = h(-1.5, 0.75), hBR = h(-1.5, -0.75);
+          const hF = (hFL + hFR)/2, hB = (hBL + hBR)/2, hL = (hFL + hBL)/2, hR = (hFR + hBR)/2, y = Math.max((hF + hB)/2, Math.max(hFL, hFR, hBL, hBR) - 0.12);
+          o.position.set(x, y + 0.02, z); o.rotation.set(-Math.atan2(hF - hB, 3), yaw, Math.atan2(hL - hR, 1.5)); o.updateMatrix();
           im.setMatrixAt(i, o.matrix); im.setColorAt(i, new THREE.Color(ty === 'van' && hash(key + 21) < 0.7 ? 0xf2f2f2 : PCOL[Math.floor(hash(key+9)*PCOL.length)])); });
         im.castShadow = true; im.receiveShadow = true; chunkInst(im, 700); }
     }
-    w.parkedCars = cars.length;
+    w.parkedCars = cars.length; w.parkedList = cars;
 
     // zebra crossings at the mapped marked crossings: 4 m deep white stripes across the carriageway
     { const zeb = new GB();   // (placed with the lane lines, which leave a gap across them)
@@ -4829,8 +4854,14 @@ function buildWorld(D){
       // stop and give-way signs: the mapped ones, and a give-way sign on every side road (unclassified, residential, a link) that meets a main
       // road (tertiary or bigger: the pair of arms straight through, of a bigger class) and on every road into a roundabout; none at lights
       const SN = [], sigPts = []; if (w.sig) for (const J of w.sig.keys()) sigPts.push([w.NX[J], w.NZ[J]]);
-      const addSign = (x, z, dx, dz, hw, k) => { const sx = x - dz*(hw + 1.0), sz = z + dx*(hw + 1.0); if (onCarRoad(sx, sz, 0.3) || inBuilding(sx, sz, 0.5)) return false;
-        if (SN.some(s => Math.abs(s[0] - sx) < 6 && Math.abs(s[2] - sz) < 6)) return false; SN.push([sx, T.HR(sx, sz), sz, Math.atan2(-dx, -dz), k]); return true; };
+      // w.yieldAt: junction node -> node a car comes from -> 0 give way, 1 stop (updateNPC: NPC traffic stops / gives way there)
+      w.yieldAt = new Map();
+      const yieldReg = (jx, jz, dx, dz, k, R) => { const J = w.nearestNode(jx, jz, i => w.uadj[i].length >= 6); if (J < 0 || Math.hypot(w.NX[J]-jx, w.NZ[J]-jz) > R) return;
+        const u = w.uadj[J]; for (let i=0;i<u.length;i+=2){ const nb = u[i], ex = w.NX[J]-w.NX[nb], ez = w.NZ[J]-w.NZ[nb], el = Math.hypot(ex, ez) || 1;
+          if ((ex*dx + ez*dz)/el > 0.7){ let Y = w.yieldAt.get(J); if (!Y) w.yieldAt.set(J, Y = new Map()); Y.set(nb, Math.max(k, Y.get(nb) ?? 0)); } } };
+      const addSign = (x, z, dx, dz, hw, k, jx, jz) => { const sx = x - dz*(hw + 1.0), sz = z + dx*(hw + 1.0); if (onCarRoad(sx, sz, 0.3) || inBuilding(sx, sz, 0.5)) return false;
+        if (SN.some(s => Math.abs(s[0] - sx) < 6 && Math.abs(s[2] - sz) < 6)) return false; SN.push([sx, T.HR(sx, sz), sz, Math.atan2(-dx, -dz), k]);
+        if (jx == null) yieldReg(x + dx*8, z + dz*8, dx, dz, k, 14); else yieldReg(jx, jz, dx, dz, k, 8); return true; };
       const HS = D.hsig || [];
       for (let i=0;i<HS.length;i+=5){ const dx = HS[i+2]/100, dz = HS[i+3]/100, r = nearestCar(HS[i], HS[i+1], 6); if (!r) continue; const l = Math.hypot(dx, dz) || 1;
         addSign(r.qx - dx/l*2, r.qz - dz/l*2, dx/l, dz/l, r.s.h, HS[i+4]); }
@@ -4846,7 +4877,7 @@ function buildWorld(D){
             if (main > 4) continue; }
           for (const a of J.A){ const r = D.roads[a.ri]; if (ring ? a.rb : a.c <= main) continue; if (r.o && a.s !== -1) continue; // one-way away from the junction
             if (r.c === 9 && main <= 1) continue;                                                                                   // a motorway slip road merges
-            const q = walk(r, a.k, a.s, Math.max(6, mw + 3)); if (q) addSign(q[0], q[1], q[2], q[3], r.w/2, 0); } } }
+            const q = walk(r, a.k, a.s, Math.max(6, mw + 3)); if (q) addSign(q[0], q[1], q[2], q[3], r.w/2, 0, J.x, J.z); } } }
       if (SN.length){ const tex = (stop) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), sh = c.cloneNode(), y = sh.getContext('2d');
           const path = (ctx, s) => { ctx.beginPath(); if (stop) for (let j=0;j<8;j++){ const a = (j + 0.5)/8*Math.PI*2; ctx.lineTo(64 + Math.cos(a)*60*s, 64 + Math.sin(a)*60*s); } else for (const [px, py] of [[4, 12], [124, 12], [64, 116]]) ctx.lineTo(64 + (px - 64)*s, 46.7 + (py - 46.7)*s); ctx.closePath(); };
           if (stop){ x.fillStyle = '#fff'; path(x, 1); x.fill(); x.fillStyle = '#c8202a'; path(x, 0.9); x.fill(); x.fillStyle = '#fff'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('STOP', 64, 66); }
@@ -7180,6 +7211,25 @@ function updateNPC(dt){
     if (W.sig.has(n.b)){ const st = W.sigState(n.b, n.a, sigT);
       if (emer){ if (st !== 2 && distB < 25) vt = Math.min(vt, 8); }  // blue lights: through the red, carefully
       else if (st === 0 || (st === 1 && distB > 12)){ const stop = distB - 7; if (stop > -1.5) vt = Math.min(vt, Math.max(0, stop) * 0.7); } }
+    // stop and give-way signs (W.yieldAt, from the street details): stop at the line ~6.5 m before the junction; at STOP always, for a moment,
+    // at a give-way sign only while someone comes along the main road (an NPC due within ~5 s, one in the junction, or you); then on, slowly
+    if (W.yieldAt && !emer){ let J = -1, dJ = 0, k;
+      const Y1 = W.yieldAt.get(n.b); if (Y1 && (k = Y1.get(n.a)) != null){ J = n.b; dJ = distB; }
+      else { const Y2 = W.yieldAt.get(n.next); if (Y2 && (k = Y2.get(n.b)) != null){ J = n.next; dJ = distB + Math.hypot(W.NX[n.next]-bx, W.NZ[n.next]-bz); } }
+      if (J >= 0 && dJ < 45){ if (n.yJ !== J){ n.yJ = J; n.yT = 0; }
+        // the longer a driver waits at the line, the smaller the gap they take (a steady stream on the main road would hold them for good)
+        const line = dJ - 6.5, jx = W.NX[J], jz = W.NZ[J], YJ = W.yieldAt.get(J), gapS = n.yT > 10 ? 0 : n.yT > 4 ? 2.5 : 5; let busy = false;
+        if (line < 12 && gapS) for (const o of npcs){ if (o === n || !o.on || Math.abs(o.x - jx) > 50 || Math.abs(o.z - jz) > 50) continue;
+          let od = -1; const ol = Math.hypot(W.NX[o.b]-W.NX[o.a], W.NZ[o.b]-W.NZ[o.a]);
+          if (o.b === J){ if (!YJ.has(o.a)) od = (1 - o.t)*ol; }
+          else if (o.next === J){ if (!YJ.has(o.b)) od = (1 - o.t)*ol + Math.hypot(W.NX[J]-W.NX[o.b], W.NZ[J]-W.NZ[o.b]); }
+          else if (o.a === J && o.t*ol < 6 && gapS > 3) { busy = true; break; }
+          if (od >= 0 && od < 45 && o.v > 0.8 && od/o.v < gapS){ busy = true; break; } }
+        if (!busy && gapS && line < 12 && car.mesh && car.mesh.visible && Math.abs(car.v) > 1){ const rx = jx - car.x, rz = jz - car.z, d = Math.hypot(rx, rz);
+          if (d < 45 && d/Math.abs(car.v) < Math.max(3, gapS) && (rx*Math.sin(car.h) + rz*Math.cos(car.h))*Math.sign(car.v) > 0) busy = true; }
+        if ((k === 1 && n.yT < 1.2) || busy){ if (line > -1){ vt = Math.min(vt, Math.max(0, line)*0.7); if (line < 2 && n.v < 0.5) n.yT += dt; } }
+        else vt = Math.min(vt, 3.5 + Math.max(0, line)*0.35); }
+      else n.yJ = -1; }
     // a closed level crossing ahead: wait at its stop line
     if (W.xLive) for (const X of W.xLive){ if (!X.closed && X.ang > 0.6) continue; const rx = X.x - n.x, rz = X.z - n.z; if (Math.abs(rx) > 60 || Math.abs(rz) > 60) continue; const f = rx*dirx + rz*dirz;
       if (W.rbE.has(key) && f > distB) continue; // on a roundabout it is not the crossing ahead
