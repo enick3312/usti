@@ -175,7 +175,7 @@ body.drone #tickets{opacity:.45}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="13. 12. 2026">build 127</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="13. 12. 2026">build 128</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -1207,6 +1207,25 @@ function buildWorld(D){
       // the car park north of pavilion C (aerial): the aisles' ring is mapped, the lot itself not
       D.gates.push(-719.5, -2141.5, 1, -999); // the barrier just in from the main gate (panorama from Sociální péče)
       D.parking.push({k:0, p:[-789,-2149, -752,-2186, -776,-2211, -788,-2213, -796,-2208, -809,-2194, -814,-2176, -811,-2169]}); } }
+  // the block south of Lidické náměstí (Masarykova / Revoluční / Velká Hradební): OSM has it as a one-storey shop ring (3 m); it is a
+  // 20-22 m office ring round two courtyards, with a middle wing and a raised centre on Revoluční (user: "much taller irl"; heights from
+  // the ČÚZK surface model, layout from the aerial photo and the 2023 panoramas). Its neighbours to the east get their measured heights too
+  { const bi = D.buildings.findIndex(q => q.k === 'commercial' && q.h < 5 && inPoly(q.p, 250, 124) && inPoly(q.p, 230, 139));
+    if (bi >= 0){ const B = D.buildings[bi], O = [210.7, 108.6], U = [0.99984, -0.0181], V = [0.0181, 0.99984], yz = B.r - B.h;
+      const clip = (p, ax, az, nx, nz) => { const o = [], n = p.length/2, f = i => (p[2*i] - ax)*nx + (p[2*i+1] - az)*nz;
+        for (let i=0;i<n;i++){ const j = (i+1)%n, fi = f(i), fj = f(j); if (fi >= 0) o.push(p[2*i], p[2*i+1]); if (fi >= 0 !== fj >= 0){ const t = fi/(fi - fj); o.push(p[2*i] + (p[2*j] - p[2*i])*t, p[2*i+1] + (p[2*j+1] - p[2*i+1])*t); } } return o; };
+      const at = (u, v) => [O[0] + U[0]*u + V[0]*v, O[1] + U[1]*u + V[1]*v];
+      const piece = (u0, u1, v0, v1) => { let p = B.p; const a = at(u0, v0), b = at(u1, v1);
+        p = clip(p, a[0], a[1], U[0], U[1]); p = clip(p, b[0], b[1], -U[0], -U[1]); p = clip(p, a[0], a[1], V[0], V[1]); p = clip(p, b[0], b[1], -V[0], -V[1]); return p.length >= 6 ? p : null; };
+      const grey = 0xc6c0b4, cream = 0xd8cfb9, terra = 0xa86f5c, W = [[-2, 79, -2, 6.5, 20, grey], [-2, 12, 6.5, 21.5, 20, grey], [66, 79, 6.5, 21.5, 19, grey], [30.5, 47.5, 6.5, 21.5, 22, grey],
+        [-2, 12, 21.5, 35, 22, terra], [12, 30.5, 21.5, 35, 22, cream], [30.5, 47.5, 21.5, 35, 25, cream], [47.5, 79, 21.5, 35, 22, cream]], parts = [];
+      for (const [u0, u1, v0, v1, h, c] of W){ const p = piece(u0, u1, v0, v1); if (p) parts.push({...B, p, h, r: yz + h, rh: 0, c, rc: 0x8f8f8b, k: 'office'}); }
+      if (parts.length === W.length){ D.buildings[bi] = parts[0]; D.buildings.push(...parts.slice(1)); } }
+    for (const [i, x, z, h] of [[16427, 382.4, 183.4, 17.4], [16428, 462.3, 173.2, 21.2], [16436, 448.6, 165.6, 19.2], [17727, 426.0, 132.4, 18.3], [17730, 458.6, 129.5, 22.5], [17732, 321.2, 133.5, 24.5],
+      [17733, 423.7, 33.9, 24.8], [17736, 383.7, 39.8, 16.0], [17738, 377.2, 137.2, 9.8], [17740, 322.3, 148.0, 24.2], [17745, 439.0, 127.8, 22.3], [17748, 332.8, 139.9, 25.6], [22073, 222.3, 40.9, 15.6],
+      [22077, 236.4, 43.5, 16.0], [22081, 301.6, 45.0, 16.1], [22093, 253.0, 42.4, 16.6], [22104, 194.6, 23.8, 16.5], [22120, 207.8, 39.4, 15.9]]){ const b = D.buildings[i]; if (!b) continue;
+      const p = b.p, n = p.length/2; let cx = 0, cz = 0; for (let k=0;k<n;k++){ cx += p[2*k]/n; cz += p[2*k+1]/n; } if (Math.hypot(cx - x, cz - z) > 1) continue;
+      const yz = b.r - b.h; b.h = h; b.r = yz + h; } }
   // the pavilion NW of the emergency bay stands over its service road on a passage (user: "remove the wall", "there is underpass and
   // the road behind is accessible"): the outline is cut along the road into two wings, with a bridge block over the 6 m opening
   { const r = D.roads.find(q => q.c === 8 && !q.t && q.p.length >= 4 && Math.hypot(q.p[0] + 859.3, q.p[1] + 2029.3) < 1 && Math.hypot(q.p[2] + 883.9, q.p[3] + 2006.1) < 1);
