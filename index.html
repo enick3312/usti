@@ -175,7 +175,7 @@ body.drone #tickets{opacity:.45}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="13. 12. 2026">build 126</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="13. 12. 2026">build 127</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -810,7 +810,7 @@ function levelGround(T, poly, roads){
   const M = [[n, sx, sz], [sx, sxx, sxz], [sz, sxz, szz]], R = [sy, sxy, szy], det = m => m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1]) - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0]) + m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
   const D0 = det(M); if (Math.abs(D0) < 1e-6) return; const col = q => M.map((r, i) => r.map((v, j) => j === q ? R[i] : v)), a = det(col(0))/D0, b = det(col(1))/D0, e = det(col(2))/D0;
   for (const [k, X, Z, wgt, road] of nodes) if (!road) ih[k] += (a + b*X + e*Z - ih[k])*wgt;
-  T.FL.push({p: poly, b: [x0, z0, x1, z1]});
+  T.FL.push({p: poly, b: [x0, z0, x1, z1]}); return (x, z) => a + b*(x - x0) + e*(z - z0);
 }
 // Roundabouts (user: "ends of roads sticking inside the inner circle and too narrow sometimes"): a ring mapped with one lane was a
 // 4.2 m strip; real single-lane rings here are ~7 m between kerbs, so they get 7 m (never so wide that the island shrinks under 3 m).
@@ -934,7 +934,7 @@ function gradeRoads(D){
       if (!core){ r.y = sm.map(y => Math.round(y*100)/100); if (r.g && r.g.length === r.y.length) r.g.forEach((n, i) => D.bn.push(n, r.y[i])); }
       for (let i=0;i<xs.length-1;i++) decks.push({ax:xs[i],az:zs[i],bx:xs[i+1],bz:zs[i+1],ya:r.y[i],yb:r.y[i+1],hw});
       continue; }
-    for (let i=0;i<xs.length-1;i++){ const sgm = {ax:xs[i],az:zs[i],bx:xs[i+1],bz:zs[i+1],ya:Math.min(sm[i], c.lim[i]),yb:Math.min(sm[i+1], c.lim[i+1]),hw,out:!core,pv:!r.md && !r.nw && (r.c <= 7 || r.c === 9)};
+    for (let i=0;i<xs.length-1;i++){ const sgm = {ax:xs[i],az:zs[i],bx:xs[i+1],bz:zs[i+1],ya:Math.min(sm[i], c.lim[i]),yb:Math.min(sm[i+1], c.lim[i+1]),hw,out:!core,rd:r,pv:!r.md && !r.nw && (r.c <= 7 || r.c === 9)};
       segs.push(sgm);
       T.rsegs.add(Math.min(xs[i],xs[i+1])-hw-3, Math.min(zs[i],zs[i+1])-hw-3, Math.max(xs[i],xs[i+1])+hw+3, Math.max(zs[i],zs[i+1])+hw+3, sgm); } }
   // every grid point near a road: distance to the nearest road's edge, the road's height there, the lowest road near by
@@ -1207,6 +1207,18 @@ function buildWorld(D){
       // the car park north of pavilion C (aerial): the aisles' ring is mapped, the lot itself not
       D.gates.push(-719.5, -2141.5, 1, -999); // the barrier just in from the main gate (panorama from Sociální péče)
       D.parking.push({k:0, p:[-789,-2149, -752,-2186, -776,-2211, -788,-2213, -796,-2208, -809,-2194, -814,-2176, -811,-2169]}); } }
+  // the pavilion NW of the emergency bay stands over its service road on a passage (user: "remove the wall", "there is underpass and
+  // the road behind is accessible"): the outline is cut along the road into two wings, with a bridge block over the 6 m opening
+  { const r = D.roads.find(q => q.c === 8 && !q.t && q.p.length >= 4 && Math.hypot(q.p[0] + 859.3, q.p[1] + 2029.3) < 1 && Math.hypot(q.p[2] + 883.9, q.p[3] + 2006.1) < 1);
+    const bi = r ? D.buildings.findIndex(q => q.h > 8 && inPoly(q.p, -881, -2009)) : -1;
+    if (bi >= 0){ const B = D.buildings[bi], A = [-872.8, -2016.5], E = [-889.3, -2001.9], L = Math.hypot(E[0] - A[0], E[1] - A[1]), tx = (E[0] - A[0])/L, tz = (E[1] - A[1])/L, nx = -tz, nz = tx, HW = 3.1;
+      const clip = (p, s, c) => { const o = [], n = p.length/2, f = i => s*((p[2*i] - A[0])*nx + (p[2*i+1] - A[1])*nz) - c; // keep f >= 0
+        for (let i=0;i<n;i++){ const j = (i+1)%n, fi = f(i), fj = f(j); if (fi >= 0) o.push(p[2*i], p[2*i+1]);
+          if (fi >= 0 !== fj >= 0){ const t = fi/(fi - fj); o.push(p[2*i] + (p[2*j] - p[2*i])*t, p[2*i+1] + (p[2*j+1] - p[2*i+1])*t); } } return o; };
+      const w1 = clip(B.p, 1, HW), w2 = clip(B.p, -1, HW), mid = clip(clip(B.p, 1, -HW), -1, -HW);
+      if (w1.length >= 6 && w2.length >= 6 && mid.length >= 6){ let ym = -1e9; for (let t=0;t<=1;t+=0.1) ym = Math.max(ym, T.H(A[0] + (E[0] - A[0])*t, A[1] + (E[1] - A[1])*t));
+        const top = ym + 4.2; B.p = w1; D.buildings.push({...B, p: w2}, {...B, p: mid, g: top, h: B.r - top, rh: 0, pass: 1, br: 1});
+        w.hospPass = {p: mid, y: top, A, E, nx, nz, HW}; } } }
   gradeRoads(D);
   // Na Rudce: the car park and the beer garden lie on a slope that the 6 m lidar grid makes lumpy; paving draped on the cells' highest
   // corners stood up to 0.7 m over the ground there, with its lines and cars (user). The ground under them becomes a plane (the grid
@@ -1218,7 +1230,13 @@ function buildWorld(D){
   { const RB = D.roads.filter(r => r.c <= 9 && !r.t).map(r => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i=0;i<r.p.length;i+=2){ x0 = Math.min(x0, r.p[i]); x1 = Math.max(x1, r.p[i]); z0 = Math.min(z0, r.p[i+1]); z1 = Math.max(z1, r.p[i+1]); } return [r, x0, z0, x1, z1]; });
     for (const P of D.parking || []){ const p = P.p; if (p.length < 6) continue; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i=0;i<p.length;i+=2){ x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i+1]); z1 = Math.max(z1, p[i+1]); }
       if ((x1 - x0)*(z1 - z0) > 40000) continue; // (a huge lot over a hillside is better left to follow the ground)
-      levelGround(T, p, RB.filter(([r, a0, b0, a1, b1]) => a1 > x0 - 15 && a0 < x1 + 15 && b1 > z0 - 15 && b0 < z1 + 15).map(q => q[0])); } }
+      // the lanes through a lot (service ways whose line runs inside it) are levelled with it: they kept the lumpy lidar profile, and the
+      // lot rose over them in humps with its cars tipped on the crest (user: "flatten the parking lot", by Masarykova nemocnice)
+      const near = RB.filter(([r, a0, b0, a1, b1]) => a1 > x0 - 15 && a0 < x1 + 15 && b1 > z0 - 15 && b0 < z1 + 15).map(q => q[0]);
+      const lane = r => r.c === 8 && !r.b && r.p.some((v, i) => i % 2 === 0 && i + 3 < r.p.length && inPoly(p, (v + r.p[i+2])/2, (r.p[i+1] + r.p[i+3])/2));
+      const lanes = new Set(near.filter(lane)), pl = levelGround(T, p, near.filter(r => !lanes.has(r)));
+      if (pl && lanes.size) for (const sg of T.segsAll) if (lanes.has(sg.rd)){ const ia = inPoly(p, sg.ax, sg.az), ib = inPoly(p, sg.bx, sg.bz);
+        if (ia){ const y = pl(sg.ax, sg.az); if (Math.abs(y - sg.ya) < 1.6) sg.ya = y; } if (ib){ const y = pl(sg.bx, sg.bz); if (Math.abs(y - sg.yb) < 1.6) sg.yb = y; } } } }
   // Střekov weir (zdymadla): the lidar grid smears its ~7 m drop over 25 m of river; the water below it is lowered to the
   // level further down so the overflow and the piers show the step
   { const M = T.I, A = [1027.8, 2485.1], Bw = [1134.9, 2458.1], Lw = Math.hypot(Bw[0]-A[0], Bw[1]-A[1]), ux = (Bw[0]-A[0])/Lw, uz = (Bw[1]-A[1])/Lw;
@@ -2196,6 +2214,9 @@ function buildWorld(D){
   // the hospital's emergency forecourt (see w.hosp): its top at Y, the concrete fascia with EMERGENCY over the bay's opening (panorama
   // from the ramp's foot), square pillars, walls round the bay, the loop's floor and lamps under the slab, galvanised railings, the
   // canopy with its wooden soffit against pavilion A, planters (aerial). a: along the face from its NE end, u: out of it
+  if (w.hospPass){ const Q = w.hospPass, p = Q.p, n = p.length/2, g = ftile(fTiles, Q.A[0], Q.A[1]), c = new THREE.Color(0x8d8c88), DN = [0, -1, 0];
+    for (let i=1;i<n-1;i++) g.tri([p[0], Q.y, p[1]], [p[2*i], Q.y, p[2*i+1]], [p[2*i+2], Q.y, p[2*i+3]], c, DN);
+    for (const t of [0.3, 0.7]){ const x = Q.A[0] + (Q.E[0] - Q.A[0])*t, z = Q.A[1] + (Q.E[1] - Q.A[1])*t; const P = (u, v) => [x + Q.nx*u + (Q.E[0] - Q.A[0])/22*v, Q.y - 0.03, z + Q.nz*u + (Q.E[1] - Q.A[1])/22*v]; g.quad(P(-0.6, -0.3), P(0.6, -0.3), P(0.6, 0.3), P(-0.6, 0.3), new THREE.Color(0xfff6d8), DN); } }
   if (w.hosp){ const H = w.hosp, C = h => new THREE.Color(h), g = ftile(fTiles, H.O[0], H.O[1]), Y = H.Y, SF = H.SF;
     const at = (a, u, y) => [H.O[0] + H.ax*a + H.ux*u, y, H.O[1] + H.az*a + H.uz*u], loc = (x, z) => [(x - H.O[0])*H.ax + (z - H.O[1])*H.az, (x - H.O[0])*H.ux + (z - H.O[1])*H.uz];
     const G = (a, u) => { const q = at(a, u, 0); return T.H(q[0], q[2]); }, nrm = (fa, fu) => [H.ax*fa + H.ux*fu, 0, H.az*fa + H.uz*fu];
@@ -2746,7 +2767,7 @@ function buildWorld(D){
       for (const s of [1,-1]) gb.quad([x0+ox*s,yb,z0+oz*s],[x1+ox*s,yb,z1+oz*s],[x1+ox*s,t,z1+oz*s],[x0+ox*s,t,z0+oz*s],st,[ox*s,0,oz*s],u,u,u,u);
       gb.quad([x0+ox,t,z0+oz],[x1+ox,t,z1+oz],[x1-ox,t,z1-oz],[x0-ox,t,z0-oz],st,UP,u,u,u,u); gb.quad([x1+ox,yb,z1+oz],[x1-ox,yb,z1-oz],[x1-ox,t,z1-oz],[x1+ox,t,z1+oz],st,[bx-ax,0,bz-az],u,u,u,u); gb.quad([x0+ox,yb,z0+oz],[x0-ox,yb,z0-oz],[x0-ox,t,z0-oz],[x0+ox,t,z0+oz],st,[ax-bx,0,az-bz],u,u,u,u); } } };
   D.buildings.forEach((b, bi) => {
-    const p = b.p, n = p.length/2, k = b.k, hh = hash(bi), y0 = b.g - 2.5, y1 = b.r, yz = b.r - b.h;
+    const p = b.p, n = p.length/2, k = b.k, hh = hash(bi), y0 = b.br ? b.g : b.g - 2.5, y1 = b.r, yz = b.r - b.h;
     if (b.cn){ w.buildings.push({p, h:b.h}); return; } // fuel station canopy: modelled open on pillars in street life
     if (k === 'grandstand'){ w.buildings.push({p, h:b.h}); return; } // stands are built as tiers under a roof in street life
     useTile(p[0], p[1]);
