@@ -175,7 +175,7 @@ body.drone #tickets{opacity:.45}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="12. 12. 2026">build 123</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="13. 12. 2026">build 125</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -311,7 +311,7 @@ if (OPT.trafV !== 2){ OPT.traf = Math.round(OPT.traf*0.3*10)/10; OPT.trafV = 2; 
 const COL_K = 0.4; // the collective's speed at the setting 1.0 (user: the old 0.4 is the new 1.0); settings saved on the old scale are converted once, the old default becomes the new one
 { const o = store.get('pu-opt', null); if (o && !o.colV){ OPT.col = o.col == null || o.col === 1 ? 1 : Math.max(0.4, Math.min(2.5, Math.round(o.col/COL_K*10)/10)); OPT.colV = 2; store.set('pu-opt', OPT); } OPT.colV = 2; }
 const optMod = () => OPT.grip !== 1 || OPT.power !== 1 || OPT.brk !== 1 || !OPT.clip; // not the standard car: no records or leaderboard times
-const optStyle = () => [0.55, 1, 1.8][OPT.style] || 1;
+const optStyle = () => [0.3, 0.55, 1][OPT.style] || 0.55; // normal = the old soft, sharp = the old normal (user, build 125)
 const OPT_ROWS = [['grip', 0.5, 2], ['power', 0.4, 2], ['brk', 0.3, 2], ['style', ['stSoft', 'stNorm', 'stHard']], ['sens', 0.5, 2], ['rec', 0.5, 3], ['boost', ['bHold', 'bTog']], ['dtap'], ['col', 0.4, 2.5], ['colM', ['colStay', 'colBack']], ['clip', ['clipOn', 'clipOff']], ['traf', 0, 10], ['snd', ['sOn', 'sNoEng', 'sOff']], ['lang', ['Čeština', 'English']]];
 let optAt = -1;
 const optGet = k => k === 'clip' ? (OPT.clip ? 0 : 1) : k === 'snd' ? (!sound ? 2 : engOn ? 0 : 1) : k === 'lang' ? (lang === 'cs' ? 0 : 1) : OPT[k];
