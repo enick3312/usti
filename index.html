@@ -175,7 +175,7 @@ body.drone #tickets{opacity:.45}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="13. 12. 2026">build 129</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="13. 12. 2026">build 130</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -3031,7 +3031,7 @@ function buildWorld(D){
     const sTiles = new Map(), gTiles = new Map(), NNn = w.NN;
     const C = {frame:new THREE.Color(0x3d4247), roof:new THREE.Color(0x565c62), wood:new THREE.Color(0x8b6b4a), board:new THREE.Color(0xf0efe8),
       blue:new THREE.Color(0x2c5da8), ad:new THREE.Color(0xe9e3d2), pole:new THREE.Color(0x5c6166), head:new THREE.Color(0x222528)};
-    const nearestCar = (x, z, R) => { let best = null, bd = R; w.roadGrid.each(x, z, R, s => { if (s.deck || D.roads[s.r].c > 9) return; const q = segQ(x,z,s.ax,s.az,s.bx,s.bz); if (q.d - s.h < bd){ bd = q.d - s.h; best = {s, qx:q.x, qz:q.z, d:q.d}; } }); return best; };
+    const nearestCar = (x, z, R, svc = true) => { let best = null, bd = R; w.roadGrid.each(x, z, R, s => { if (s.deck || D.roads[s.r].c > 9 || !svc && D.roads[s.r].c === 8) return; const q = segQ(x,z,s.ax,s.az,s.bx,s.bz); if (q.d - s.h < bd){ bd = q.d - s.h; best = {s, qx:q.x, qz:q.z, d:q.d}; } }); return best; };
     const box = (g, cx, cy, cz, ux, uz, a, b, h, col) => { // box with half extents a (along u) and b (across), from cy up by h
       const vx = -uz, vz = ux, P = [[a,b],[a,-b],[-a,-b],[-a,b]].map(([p,q]) => [cx+ux*p+vx*q, cz+uz*p+vz*q]);
       for (let k=0;k<4;k++){ const p0 = P[k], p1 = P[(k+1)%4]; g.quad([p0[0],cy,p0[1]],[p1[0],cy,p1[1]],[p1[0],cy+h,p1[1]],[p0[0],cy+h,p0[1]],col,[(p0[0]+p1[0])/2-cx,0,(p0[1]+p1[1])/2-cz]); }
@@ -3044,7 +3044,7 @@ function buildWorld(D){
     w.stops = []; w.stopGrid = new Grid(40);
     const S = D.stops || [], HK = [];
     for (let i=0;i<S.length;i+=3){
-      const x0 = S[i], z0 = S[i+1], r = nearestCar(x0, z0, 30); if (!r) continue;
+      const x0 = S[i], z0 = S[i+1], r = nearestCar(x0, z0, 30, Math.hypot(x0 - 204.7, z0 - 65.3) > 2); if (!r) continue; // Lidické náměstí: the shelter by the square stands along Masarykova like the next one (user), not along the lane on the square's north edge
       const s = r.s, l = Math.hypot(s.bx-s.ax, s.bz-s.az) || 1, ux = (s.bx-s.ax)/l, uz = (s.bz-s.az)/l;
       const sd = Math.sign((x0-r.qx)*(-uz) + (z0-r.qz)*ux) || 1, vx = -uz*sd, vz = ux*sd, c = D.roads[s.r].c;
       const off = s.h + (c <= 7 ? 1.4 : 0.9), cx = r.qx + vx*off, cz = r.qz + vz*off, y = T.HR(cx, cz), g = ftile(sTiles, cx, cz);
