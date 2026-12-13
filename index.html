@@ -175,7 +175,7 @@ body.drone #tickets{opacity:.45}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="13. 12. 2026">build 128</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="13. 12. 2026">build 129</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -1217,9 +1217,11 @@ function buildWorld(D){
       const at = (u, v) => [O[0] + U[0]*u + V[0]*v, O[1] + U[1]*u + V[1]*v];
       const piece = (u0, u1, v0, v1) => { let p = B.p; const a = at(u0, v0), b = at(u1, v1);
         p = clip(p, a[0], a[1], U[0], U[1]); p = clip(p, b[0], b[1], -U[0], -U[1]); p = clip(p, a[0], a[1], V[0], V[1]); p = clip(p, b[0], b[1], -V[0], -V[1]); return p.length >= 6 ? p : null; };
-      const grey = 0xc6c0b4, cream = 0xd8cfb9, terra = 0xa86f5c, W = [[-2, 79, -2, 6.5, 20, grey], [-2, 12, 6.5, 21.5, 20, grey], [66, 79, 6.5, 21.5, 19, grey], [30.5, 47.5, 6.5, 21.5, 22, grey],
-        [-2, 12, 21.5, 35, 22, terra], [12, 30.5, 21.5, 35, 22, cream], [30.5, 47.5, 21.5, 35, 25, cream], [47.5, 79, 21.5, 35, 22, cream]], parts = [];
-      for (const [u0, u1, v0, v1, h, c] of W){ const p = piece(u0, u1, v0, v1); if (p) parts.push({...B, p, h, r: yz + h, rh: 0, c, rc: 0x8f8f8b, k: 'office'}); }
+      // the fronts on the square and on Masarykova (panoramas from the U Divadla crossing): a light banded front on the square, a perforated
+      // concrete stair tower on the corner and a wing in red-brown frames along Masarykova; the courtyard wings stay plain
+      const grey = 0xc6c0b4, cream = 0xd8cfb9, W = [[6, 79, -2, 6.5, 20.5, 0xdcdcd6, 'lidN'], [-2, 6, -2, 6.5, 21.6, 0xa9a7a0, 'lidPerf'], [-2, 12, 6.5, 21.5, 20.5, 0xa86a55, 'lidRed'],
+        [66, 79, 6.5, 21.5, 19, grey], [30.5, 47.5, 6.5, 21.5, 22, grey], [-2, 12, 21.5, 35, 22, 0xa86a55, 'lidRed'], [12, 30.5, 21.5, 35, 22, cream], [30.5, 47.5, 21.5, 35, 25, cream], [47.5, 79, 21.5, 35, 22, cream]], parts = [];
+      for (const [u0, u1, v0, v1, h, c, lm] of W){ const p = piece(u0, u1, v0, v1); if (p) parts.push({...B, p, h, r: yz + h, rh: 0, c, rc: 0x8f8f8b, k: 'office', ...(lm ? {lm} : {})}); }
       if (parts.length === W.length){ D.buildings[bi] = parts[0]; D.buildings.push(...parts.slice(1)); } }
     for (const [i, x, z, h] of [[16427, 382.4, 183.4, 17.4], [16428, 462.3, 173.2, 21.2], [16436, 448.6, 165.6, 19.2], [17727, 426.0, 132.4, 18.3], [17730, 458.6, 129.5, 22.5], [17732, 321.2, 133.5, 24.5],
       [17733, 423.7, 33.9, 24.8], [17736, 383.7, 39.8, 16.0], [17738, 377.2, 137.2, 9.8], [17740, 322.3, 148.0, 24.2], [17745, 439.0, 127.8, 22.3], [17748, 332.8, 139.9, 25.6], [22073, 222.3, 40.9, 15.6],
@@ -2590,7 +2592,8 @@ function buildWorld(D){
   const LMS = {bohemia:{s:'bohemia', g:'bohemiaG', gh:7}, clarion:{s:'clarion', g:'clarionG', gh:4.5}, magistrat:{s:'magistrat', g:'magG', gh:4.5, end:'magBrick'},
     divadlo:{s:'divadlo'}, krajsky:{s:'krajsky'}, icuk:{s:'icuk', g:'clarionG', gh:4}, spolchemie:{s:'spolchemie'}, cnb:{s:'cnb', g:'cnbG', gh:7.2},
     forum:{s:'forum'}, klise:{s:'klise'}, bauhaus:{s:'bauhaus', top:'bauhausTop', th:2.6}, pavel:{s:'pavel'}, polik:{s:'polik', g:'polikG', gh:3.8, end:'polikBrick'},
-    maj:{s:'maj', g:'majG', gh:4.5, end:'majEnd'}, majTop:{s:'majTop'}, majP:{s:'majP'}};
+    maj:{s:'maj', g:'majG', gh:4.5, end:'majEnd'}, majTop:{s:'majTop'}, majP:{s:'majP'},
+    lidN:{s:'lidN', g:'lidG', gh:4.2, top:'lidTop', th:1.3}, lidRed:{s:'lidRed', g:'lidG', gh:4.2, top:'lidTop', th:1.3}, lidPerf:{s:'lidPerf'}};
   const SETUZA = [1270, 470, 1620, 1180];
   const styleOf = b => { if (LMS[b.lm]) return LMS[b.lm]; const x = b.p[0], z = b.p[1];
     if (b.k === 'chimney' && b.h > 150 && x > -3400 && x < -2900 && z > 1600 && z < 2000) return {s:'trmice', fit:1};
@@ -2599,6 +2602,15 @@ function buildWorld(D){
     return null; };
   const fsQuad = (k, ax, az, bx, bz, ya, yb, yRef, l, N, fh) => { const s = FS[k], f = fh || s.fh, n = Math.max(1, Math.round(l / s.bw)), c = new THREE.Color(1,1,1).multiplyScalar(0.86 + 0.14*Math.abs(N[0]));
     s.gb.quad([ax,ya,az],[bx,ya,bz],[bx,yb,bz],[ax,yb,az],c,N,[0,(ya-yRef)/f],[n,(ya-yRef)/f],[n,(yb-yRef)/f],[0,(yb-yRef)/f]); };
+  // the office block on the south side of Lidické náměstí: light ribbon windows between pale banded spandrels on the square, red-brown
+  // frames round light panels on Masarykova, a stair tower of concrete panels pierced with round holes, a dark glazed ground floor
+  fsDef('lidN', 3, 3.6, g => { fr(g,'#e2e2dc',0,0,64,64); fr(g,'#c4c5c0',0,46,64,6); winQ(g,2,10,60,32,'#4b5865','#6f8392'); fr(g,'#d9dad4',30,10,3,32); fr(g,'#ecece7',0,8,64,2); });
+  fsDef('lidRed', 3.2, 3.6, g => { brick(g,'#9a5541','#844735'); fr(g,'#e3ded4',9,8,46,40); winQ(g,13,11,38,30,'#46525c','#6a7d8b'); fr(g,'#cfc9bd',9,44,46,4); });
+  fsDef('lidPerf', 2.4, 2.4, g => { fr(g,'#aaa8a1',0,0,64,64); g.fillStyle = '#3b3e40';
+    for (let y=8;y<64;y+=16) for (let x=(y%32 === 8 ? 8 : 24);x<64;x+=32){ g.beginPath(); g.arc(x,y,5.5,0,2*Math.PI); g.fill(); }
+    fr(g,'#9a9891',0,0,64,1); fr(g,'#9a9891',0,0,1,64); });
+  fsDef('lidG', 3, 4.2, g => { fr(g,'#3e4a54',0,0,64,64); fr(g,'#5f7383',5,10,54,50); fr(g,'#d9dad4',0,0,64,8); fr(g,'#c9cac4',0,0,5,64); });
+  fsDef('lidTop', 3, 1.3, g => { fr(g,'#d4d4ce',0,0,64,64); fr(g,'#a9aaa5',0,56,64,8); });
   const fsWall = (st, ax, az, bx, bz, y0, y1, yz, l, N, endBay, H) => {
     const yg = st.gh ? Math.min(y1, yz + st.gh) : y0, yt = st.th ? y1 - st.th : y1;
     if (st.gh) fsQuad(st.g, ax, az, bx, bz, y0, yg, yz, l, N);
