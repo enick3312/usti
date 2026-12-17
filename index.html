@@ -175,7 +175,7 @@ body.drone #tickets{opacity:.45}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="13. 12. 2026">build 130</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="17. 12. 2026">build 131</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -2989,14 +2989,14 @@ function buildWorld(D){
   // roundabouts only in their mapped direction (right-hand traffic)
   w.uadj = Array.from({length:NN}, () => []); w.adj = Array.from({length:NN}, () => []);
   for (let i=0;i<D.edges.length;i+=2){ const a=D.edges[i], b=D.edges[i+1], l=Math.hypot(w.NX[a]-w.NX[b], w.NZ[a]-w.NZ[b]); w.uadj[a].push(b,l); w.uadj[b].push(a,l); }
-  w.nadj = Array.from({length:NN}, () => new Set()); w.lane = new Map(); w.lanes = new Map(); w.ecls = new Map();
+  w.nadj = Array.from({length:NN}, () => new Set()); w.lane = new Map(); w.lanes = new Map(); w.ecls = new Map(); w.ehw = new Map();
   for (const r of D.roads) if (r.g) for (let i=0;i<r.g.length-1;i++){ const a=r.g[i], b=r.g[i+1]; if (a===b) continue;
     const l = Math.hypot(w.NX[a]-w.NX[b], w.NZ[a]-w.NZ[b]), fw = r.o !== -1, bw = r.o !== 1;
     if (fw) w.adj[a].push(b,l); if (bw) w.adj[b].push(a,l);
     if (r.c <= 9 && r.c !== 8 && !r.t){
       const off = r.o ? Math.max(0, r.w/2 - 1.8) : Math.min(1.7, r.w*0.27), LN = laneSplit(r);
       // more than one lane each way: lane 0 is the rightmost, the others step left by a lane width (w.lanes: [count, width])
-      const set = (x, y, k) => { const key = x*NN+y; w.nadj[x].add(y); w.ecls.set(key, r.c);
+      const set = (x, y, k) => { const key = x*NN+y; w.nadj[x].add(y); w.ecls.set(key, r.c); w.ehw.set(key, r.w/2);
         if (k >= 2){ const lw = (r.o ? r.w : r.w/2)/k; w.lane.set(key, r.w/2 - lw/2); w.lanes.set(key, [k, lw]); } else w.lane.set(key, off); };
       if (fw) set(a, b, r.o ? LN.f : LN.f); if (bw) set(b, a, r.o ? LN.f : LN.b); } }
   w.nadj = w.nadj.map(s => [...s]);
@@ -5390,8 +5390,9 @@ function carModel(type, hi){ // the geometry and textures of a type, made once
   const make = (P, N, U) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.computeBoundingSphere(); return g; };
   const body = make(P, N, U), W_ = lo ? (() => { const t = new THREE.CylinderGeometry(S.R, S.R, .21, 10); t.rotateZ(Math.PI/2); const c = new THREE.CylinderGeometry(S.R*.62, S.R*.62, .215, 10); c.rotateZ(Math.PI/2); return [[t, 'tyre'], [c, S.rim]]; })() : wheelGeos(S.R, .21, S.spokes, S.sw, S.rim, hi), kx = S.W/2 - .115; let wheel = null, full = null;
   if (hi){ P.length = N.length = U.length = 0; for (const [g, sw] of W_) put(g, sw); wheel = make(P, N, U); }
-  else { for (const [g, sw] of W_) for (const x of [kx, -kx]) for (const z of ax){ const q = g.clone(); q.translate(x, S.R, z); put(q, sw); } full = make(P, N, U); }
-  const M = {S, body: full || body, wheel, kx, map, mask, mats: new Map()}; CARM.set(key, M); return M;
+  else { for (const [g, sw] of W_) for (const x of [kx, -kx]) for (const z of ax){ const q = g.clone(); q.translate(x, S.R, z); put(q, sw); } full = make(P, N, U);
+    if (!lo){ P.length = N.length = U.length = 0; for (const [g, sw] of W_) put(g, sw); wheel = make(P, N, U); } } // NPC cars near the camera swap in a wheelless body and four of these
+  const M = {S, body: full || body, bare: body, wheel, kx, map, mask, mats: new Map()}; CARM.set(key, M); return M;
 }
 function carMat(M, color){
   const k = new THREE.Color(color).getHex(); if (M.mats.has(k)) return M.mats.get(k);
@@ -5407,7 +5408,7 @@ function parkMat(M){ // parked cars: one material per model, the instance colour
 function makeCar(color, player, type='hatch', ride=false){ // ride: you drive it, so it is finer and its wheels are separate (they steer and turn)
   const M = carModel(type, ride), S = M.S, g = new THREE.Group(), mat = carMat(M, color), m = new THREE.Mesh(M.body, mat); m.castShadow = true; g.add(m);
   if (ride){ const wl = g.userData.wl = []; for (const wz of [S.zw, -S.zw]) for (const sd of [1, -1]){ const kn = new THREE.Group(), wm = new THREE.Mesh(M.wheel, mat); wm.castShadow = true; kn.add(wm); kn.position.set(sd*M.kx, S.R, wz); wl.push({kn, wm, front: wz > 0, R: S.R}); } }
-  g.userData.hl = S.hl; g.userData.hw = S.hw; g.userData.wheels = [];
+  g.userData.hl = S.hl; g.userData.hw = S.hw; g.userData.zw = S.zw; g.userData.wheels = []; if (!ride){ g.userData.type = type; g.userData.mat = mat; g.userData.full = m; }
   if (player){
     const dark = new THREE.MeshLambertMaterial({color:0x22262b}), tex = textTex(['foodora'], 256, 96, '#d70f64', '#ffffff', '700 62px "Barlow Condensed", sans-serif');
     const sign = new THREE.Mesh(new THREE.BoxGeometry(1.0,0.36,0.24), [dark,dark,dark,dark,new THREE.MeshBasicMaterial({map:tex}),new THREE.MeshBasicMaterial({map:tex})]);
@@ -7293,6 +7294,12 @@ const AMBCOL = 0xd5e12a;
 function ambLights(g, lean){ // the blue bar on the front of the high roof, strobes in the grille, blue lamps at the back corners
   const p = lean || g, B = addLightbar(p, 2.53, -.12, .8, 2.56, .58), r1 = new THREE.Mesh(new THREE.BoxGeometry(.16, .2, .05), B.m1), r2 = new THREE.Mesh(new THREE.BoxGeometry(.16, .2, .05), B.m2);
   r1.position.set(.82, 2.3, -2.665); r2.position.set(-.82, 2.3, -2.665); p.add(r1, r2); return B; }
+// NPC cars: the body with its wheels baked in far off; near the camera a wheelless body and four wheels that turn and steer
+function npcSpin(g){ const u = g.userData; if (u.sp !== undefined) return u.sp; if (!u.full || !u.type){ u.sp = null; return null; }
+  const M = carModel(u.type, false), S = M.S; if (!M.wheel || M.wheel === M.body){ u.sp = null; return null; }
+  const body = new THREE.Mesh(M.bare, u.mat); body.castShadow = true; body.visible = false; g.add(body); const wl = [];
+  for (const wz of [S.zw, -S.zw]) for (const sd of [1, -1]){ const kn = new THREE.Group(), wm = new THREE.Mesh(M.wheel, u.mat); kn.add(wm); kn.position.set(sd*M.kx, S.R, wz); kn.visible = false; g.add(kn); wl.push({kn, wm, front: wz > 0, R: S.R}); }
+  return u.sp = {body, wl, near: false}; }
 function makeAmbulance(){ const g = makeCar(AMBCOL, false, 'amb'); g.userData.bar = ambLights(g); return g; }
 // you in the ambulance, blue lights on, coming up to one of the hospital's gates: the traffic there waits for you too
 function ambPlayerGate(){ if (car.kind !== 'amb' || !ambSiren || G.state !== 'play' || Math.abs(car.v) < 1 || !W.amb) return null;
@@ -7354,9 +7361,12 @@ function updateNPC(dt){
       const pts = []; for (let q = Math.max(0, k - 1); q <= Math.min(a.route.length - 1, k + 1); q++) pts.push([W.NX[a.route[q]], W.NZ[a.route[q]]]); ambG.push({pts, keys, a}); }
     const pa = ambPlayerGate(); if (pa) ambG.push(pa); }
   const ambs = npcs.filter(n => n.kind === 'amb' && n.siren && n.on && n.wait <= 0 && n.v > 3).concat(chSirens()), blink = Math.floor(performance.now()/180) % 2;
-  for (const n of npcs){ n.yield = false; if (n.kind === 'amb') continue;
-    for (const a of ambs){ const sh = Math.sin(a.h), ch = Math.cos(a.h), dx = n.x - a.x, dz = n.z - a.z, al = dx*sh + dz*ch, la = Math.abs(dx*ch - dz*sh);
-      if (al > 0 && al < 55 && la < 7 && Math.cos(n.h - a.h) > 0.5){ n.yield = true; break; } } }
+  // blue lights behind: pull aside and slow down, the right lane(s) to the right and the left lane to the left, so the middle is free
+  // (yield 1); blue lights coming the other way on a road with one lane each way: pull over to your right and slow down too (yield 2)
+  for (const n of npcs){ const was = n.yield; n.yield = 0; if (n.kind === 'amb' || !n.on) continue;
+    for (const a of ambs){ const sh = Math.sin(a.h), ch = Math.cos(a.h), dx = n.x - a.x, dz = n.z - a.z, al = dx*sh + dz*ch, la = Math.abs(dx*ch - dz*sh), cs = Math.cos(n.h - a.h);
+      if (cs > 0.5 && al > (was ? -6 : 0) && al < 60 && la < 8){ n.yield = 1; break; }
+      if (cs < -0.5 && al > (was ? -4 : 0) && al < 80 && la < 10 && !W.lanes.has(n.a*NN + n.b) && W.lane.has(n.b*NN + n.a)){ n.yield = 2; break; } } }
   // cars switch on, off or move in only where you do not see it happen: behind you or well off to the side, and beyond what you
   // cover in ~9 s (user: "cars pop up too close when you are going at high speeds"); past 650 m a car is too small to notice anyway
   if (camPX !== null && dt > 0) camSp += (Math.min(90, Math.hypot(cx - camPX, cz - camPZ)/dt) - camSp)*Math.min(1, dt*2); camPX = cx; camPZ = cz;
@@ -7431,23 +7441,29 @@ function updateNPC(dt){
     // keep a gap to the vehicle ahead (same lane, or the start of the next one)
     let gap = 1e9, ldr = null; const same = occ.get(n.a*NN + n.b);
     let gapAny = 1e9;
-    if (same) for (const o of same) if (o !== n && o.t > n.t){ const g_ = (o.t - n.t)*L - o.hl - n.hl; gapAny = Math.min(gapAny, g_); if ((o.cl|0) === n.cl && g_ < gap){ gap = g_; ldr = o; } }
+    let gapNY = 1e9; // ...to one ahead that has not pulled aside
+    if (same) for (const o of same) if (o !== n && o.t > n.t){ const g_ = (o.t - n.t)*L - o.hl - n.hl; gapAny = Math.min(gapAny, g_); if (!o.yield) gapNY = Math.min(gapNY, g_); if ((o.cl|0) === n.cl && g_ < gap){ gap = g_; ldr = o; } }
     if (distB < 30){ const nx = occ.get(n.b*NN + n.next); if (nx){ const L2 = Math.hypot(W.NX[n.next]-bx, W.NZ[n.next]-bz) || 1; for (const o of nx){ const g_ = distB + o.t*L2 - o.hl - n.hl; if (g_ < gap){ gap = g_; ldr = o; } } } }
     n.lead = gap < 14 ? ldr : null;
     // a ring of cars each waiting for the next one: whoever notices drives on
     if (n.v < 0.3 && n.lead){ let o = n.lead, c = 0; while (o && o !== n && c++ < 12) o = o.lead; n.jam = o === n ? (n.jam || 0) + dt : 0; if (n.jam > 2) n.free = 3; } else n.jam = 0;
     if (n.free > 0){ n.free -= dt; gap = 1e9; }
-    if (emer){ // never queue: take the other lane, or overtake over the centre line
-      if (li && gap < 30){ n.al = (n.cl + 1) % li[0]; } n.pass = !li && gapAny < 30; gap = 1e9; }
+    if (emer){ // never queue: down the middle that the others free, over the centre line only past someone who has not pulled aside
+      n.pass = !li && gapNY < 30; gap = 1e9; }
     if (gap < 40) vt = Math.min(vt, Math.max(0, gap - 2.5) * 0.85);
-    if (n.yield) vt = Math.min(vt, 2.5);
+    if (n.yield) vt = Math.min(vt, n.yield === 1 ? 2.5 : 3);
+    { const ehw = W.ehw.get(key) ?? 3, base = W.lane.get(key) ?? 1.7, room = l => Math.min(1.4, Math.max(0.25, l - n.hw + 0.4)); let ysT = 0;
+      if (n.yield === 1 && li) ysT = n.cl === li[0] - 1 ? -room(li[1]/2) : n.cl === 0 ? room(li[1]/2) : 0.6;
+      else if (n.yield) ysT = room(ehw - base);
+      else if (emer) ysT = li ? (n.cl - (li[0] - 1.5))*li[1] : W.lane.has(n.b*NN + n.a) ? -base*0.7 : 0;
+      n.ys = (n.ys || 0) + (ysT - (n.ys || 0))*Math.min(1, dt*(emer ? 2.5 : 1.6)); }
     // an ambulance at the end of its run: stop at the node, wait, then head back the other way
     if (amb && n.ri >= n.route.length - 1){ vt = Math.min(vt, Math.max(0, distB - 1) * 0.8);
       if (distB < 2.5 && n.v < 1 && n.wait <= 0){ const to = n.b === W.amb.hil ? W.amb.hosp : W.amb.hil, r = astar1(W, n.b, to, W.amb.cadj);
         if (r && r.length > 1){ n.wait = 8 + Math.random()*14; n.route = [n.a, ...r]; n.ri = 1; n.siren = Math.random() < 0.4; /* not every run is an emergency */ n.next = null; n.t = Math.min(n.t, 0.999); } } }
     // the lane position on edge p->q, d metres from p (lane 0 is the rightmost; keep right)
     const lanePos = (p, q, d) => { const k = p*NN + q, li2 = W.lanes.get(k), lane = li2 ? Math.min(n.al ?? n.pl, li2[0] - 1) : 0;
-      const lo = (W.lane.get(k) ?? 1.7) - lane*(li2 ? li2[1] : 0) + (n.yield ? 0.9 : 0) - (n.pass ? 2.6 : 0) + (n.side || 0);
+      const lo = (W.lane.get(k) ?? 1.7) - lane*(li2 ? li2[1] : 0) + (n.ys || 0) - (n.pass ? 2.6 : 0) + (n.side || 0);
       const qx = W.NX[q] - W.NX[p], qz = W.NZ[q] - W.NZ[p], l = Math.hypot(qx, qz) || 0.01, ux = qx/l, uz = qz/l;
       return [W.NX[p] + ux*Math.min(d, l) - uz*lo, W.NZ[p] + uz*Math.min(d, l) + ux*lo]; };
     const eLen = (p, q) => Math.hypot(W.NX[q] - W.NX[p], W.NZ[q] - W.NZ[p]) || 0.01;
@@ -7501,28 +7517,40 @@ function updateNPC(dt){
     const dx = (bx-ax)/L, dz = (bz-az)/L;
     // corners are rounded: within R of a node the car follows a curve from its lane into the next one
     if (n.next == null) n.next = chooseNext(n.a, n.b, n);
-    const dA = n.t*L, dB = (1 - n.t)*L;
+    const dA = n.t*L;
     let tx, tz, th;
     const curve = (p, m, q, Lp, Lq, R, s) => { const P0 = lanePos(p, m, Lp - R), P2 = lanePos(m, q, R), E0 = lanePos(p, m, Lp), E1 = lanePos(m, q, 0), C = [(E0[0]+E1[0])/2, (E0[1]+E1[1])/2], u = 1 - s;
       tx = u*u*P0[0] + 2*u*s*C[0] + s*s*P2[0]; tz = u*u*P0[1] + 2*u*s*C[1] + s*s*P2[1];
       th = Math.atan2(u*(C[0]-P0[0]) + s*(P2[0]-C[0]), u*(C[1]-P0[1]) + s*(P2[1]-C[1])); };
     const Ln = eLen(n.b, n.next), Rn = Math.min(9, L*0.45, Ln*0.45), Lp = n.prev != null ? eLen(n.prev, n.a) : 0, Rp = n.prev != null ? Math.min(9, Lp*0.45, L*0.45) : 0;
-    if (dB < Rn && !(W.exits.has(n.b) && !amb)) curve(n.a, n.b, n.next, L, Ln, Rn, (Rn - dB)/(2*Rn));
-    else if (dA < Rp && W.nadj[n.prev] && W.nadj[n.prev].includes(n.a)) curve(n.prev, n.a, n.b, Lp, L, Rp, 0.5 + dA/(2*Rp));
-    else { [tx, tz] = lanePos(n.a, n.b, dA); th = Math.atan2(dx, dz); }
-    if (!n.init){ n.x = tx; n.z = tz; n.h = th; n.y = null; n.init = true; }
-    n.x += (tx - n.x) * Math.min(1, dt*6); n.z += (tz - n.z) * Math.min(1, dt*6);
-    let dh = th - n.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); const yr = Math.max(0.5, n.v/4.5)*dt; // no tighter than a ~4.5 m radius
-    n.h += Math.max(-yr, Math.min(yr, dh * Math.min(1, dt*6)));
+    const out = W.exits.has(n.b) && !amb, pathAt = d => { // the lane line d metres on from node a: along this edge, round the corner and into the next
+      if (d > L && !out){ const d2 = d - L; if (d2 < Rn) curve(n.a, n.b, n.next, L, Ln, Rn, 0.5 + d2/(2*Rn)); else { [tx, tz] = lanePos(n.b, n.next, d2); th = Math.atan2(W.NX[n.next] - bx, W.NZ[n.next] - bz); } return; }
+      if (d > L){ [tx, tz] = lanePos(n.a, n.b, L); tx += dx*(d - L); tz += dz*(d - L); th = Math.atan2(dx, dz); return; }
+      if (L - d < Rn && !out) curve(n.a, n.b, n.next, L, Ln, Rn, (Rn - L + d)/(2*Rn));
+      else if (d < Rp && W.nadj[n.prev] && W.nadj[n.prev].includes(n.a)) curve(n.prev, n.a, n.b, Lp, L, Rp, 0.5 + d/(2*Rp));
+      else { [tx, tz] = lanePos(n.a, n.b, d); th = Math.atan2(dx, dz); } };
+    // a car turns like a car (user: "npc cars are not turning in a realistic way"): the front axle keeps to the lane line, the rear axle
+    // trails it at the wheelbase, so the body swings round the corner from the back wheels, cuts a little inside and never turns on the spot
+    const wb = n.wb || (n.wb = n.mesh.userData.zw ? 2*n.mesh.userData.zw : n.kind === 'bus' ? 7.8 : 2.6);
+    pathAt(dA + wb/2); const fth = th;
+    if (!n.init || Math.hypot(tx - n.fx, tz - n.fz) > 12){ n.fx = tx; n.fz = tz; n.rx = tx - Math.sin(th)*wb; n.rz = tz - Math.cos(th)*wb; if (!n.init) n.y = null; n.init = true; }
+    else { const k8 = Math.min(1, dt*8); n.fx += (tx - n.fx)*k8; n.fz += (tz - n.fz)*k8; }
+    { const ex = n.fx - n.rx, ez = n.fz - n.rz, el = Math.hypot(ex, ez) || 1; n.rx = n.fx - ex/el*wb; n.rz = n.fz - ez/el*wb; }
+    n.x = (n.fx + n.rx)/2; n.z = (n.fz + n.rz)/2; n.h = Math.atan2(n.fx - n.rx, n.fz - n.rz);
+    { let sa = fth - n.h; sa = Math.atan2(Math.sin(sa), Math.cos(sa)); n.steer = Math.max(-0.6, Math.min(0.6, sa)); }
     const onB = W.NB[n.a] || W.NB[n.b];
     // on the drawn surface: a deck (bridge, ramp, embankment) near the last height wins over the ground under it; some
     // viaducts (Nová) carry a deck profile though their end nodes are on the ground, and cars there drove along the valley floor
     const lin = W.NY[n.a] + (W.NY[n.b] - W.NY[n.a]) * Math.min(1, n.t), hint = onB || n.y == null ? lin : n.y; // a car placed mid-viaduct starts from its end heights
     const ny = (x, z, y0) => { const g = W.T.H(x, z), d = W.deckAt(x, z, y0); return d != null ? Math.max(d, g) : onB ? Math.max(y0, g) : g; };
     n.y = ny(n.x, n.z, hint);
-    n.mesh.visible = Math.hypot(n.x - cx, n.z - cz) < 900;
+    const camD = Math.hypot(n.x - cx, n.z - cz); n.mesh.visible = camD < 900;
     if (!n.mesh.visible) continue;
-    const pitch = Math.atan2(ny(n.x+dx*2, n.z+dz*2, n.y) - ny(n.x-dx*2, n.z-dz*2, n.y), 4);
+    // wheels that turn, the front ones steering (user): near the camera only, further off the body with its wheels baked in
+    { const U = n.mesh.userData, near = camD < 150, sp = U.full ? (near ? npcSpin(n.mesh) : U.sp) : null;
+      if (sp){ if (near !== sp.near){ sp.near = near; U.full.visible = !near; sp.body.visible = near; for (const q of sp.wl) q.kn.visible = near; }
+        if (near) for (const q of sp.wl){ q.wm.rotation.x += n.v*dt/q.R; if (q.front) q.kn.rotation.y = n.steer || 0; } } }
+    const hx = Math.sin(n.h), hz = Math.cos(n.h), pitch = Math.atan2(ny(n.x+hx*2, n.z+hz*2, n.y) - ny(n.x-hx*2, n.z-hz*2, n.y), 4);
     n.mesh.position.set(n.x, n.y + 0.18, n.z); n.mesh.rotation.set(-pitch, n.h, 0, 'YXZ');
     if (amb) barFlash(n.mesh.userData.bar, n.wait <= 0 && n.siren, performance.now(), n.k*3);
   }
