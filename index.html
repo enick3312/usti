@@ -216,7 +216,7 @@ body[data-menu] #opts{background:rgba(244,240,228,.95)}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.15.2</span> · <span id="credit">© 2026 Nikita Elinov</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.15.3</span> · <span id="credit">© 2026 Nikita Elinov</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -9443,7 +9443,7 @@ function binLogic(dt){ const B = BN; if (!B.on || B.ended) return; B.t += dt; co
     if (u >= 14.2){ U.tail.rotation.x = 0; B.score += 40 + (B.back ? 30 : 0); return binFinish(); } }
   if ((B.hudT -= dt) <= 0){ B.hudT = .2; binHud(); } }
 function binHud(){ const B = BN; if (!B.on || B.ended) return; const g = B.g, N = B.stops.length, left = G.routeKey && G.routeLen ? G.routeLen : G.dest ? Math.hypot(G.dest.a.rx - car.x, G.dest.a.rz - car.z) : 0, done = B.phase === 'work' ? g.tips : 0; $('money').textContent = String(Math.round(B.score)); $('dlab').textContent = B.i < N ? t('binStN', {i: B.i + 1, n: N}) : t('binLast');
-  const on = g.crew.some(m => m.st === 'ride'), msg = B.phase === 'work' ? t('binWork', {i: done, n: B.all}) : B.phase === 'tip' ? t('binTip') : B.phase === 'dump' ? left < 40 ? t('binRev') : t('mhdDrive') : left < 40 ? t('binStop') : t('mhdDrive');
+  const on = g.crew.some(m => m.st === 'ride'), msg = B.phase === 'work' ? t('binWork', {i: done, n: B.all}) : B.phase === 'tip' ? t('binTip') : B.phase === 'dump' ? left < 40 ? t('binRev') : '' : left < 40 ? t('binStop') : '';
   $('tickets').innerHTML = `<div class="tk sel"><div class="row"><span class="dot" style="background:${B.i < N ? BINW[B.c][1] : '#d3171e'};width:auto;min-width:34px;padding:0 7px;border-radius:7px">${B.i < N ? B.i + 1 : '⇩'}</span><span class="adr">${esc(B.name)}</span></div>
     <div class="meta"><span>${esc(fmtD(left))} · ${esc(t('binCnt', {n: B.phase === 'work' ? B.all : B.left || 0}))}</span><b class="num">${(B.kg/1000).toFixed(2).replace('.', lang === 'cs' ? ',' : '.')} t</b></div>
     <div class="meta"><span style="font-weight:800;font-size:1.12em">${esc(msg)}</span><span>${esc(on && B.phase !== 'work' ? t(g.ok > 0 ? 'binOk' : 'binStep') : fmtM(B.t))}</span></div>${B.phase === 'work' || B.phase === 'tip' ? chBar('', B.phase === 'tip' ? Math.min(1, B.u/14) : B.all ? done/B.all : 1, '#1f9d4c') : ''}</div>`; $('tickets').classList.remove('hidden'); }
