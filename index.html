@@ -216,7 +216,7 @@ body[data-menu] #opts{background:rgba(244,240,228,.95)}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.15.0</span> · <span id="credit">© 2026 Nikita Elinov</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.15.1</span> · <span id="credit">© 2026 Nikita Elinov</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="grp"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tLb" class="mo" aria-label="lean back">ZÁKLON</button><button id="tLf" class="mo" aria-label="lean forward">PŘEDKLON</button></div>
@@ -418,7 +418,7 @@ const BO = {on:false, dt:false, f:false, u:false, t:0};
 const WS = {w:false, s:false};
 function wsLean(){}
 function boostInput(){
-  if (G.state !== 'play'){ BO.on = BO.dt = false; BO.f = inp.fast > 0.5; BO.u = inp.up > 0.3; return; }
+  if (G.state !== 'play' || noNitro()){ BO.on = BO.dt = false; BO.f = inp.fast > 0.5; BO.u = inp.up > 0.3; return; }
   const f = inp.fast > 0.5, u = inp.up > 0.3, now = performance.now(), tog = OPT.boost === 1;
   if (f && !BO.f && tog) BO.on = !BO.on;
   if (u && !BO.u){ if (OPT.dtap && now - BO.t < 320){ if (tog) BO.on = !BO.on; else BO.dt = true; } BO.t = now; }
@@ -9220,7 +9220,7 @@ function mhdBox(cx, cz, h, hl, hw){ const fx = Math.sin(h), fz = Math.cos(h); le
     if (b > 0){ px += bx*b; pz += bz*b; const k = bumpInto({}, bx, bz, sh*(n.v || 0), ch*(n.v || 0), 1, 0); hit = Math.max(hit, k); if (k > 1) n.wait = 1.5; } } return [px, pz, hit]; }
 function stepMhd(dt){
   const V = VEH[car.kind], S = MHDV[V.mhd], U = car.mesh.userData, M = MD, sp = Math.abs(car.v), v0 = car.v; car.wr = 0; car.boost = false; car.vy = 0; car.skF = car.skR = 0; car.offr = false; car.lift = (car.lift || 0) + (0.18 - (car.lift || 0))*Math.min(1, dt*9);
-  // the doors' button: F, or what is the nitro elsewhere (Z, pad A, the touch button)
+  // the doors' button: F, or what is the nitro elsewhere on the pad (A) and the touch screen
   { const f = inp.fast > 0.5; if (f && !M.fast){ if (G.mode === 'bin') binKey(); else mhdDoor(); } M.fast = f; }
   // the wheel: full lock at walking pace, less with speed; it takes a moment to turn
   const st = inp.left - inp.right, lock = 0.8*(1 - 0.8*smooth(2.5, 16, sp)), want = st*lock*Math.min(1.2, OPT.sens), rt = (Math.abs(want) < Math.abs(car.steer) ? 1.5 : 0.85)*dt; car.steer += Math.max(-rt, Math.min(rt, want - car.steer)); car.stS = car.steer/0.8;
@@ -10604,6 +10604,7 @@ const KB_NM = {Space:'Space', ShiftLeft:'Shift', ShiftRight:'Shift ⇧', Control
 const kbName = code => !code ? '—' : KB_NM[code] || (kbNames && kbNames.get(code) || '').toUpperCase() || kbQZ && {KeyY:'Z', KeyZ:'Y'}[code] || code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ');
 const KEYS = {ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right', Space:'hb', PageUp:'rise', PageDown:'sink', ShiftLeft:'fast', ShiftRight:'fast', KeyB:'back', KeyF:'tr', KeyI:'lf', KeyK:'lb', KeyY:'horn'};
 const FLY_KEYS = {ShiftLeft:'rise', ShiftRight:'rise', KeyZ:'sink', KeyF:'fast', KeyA:'sl', KeyD:'sr', KeyQ:'left', KeyE:'right'}, HELI_KEYS = {ArrowLeft:'sl', ArrowRight:'sr'}; // A/D strafe, Q/E rotate
+const noNitro = () => G.state === 'play' && (G.mode === 'mhd' || G.mode === 'bin');
 const keyDown = {}; // which control each held key drives, so the key-up releases the same one after a mode change
 const keyOf = (code, ch) => (G.state === 'heli' || G.state === 'drone') && ch && ch.toLowerCase() === 'z' ? 'sink' /* Z, wherever the layout has it (Czech: where English has Y) */ : G.state === 'heli' && code in HELI_KEYS ? HELI_KEYS[code] : (G.state === 'drone' || G.state === 'heli') && code in FLY_KEYS ? FLY_KEYS[code] : KEYS[code];
 addEventListener('keydown', e => {
@@ -10611,7 +10612,7 @@ addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type !== 'range'){ if (e.target.id === 'lbNick' && e.key === 'Enter') lbSend(e.target.value); return; } // typing a name
   if (e.code === 'KeyY' && (e.key || '').toLowerCase() === 'z') kbZ('KeyY'); // a Czech (QWERTZ) keyboard: Z is where English has Y
   const code = vcode(e.code), ch = code === e.code && kbCode('f', 'down') === 'KeyZ' ? e.key : ''; // the default key the pressed one stands for
-  if (keyOf(code, ch)){ const k = keyOf(code, ch); keyDown[e.code] = k; kb[k] = 1; if (G.state === 'play' || G.state === 'drone' || G.state === 'heli') e.preventDefault(); }
+  if (keyOf(code, ch) && !(noNitro() && keyOf(code, ch) === 'fast')){ const k = keyOf(code, ch); keyDown[e.code] = k; kb[k] = 1; if (G.state === 'play' || G.state === 'drone' || G.state === 'heli') e.preventDefault(); }
   if (kbFly()){ if (code === 'KeyI') HLT.up = 1; if (code === 'KeyK') HLT.dn = 1; }
   if (e.repeat || !W && !['KeyO','KeyG','KeyP','Escape'].includes(code)) return;
   if (code === 'Tab' && G.state === 'play' && G.mode === 'food'){ e.preventDefault(); nextTarget(); }
