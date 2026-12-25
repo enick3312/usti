@@ -284,7 +284,7 @@ body:has(#touch:not(.hidden)) #bPause{order:-1;min-width:48px}body:has(#touch:no
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div><div id="fpsc" class="hidden" aria-hidden="true"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.50.54</span> · <span id="credit">© 2026 Nikita Elinov</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.50.55</span> · <span id="credit">© 2026 Nikita Elinov</span></div>
 
 <div class="hud hidden" id="touch">
   <div class="tl"><div id="tS" role="group" aria-label="◀ ▶"><svg viewBox="0 0 22 26"><path d="M18 3v20L4 13z"/></svg><svg class="ud u" viewBox="0 0 22 26"><path d="M2 20h18L11 6z"/></svg><svg class="ud d" viewBox="0 0 22 26"><path d="M2 6h18l-9 14z"/></svg><i></i><svg viewBox="0 0 22 26"><path d="M4 3v20l14-10z"/></svg></div>
@@ -11510,7 +11510,7 @@ function stepGear(dt, gas){ // returns the share of the engine's pull that reach
   tgt = Math.min(tgt, B.red*1.02);
   car.rpm += (tgt - car.rpm)*Math.min(1, dt*(tgt > car.rpm ? 13 : 8)*(B.dsg ? 0.55 : 1)); car.gasS = gasS; // the diesel's heavy flywheel: slower to rev up and down
   const r = car.rpm/B.red;
-  return B.cvt ? 1 : car.shT > 0 ? (B.dsg ? 0.55 : 0.08) : B.tq ? B.tq(r) : 0.86 + 0.5*r*(1.25 - r); // a fuller pull in the middle of the revs (a twin-clutch box hardly drops it in a shift)
+  return B.cvt ? 1 : car.shT > 0 ? (B.dsg ? 0.55 : 0.08) : MOT[car.kind] ? 1 : B.tq ? B.tq(r) : 0.86 + 0.5*r*(1.25 - r); // a fuller pull in the middle of the revs (a twin-clutch box hardly drops it in a shift)
 }
 function rideLamp(){ // the beam of what you drive. It hangs a little high and ahead of the lamps: from their real height it only grazes the road
   if (!headlamp || !car.mesh) return; car.mesh.add(headlamp, headlamp.target); const c = VEH[car.kind].car;
@@ -12849,6 +12849,30 @@ const STEEP = {g: 0, cap: 99, tr: 1, sc: 0, at(V, hard){ const s = Math.sin(car.
   if (hard || s < .2 || car.vy !== 0 || Math.hypot(car.x - MXP.x, car.z - MXP.z) < 450) return this;
   const c = Math.cos(car.pitch), k = smooth(.2, .55, s), q = smooth(.2, .35, s), sl = (1 - .34*(WX.snow > .3 ? 0 : WX.wet))*(1 - .45*WX.snow), f = c*(1 - .5*smooth(.68, .85, s));
   this.g = 9.81*s*(V.hill + Math.max(0, (V.car ? .86 : .96) - V.hill)*k); this.sc = smooth(.5, .85, s)*(.5 + .8*(1 - sl)); this.tr = 1 + (f*Math.min(1, sl/WX.mu[1]) - 1)*q; this.cap = 14 + ((car.kind === 'enduro' ? .95 : .55)*sl*9.81*f - 14)*q; return this; }};
+/* ---------------- engines (user: "Improve road vehicle physics"): the pull comes from power, weight and the gear you are in ----------------
+   kw: peak power, at rp of the red line; tm: the torque at its best against the torque at peak power (turbo engines: high and flat), from rl to rh of
+   the red line; lo: what is left of it just above idle; kg: with the driver; cd: drag area (m2); ib: engine braking in third gear; bst: nitro */
+const MOT = {
+  car:    {kw:92,  rp:.92, tm:1.14, rl:.45, rh:.72, lo:.7,  kg:1210, cd:.68, ib:1.5},
+  crx:    {kw:110, rp:.92, tm:1.1,  rl:.62, rh:.86, lo:.72, kg:1010, cd:.6,  ib:1.2},
+  fwd:    {kw:147, rp:.86, tm:1.12, rl:.6,  rh:.82, lo:.72, kg:1260, cd:.68, ib:1.2},
+  arteon: {kw:140, rp:.86, tm:1.36, rl:.26, rh:.62, lo:.72, kg:1610, cd:.61, ib:1.7},
+  police: {kw:180, rp:.88, tm:1.3,  rl:.26, rh:.66, lo:.7,  kg:1590, cd:.7,  ib:1.6},
+  amb:    {kw:146, rp:.85, tm:1.32, rl:.33, rh:.6,  lo:.62, kg:2900, cd:1.2, ib:1.3},
+  rally:  {kw:235, rp:.8,  tm:1.38, rl:.4,  rh:.62, lo:.7,  kg:1420, cd:.78, ib:1.2},
+  lr:     {kw:97,  rp:.88, tm:1.12, rl:.6,  rh:.84, lo:.74, kg:830,  cd:.68, ib:1.3}};
+const mPull = (M, r) => { const s = Math.min(1, Math.max(0, r)); // torque at this share of the red line, against the torque at peak power
+  return s < M.rl ? M.tm*(M.lo + (1 - M.lo)*smooth(0, M.rl, s)) : s <= M.rh ? M.tm : s < M.rp ? M.tm + (1 - M.tm)*(s - M.rh)/(M.rp - M.rh) : 1 - .9*(s - M.rp); };
+const mGear = M => { const B = GEARS[car.kind], n = B.v.length, g = Math.min(n, Math.max(1, car.gear || 1)); return B.v[g-1]; };
+// m/s2 at full throttle: power / (weight · speed at the red line), less what the losses and the spinning parts take (most in first gear)
+function mDrive(M, sh){ const B = GEARS[car.kind], vg = mGear(M), r = Math.max(car.rpm/B.red, .3), k = B.v[0]/vg; return sh*.88*M.kw*1000*mPull(M, r)/(M.kg*M.rp*vg)/(1.03 + .2*k*k); }
+const mDrag = (M, u) => (.13 + .6*M.cd/M.kg*u*u)*Math.sign(u);                           // rolling and air
+const mCoast = (M, u) => M.ib*Math.min(1.7, GEARS[car.kind].v[2]/mGear(M))*(.55 + .45*Math.min(1, car.rpm/GEARS[car.kind].red*1.6));
+// the ground under the left and the right wheels: a car on a slope leans with it (and its wheels stay on the ground)
+function mBank(dt){ const V = VEH[car.kind] || {}; let w = 0; if (V.car && !V.mhd && car.vy === 0 && !(car.down > 0)){ const x = Math.cos(car.h)*.78, z = -Math.sin(car.h)*.78, a = W.surfaceY(car.x + x, car.z + z, car.y), b = W.surfaceY(car.x - x, car.z - z, car.y);
+    if (Math.abs(a - car.y) < .9 && Math.abs(b - car.y) < .9) w = Math.max(-.5, Math.min(.5, Math.atan2(a - b, 1.56))); }
+  car.bank = (car.bank || 0) + (w - (car.bank || 0))*Math.min(1, dt*11); return Math.abs(car.bank) < 1e-4 ? 0 : car.bank; }
+
 function stepTyres(dt, V, mu, onRoad, rcls, vmax, pull, st, hb){
   const D = V.drv, L = V.wb, a = L*(1 - D.wf), b = L*D.wf, g = 9.81, loose = mu < 0.9, pk = loose ? 0.21 : 0.125, C = loose ? 1.2 : 1.32, air = car.vy !== 0;
   const wet = mu*(loose ? (D.grip + 1)/2/D.grip*1.06 : 1), m = OPT.grip*D.grip*wet*(1 - .34*CHX.k)*(WX.gk ?? 1)*STEEP.tr*(1 + (loose ? 0.2 : 0.5)*smooth(9, 36, Math.abs(car.v)));   // (user: grippier at speed: the body presses the car down)
@@ -12865,12 +12889,12 @@ function stepTyres(dt, V, mu, onRoad, rcls, vmax, pull, st, hb){
   car.steer += Math.max(-sr, Math.min(sr, want - car.steer)); let del = car.steer + DMG.pull*smooth(1, 6, Math.abs(u)) + CHX.wob; if (car.v < -2){ const q = Math.atan(5.5*L/(car.v*car.v)); del = Math.max(-q, Math.min(q, del)); }
   // what the pedals ask for (m/s²)
   const gas = car.v < -0.3 ? 0 : inp.up, fwd = Math.max(0, u);
-  let Fd = gas*(pull*(car.boost ? V.accN : V.acc)*Math.max(0, 1 - fwd/vmax)), Fb = 0;
-  if (inp.down > 0){ if (u > 0.3 || u < -13) Fb = inp.down*m*g*1.02; else Fd -= inp.down*4.6*Math.max(0, 1 + u/12); }
-  if (inp.up > 0 && car.v < -0.3) Fb = Math.max(Fb, 12*inp.up);
+  const M_ = MOT[car.kind]; let Fd = M_ ? gas*mDrive(M_, pull)*(car.boost ? 1.45 : 1)*(1 - smooth(vmax*.985, vmax*1.01, fwd)) : gas*(pull*(car.boost ? V.accN : V.acc)*Math.max(0, 1 - fwd/vmax)), Fb = 0;
+  if (inp.down > 0){ if (u > 0.3 || u < -13) Fb = (car.bkS = Math.min(inp.down, (car.bkS || 0) + dt*7))*m*g*.92; else Fd -= inp.down*4.6*Math.max(0, 1 + u/12); }
+  if (!(inp.down > 0)) car.bkS = 0; if (inp.up > 0 && car.v < -0.3) Fb = Math.max(Fb, 12*inp.up);
   if (u > 0) Fd *= 1 - 0.65*smooth(0.3, 0.75, Math.abs(sl)); // sideways already: a driver eases off
-  const coast = !inp.up && !(inp.down > 0), eb = coast ? Math.min(D.eb*(0.7 + 0.3*Math.min(1, Math.abs(u)/25))*(0.25 + 0.75*smooth(0, 6, Math.abs(u))), Math.abs(u)/dt) : 0, su = Math.sign(u);
-  const drag = -u*(onRoad ? (gas ? 0.08*(1 - gas) : 0.08) : V.offDrag) - (fwd > vmax ? (fwd - vmax)*0.7 : 0) - (air ? 0 : STEEP.g + STEEP.sc*fwd);
+  const coast = !inp.up && !(inp.down > 0), eb = coast ? Math.min((M_ ? mCoast(M_, u) : D.eb)*(0.7 + 0.3*Math.min(1, Math.abs(u)/25))*(0.25 + 0.75*smooth(0, 6, Math.abs(u))), Math.abs(u)/dt) : 0, su = Math.sign(u);
+  const drag = (M_ ? -mDrag(M_, u)*(Math.abs(u) > .3 ? 1 : 0) - (onRoad ? 0 : u*V.offDrag*.6) : -u*(onRoad ? (gas ? 0.08*(1 - gas) : 0.08) : V.offDrag)) - (fwd > vmax ? (fwd - vmax)*0.7 : 0) - (air ? 0 : STEEP.g + STEEP.sc*fwd);
   car.brk = Fb;
   let Fx = 0, Fy = 0, skF = 0, skR = 0, spin = 0;
   const n = 2, h = dt/n, sp0 = Math.abs(u);
@@ -14228,7 +14252,7 @@ function initMhd(){
       let i = 0; while (i < q.N - 1 && q.S[i+1] <= s) i++; let si = q.R.findIndex(p => p.s > s + S.zf); if (si < 0) si = 0;
       const n = {k: 2000 + id++, kind: 'bus', trolley: q.trol, mhd: q, vj: j, type, a: q.n[i], b: q.n[(i+1)%q.N], route: q.n, cyc: true, ri: (i+1)%q.N, si, next: null, t: (s - q.S[i])/Math.max(0.01, q.S[i+1]-q.S[i]), v: 0, drv: 0.92 + 0.12*hash(j + li*5), x: 0, z: 0, h: 0,
         mesh: new THREE.Group(), wait: 0, dwell: 0, sT: 0, fd: S.zf - 1.0, wb: S.wb, hw: 1.27, hl: S.zf, rl: -S.rear, on: true, pl: 0};
-      n.x = W.NX[n.a]; n.z = W.NZ[n.a]; if (S.art){ n.tc = {x:0, z:-1e6, y:0, h:0, v:0, hw:1.27, hl:(S.zj - 0.6 - S.rear)/2, on:false}; MHDT.push(n.tc); } npcs.push(n); } });
+      n.x = W.NX[n.a]; n.z = W.NZ[n.a]; if (S.art){ n.tc = {x:0, z:-1e6, y:0, h:0, v:0, hw:1.27, hl:(S.zj - 0.6 - S.rear)/2, on:false}; n.tc.own = n; MHDT.push(n.tc); } npcs.push(n); } });
   mhdActive(); }
 function mhdActive(){ for (const q of W.mhd){ const r = mhdRun(q, CLOCK); q.act = r ? Math.max(1, Math.ceil(q.cnt*Math.min(1, r/q.peak) - 0.2)) : 0; } }
 // the next stop of a line's vehicle: pull up with the front door at the pillar (or behind a bus already standing there), doors open, then on. -> the speed allowed
@@ -14818,7 +14842,7 @@ function stepMhd(dt){
   // the doors' button: F, or what is the nitro elsewhere on the pad (A) and the touch screen
   { const f = inp.fast > 0.5; if (f && !M.fast){ if (G.mode === 'bin') binKey(); else if (G.mode !== 'hzs') mhdDoor(); } M.fast = f; }
   // the wheel: full lock at walking pace, less with speed; it takes a moment to turn
-  const st = inp.left - inp.right, lock = 0.8*(1 - 0.8*smooth(2.5, 16, sp)), want = st*Math.min(.96, lock*OPT.sens), rt = (Math.abs(want) < Math.abs(car.steer) ? 1.5 : 0.85*Math.max(.6, Math.min(1.7, OPT.sens)))*dt; car.steer += Math.max(-rt, Math.min(rt, want - car.steer)); car.stS = car.steer/0.8;
+  const st = inp.left - inp.right, aL = V.hzs ? 2.9 : V.bin ? 2.7 : 2.9, lock = Math.min(0.8*(1 - 0.8*smooth(2.5, 16, sp)), Math.atan(aL*S.wb/Math.max(1, sp*sp))), want = st*Math.min(.96, lock*Math.min(1.25, OPT.sens)), rt = (Math.abs(want) < Math.abs(car.steer) ? 1.2 : 0.62*Math.max(.7, Math.min(1.4, OPT.sens)))*(1 - .55*smooth(3, 14, sp))*dt; car.steer += Math.max(-rt, Math.min(rt, want - car.steer)); car.stS = car.steer/0.8;
   // pedals: the brake builds up, so a short press is a gentle one; holding it at a standstill after letting go once reverses
   M.bp += Math.max(-4*dt, Math.min(1.15*dt, inp.down - M.bp)); if (inp.down < 0.05) M.bk = true; if (inp.up > 0.05 || sp > 0.5 && car.v > 0) M.rev = false; if (M.bk && inp.down > 0.05 && sp < 0.15) M.rev = true; if (inp.down > 0.05 && !M.rev) M.bk = false;
   const onW = S.trol && M.up, vm = S.trol && !onW ? 12.5 : V.vmax; let a = 0; stepGear(dt, inp.up); if (S.trol){ car.rpm = 60 + sp/19*3500; car.gear = 1; car.gasS = M.open ? 0 : Math.max(inp.up*0.8, M.bp > 0.1 && sp > 1 ? 0.35 : 0); }
@@ -15225,7 +15249,7 @@ const NKL = {
       lightKit(T, [], [[1.05, .98, z1 - .08, .26], [-1.05, .98, z1 - .08, .26]], null); U.brake = addBrake(T, [[1.09, .98, .17, .12], [-1.09, .98, .17, .12]], z1 - .04, 1.3); }
     B.mesh(g); wheels(g, ax); const y = .78, hw = k === 'skr' ? 1.15 : 1.24; lightKit(g, [[hw - .17, y, S.zf + .12, .4], [-hw + .17, y, S.zf + .12, .4]], U.tr ? [] : [[1.0, .9, S.rear - .08, .26], [-1.0, .9, S.rear - .08, .26]], [S.zf + .3, 22, 9]); if (!U.brake) U.brake = addBrake(g, [[1.04, .9, .17, .12], [-1.04, .9, .17, .12]], S.rear - .04, 1.3); return g; },
   init(){ this.n = this.L.map((q, j) => { const S = this.T[q[0]], N = []; const n = {k: 3100 + j, kind: 'bus', nk: {q, S, rT: j*2}, a: 0, b: 0, next: null, t: .2, v: 0, drv: .92, x: 0, z: 0, h: 0, mesh: new THREE.Group(), wait: 0, wb: S.wb, hw: 1.25, hl: S.zf, rl: S.zj ? -(S.zj + S.tr) : -S.rear, on: true, pl: 0};
-      const E = this.E ||= (() => { const e = []; for (let i=0;i<W.NN;i++) if (W.esc[i] && !W.NB[i]) for (const b of W.nadj[i]) if ((W.ecls.get(i*W.NN + b) ?? 6) <= 3) e.push([i, b]); return e; })(); const e = E[Math.floor(hash(j*77 + 5)*E.length)]; n.a = e[0]; n.b = e[1]; n.x = W.NX[n.a]; n.z = W.NZ[n.a]; if (S.zj){ n.tc = {x: 0, z: -1e6, y: 0, h: 0, v: 0, hw: 1.25, hl: (S.tf - S.tr)/2 - .8, on: false}; MHDT.push(n.tc); } npcs.push(n); return n; }); },
+      const E = this.E ||= (() => { const e = []; for (let i=0;i<W.NN;i++) if (W.esc[i] && !W.NB[i]) for (const b of W.nadj[i]) if ((W.ecls.get(i*W.NN + b) ?? 6) <= 3) e.push([i, b]); return e; })(); const e = E[Math.floor(hash(j*77 + 5)*E.length)]; n.a = e[0]; n.b = e[1]; n.x = W.NX[n.a]; n.z = W.NZ[n.a]; if (S.zj){ n.tc = {x: 0, z: -1e6, y: 0, h: 0, v: 0, hw: 1.25, hl: (S.tf - S.tr)/2 - .8, on: false}; n.tc.own = n; MHDT.push(n.tc); } npcs.push(n); return n; }); },
   // which way on: a lorry stays on the bigger roads and does not double back
   way(a, b, n, opts){ const lim = n.nk.S.lim, NN = W.NN, dx = W.NX[b] - W.NX[a], dz = W.NZ[b] - W.NZ[a], l = Math.hypot(dx, dz) || 1, ok = opts.filter(c => { const k = W.ecls.get(b*NN + c) ?? 6; if (k > lim && k !== 9) return false; const ex = W.NX[c] - W.NX[b], ez = W.NZ[c] - W.NZ[b]; return (ex*dx + ez*dz)/(l*(Math.hypot(ex, ez) || 1)) > (n.nk.S.zj ? -.25 : -.6); }); return ok.length ? ok : opts; },
   // out of sight and far away: it turns up on a main road nearer the camera, if there are not enough of them there
@@ -15327,10 +15351,10 @@ const KUR = {R: [], ST: null, m: [], n: 0, T: 0, aT: 0, box: [], lamp: [], signs
   kind(){ const h = ((CLOCK/60) % 24 + 24) % 24, wet = (WX.wet || 0) > .4 || OPT.wx === 2 || OPT.sea === 3, night = h >= 21 || h < 6, c_ = (h >= 9 && h < 24 && this.R.filter(n => n.on && n.br >= 0).length < 2) ? (wet || night ? .08 : .17) : 0, W_ = [c_, c_, c_, c_]; /* couriers: about one rider in nine and never more than two around (user: "too much foodora and wolt drivers/riders") */ W_.push(wet || night ? .8 : 3, wet || night ? .3 : 1.5, .9); let r = Math.random()*W_.reduce((a, b) => a + b, 0); for (let i=0;i<7;i++) if ((r -= W_[i]) <= 0) return i; return 4; },
   // called by the traffic before a rider's step: whether this one is about; puts the others where nobody sees them appear
   tick(dt, cx, cz, unseen){ this.F = (this.F || 0) + 1; const far = this.px == null || Math.hypot(cx - this.px, cz - this.pz) > 250; this.px = cx; this.pz = cz; if (far || (this.lT = (this.lT || 0) - dt) <= 0){ this.lT = .3; this.L = npcs.filter(n => n.on && Math.abs(n.x - cx) < 520 && Math.abs(n.z - cz) < 520); } if (far){ this.nodes = null; this.T = 0; for (const n of this.R) n.on = false; }
-    if ((this.nT = (this.nT || 0) - dt) <= 0 || !this.nodes){ this.nT = 2.5; const L = []; W.nodeGrid.each(cx, cz, 340, i => { if (W.NB[i] || !W.nadj[i].length) return; const d = Math.hypot(W.NX[i] - cx, W.NZ[i] - cz); if (d < 340 && d > 20) L.push(i); }); this.nodes = L; this.W_ = this.want(); }
-    let on = 0; for (const n of this.R){ if (!n.on){ if (n.kT > 0) n.kT -= dt; continue; } const d = Math.hypot(n.x - cx, n.z - cz); if (d > 430 || on >= this.W_ + 1 && (d > 200 || unseen(n.x, n.z))){ n.on = false; n.lead = null; continue; } on++; }
+    if ((this.nT = (this.nT || 0) - dt) <= 0 || !this.nodes){ this.nT = 2.5; const L = []; W.nodeGrid.each(cx, cz, 440, i => { if (W.NB[i] || !W.nadj[i].length) return; const d = Math.hypot(W.NX[i] - cx, W.NZ[i] - cz); if (d < 440 && d > 20) L.push(i); }); this.nodes = L; this.W_ = this.want(); }
+    let on = 0; for (const n of this.R){ if (!n.on){ if (n.kT > 0) n.kT -= dt; continue; } const d = Math.hypot(n.x - cx, n.z - cz); if (d > 520 || d > 380 && unseen(n.x, n.z) || on >= this.W_ + 1 && (d > 420 || unseen(n.x, n.z))){ n.on = false; n.lead = null; continue; } on++; }
     if ((this.T -= dt) > 0 || on >= this.W_ || !this.nodes.length) return; this.T = .35; for (let q = far ? 60 : 3; q > 0 && on < this.W_; q--){ const n = this.R.find(m => !m.on && !(m.kT > 0)); if (!n) return; const a = this.nodes[Math.floor(Math.random()*this.nodes.length)], O = W.nadj[a].filter(c => this.ok(a, c) && W.ecls.get(a*W.NN + c) <= 7); if (!O.length) continue; const b = O[Math.floor(Math.random()*O.length)], t = Math.random()*.8, x = W.NX[a] + (W.NX[b] - W.NX[a])*t, z = W.NZ[a] + (W.NZ[b] - W.NZ[a])*t, d = Math.hypot(x - cx, z - cz);
-      if (!far){ const l = Math.hypot(npcFwd.x, npcFwd.z) || 1, back = ((x - cx)*npcFwd.x + (z - cz)*npcFwd.z)/l < d*.4; if (!(d > 240 || back && d > Math.max(70, camSp*4))) continue; } const w = W.town(x, z); if (w.d > 70) continue; this.dress(n, this.kind()); Object.assign(n, {a, b, prev: null, next: null, t, v: 3, init: false, on: true, x, z, y: null, side: 0, eo: null, jam: 0, lead: null, yJ: -1, held: 0, ph: Math.random()*6, wp: 0, ro: 0, sl: 0, mt: 0, gh: 0}); on++; } },
+      if (!far){ const l = Math.hypot(npcFwd.x, npcFwd.z) || 1, back = ((x - cx)*npcFwd.x + (z - cz)*npcFwd.z)/l < d*.4; if (!(d > 350 || back && d > Math.max(70, camSp*4))) continue; } const w = W.town(x, z); if (w.d > 70) continue; this.dress(n, this.kind()); Object.assign(n, {a, b, prev: null, next: null, t, v: 3, init: false, on: true, x, z, y: null, side: 0, eo: null, jam: 0, lead: null, yJ: -1, held: 0, ph: Math.random()*6, wp: 0, ro: 0, sl: 0, mt: 0, gh: 0}); on++; } },
   vmax(n){ const s = n.sl || 0, q = this.K[n.m]; return n.m === 1 ? 11.5*n.drv : n.m === 2 ? 5.8*n.drv*(1 - Math.max(0, Math.min(.5, s*2.5))) : (n.br >= 0 ? 6.3 : q.v)*n.drv*(1 - Math.max(-.6, Math.min(.62, s*6))); },
   // how far right of the middle: by the edge, round what is parked there
   lat(n, p, q){ const k = p*W.NN + q, li = W.lanes.get(k), e = (W.ehw.get(k) ?? 3) - .6, l = W.lane.get(k) ?? 1.7; return Math.max(.5, Math.min(Math.max(e, l), (li ? l + li[1]/2 - .5 : 9))) - (n.eo || 0); },
@@ -15356,7 +15380,7 @@ const KUR = {R: [], ST: null, m: [], n: 0, T: 0, aT: 0, box: [], lamp: [], signs
   draw(put, dt, cx, cz){ if (!this.V) return; const t = this; t.M ||= [0, 1, 2, 3].map(() => new THREE.Matrix4()); if (!t.ST && G.state !== 'loading' && W.brk) t.ST = t.stands(); const C = [0, 0, 0], B = [0, 0]; let hc = 0, N = 0; const [M, M1] = t.M, h = CLOCK/60, open = h > 9.5 && h < 23.5;
     const one = (n, y) => { const q = t.K[n.m], V = t.V[n.m], i = C[n.m]; if (i >= t.N + 40) return; C[n.m]++; N++; M.compose(pplV.set(n.x, y, n.z), pplQ.setFromEuler(rd.E.set(-n.sl, n.h, n.ro, 'YXZ')), pplO.set(1, 1, 1)); V.setMatrixAt(i, M); t.lamp[n.m].setMatrixAt(i, n.st ? M0 : M); const A = V.geometry.attributes; A.iS.setXYZW(i, n.wp, n.ph, (n.steer || 0)*.7 + (n.st ? .35 : 0), 0); A.iPt.setXYZ(i, n.col.r, n.col.g, n.col.b); if (n.br >= 0 && (n.m === 1 || !n.st)) t.box[n.br].setMatrixAt(B[n.br]++, M1.multiplyMatrices(M, n.mB)); return q; };
     for (const n of t.R){ if (!n.on || !n.vis || n.y == null) continue; const y = n.y + .2, q = one(n, y); if (!q) continue; const r = put(n.who, n.x, y, n.z, n.h, 0, 0); if (r){ const [m, i] = r; m.setMatrixAt(i, M1.multiplyMatrices(M, n.mR)); const A = m.geometry.attributes; A.iW.setXYZW(i, n.ph, n.foot || 0, 12, .5*Math.sin(PPL.u.value*.6 + n.k)*Math.max(0, Math.sin(PPL.u.value*.23 + n.k*3)) + (n.steer || 0)*.5); A.iP.setXYZW(i, q.tl, q.up, q.el, q.lg + q.out); } if (n.hat){ t.helm.setMatrixAt(hc, M1.multiplyMatrices(M, n.mH)); t.helm.setColorAt(hc++, n.hc); } }
-    if (t.ST) for (const n of t.ST){ if (!open || Math.abs(n.x - cx) > 260 || Math.abs(n.z - cz) > 260){ if (n.kT > 0) n.kT -= dt; if (!(n.kT > 0)){ n.on = true; n.pg = false; } continue; } if (n.on) one(n, n.y); if (n.pw && !n.pg){ const w = n.pw; put(n.wp0, w.x, w.y, w.z, w.h, 0, 0); if (n.m === 0) t.box[n.br].setMatrixAt(B[n.br]++, M1.compose(pplV.set(w.x - Math.sin(w.h)*.31, w.y + 1.22, w.z - Math.cos(w.h)*.31), pplQ.setFromAxisAngle(UPV, w.h), pplO.set(.42, .44, .36))); } }
+    if (t.ST) for (const n of t.ST){ if (!open || Math.abs(n.x - cx) > 380 || Math.abs(n.z - cz) > 380){ if (n.kT > 0) n.kT -= dt; if (!(n.kT > 0)){ n.on = true; n.pg = false; } continue; } if (n.on) one(n, n.y); if (n.pw && !n.pg){ const w = n.pw; put(n.wp0, w.x, w.y, w.z, w.h, 0, 0); if (n.m === 0) t.box[n.br].setMatrixAt(B[n.br]++, M1.compose(pplV.set(w.x - Math.sin(w.h)*.31, w.y + 1.22, w.z - Math.cos(w.h)*.31), pplQ.setFromAxisAngle(UPV, w.h), pplO.set(.42, .44, .36))); } }
     const set = (m, n, L = []) => { m.count = n; m.visible = n > 0; if (n){ m.instanceMatrix.needsUpdate = true; for (const k of L) m.geometry.attributes[k].needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }; t.V.forEach((m, k) => { set(m, C[k], ['iS', 'iPt']); set(t.lamp[k], C[k]); }); if (!litMat.visible) for (const l of t.lamp) l.visible = false; t.box.forEach((m, k) => set(m, B[k])); set(t.helm, hc); t.n = N; },
   // ---- hit by what you drive. soft: only a touch (the body stops as at a wall), otherwise the rider is thrown and the machine breaks
   rel(n){ const s = Math.sin(car.mh ?? car.h)*car.v - Math.sin(n.h)*n.v, c = Math.cos(car.mh ?? car.h)*car.v - Math.cos(n.h)*n.v; return Math.hypot(s, c); },
@@ -15530,7 +15554,7 @@ function updateNPC(dt){
     const a = recNodes[Math.floor(Math.random()*recNodes.length)], b = W.nadj[a][Math.floor(Math.random()*W.nadj[a].length)]; if (!unseen(W.NX[a], W.NZ[a])) continue;
     const t = Math.random()*0.8; Object.assign(n, {a, b, prev: null, next: null, t, v: 5, init: false, wait: 0, x: W.NX[a] + (W.NX[b] - W.NX[a])*t, z: W.NZ[a] + (W.NZ[b] - W.NZ[a])*t}); }
   // rally stages are closed roads: no traffic at all while racing
-  const rally = G.mode === 'rally' && G.state === 'play'; KUR.tick(dt, cx, cz, unseen);
+  const rally = G.mode === 'rally'; for (const c of MHDT) if (c.on && c.own && !(c.own.on && c.own.mesh.visible && !rally)) c.on = false; KUR.tick(dt, cx, cz, unseen);
   for (const n of npcs){
     if (rally){ if (n.on){ n.on = false; n.rOff = true; } n.mesh.visible = false; continue; }
     if (n.rOff){ n.rOff = false; n.on = true; n.init = false; }
@@ -20389,7 +20413,7 @@ function frame(now){
   WX.step(G.state === 'pause' ? 0 : dt); setDayTime(CLOCK);
   if (G.state !== 'pause'){ debStep(dt); dmFrame(dt); }
   // player mesh
-  car.mesh.position.set(car.x, car.y + (car.by || 0) + (car.lift || 0) - DMG.sink, car.z); car.mesh.rotation.set(-car.pitch - (car.bp || 0) - DMG.pitch, car.h, 0, 'YXZ');
+  car.mesh.position.set(car.x, car.y + (car.by || 0) + (car.lift || 0) - DMG.sink, car.z); car.mesh.rotation.set(-car.pitch - (car.bp || 0) - DMG.pitch, car.h, G.state === 'pause' ? car.bank || 0 : mBank(dt), 'YXZ');
   HZS.frame(dt); HZM.frame(dt);
   { const w = car.pvW = (car.pvW || 0) + ((car.kind === 'enduro' && car.vy !== 0 && !(car.down > 0) ? 1 : 0) - (car.pvW || 0))*Math.min(1, dt*12); if (w > 0.01){ const p = car.pitch, k = 0.75*w; car.mesh.position.x += k*Math.sin(p)*Math.sin(car.h); car.mesh.position.y += k*(1 - Math.cos(p)); car.mesh.position.z += k*Math.sin(p)*Math.cos(car.h); const l = car.ln || 0; car.mesh.position.x -= k*Math.sin(l)*Math.cos(car.h); car.mesh.position.z += k*Math.sin(l)*Math.sin(car.h); car.mesh.position.y += k*(1 - Math.cos(l)); } }
   car.mesh.userData.lean.rotation.z = car.roll + DMG.roll; { // the bars turn no further than real ones do (the R1 27°, the enduro 42°; user), about the raked steering head
