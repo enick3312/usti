@@ -292,7 +292,7 @@ body.rgl #toasts{top:124px}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div><div id="fpsc" class="hidden" aria-hidden="true"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.51.02</span> · <span id="credit">© 2027 Mikita Elinov</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.51.03</span> · <span id="credit">© 2027 Mikita Elinov</span></div>
 
 <div class="hud hidden" id="wkP"></div>
 <div class="hud hidden" id="touch">
@@ -683,7 +683,7 @@ function gbSeal(g){ const m = g.p.length/3; if (!m) return; const p = Float32Arr
 function gbAll(g, k){ gbSeal(g); const L = g.sl, m = g.sn, one = L.length === 1, p = one ? L[0].p : new Float32Array(m*3), u = g.u ? one ? L[0].u : new Float32Array(m*2) : null, n = one && k === 3 ? L[0].n : new Int8Array(m*k), c = one && k === 3 ? L[0].c : new Uint16Array(m*k); let o = 0;
   for (let q=0;q<L.length;q++){ const s = L[q], w = s.p.length/3; if (!one){ p.set(s.p, o*3); if (u) u.set(s.u, o*2); } if (k === 4 || !one) for (let i=0;i<w;i++){ const a = (o + i)*k, b = 3*i; n[a] = s.n[b]; n[a+1] = s.n[b+1]; n[a+2] = s.n[b+2]; c[a] = s.c[b]; c[a+1] = s.c[b+1]; c[a+2] = s.c[b+2]; if (k === 4) c[a+3] = 65535; } o += w; L[q] = null; }
   g.sl = null; g.sn = 0; return {p, n, c, u}; }
-const LDS = {t: 0, i: 0, n: 0, N: 438, log: null,
+const LDS = {t: 0, i: 0, n: 0, N: 439, log: null,
   async go(k){ this.n++; const now = performance.now(); if (now - this.t < (PRE.on ? 36 : 90)) return; if (this.S && !BQ) for (const g of this.S()) if (g.p.length > 18000) gbSeal(g); if (scene.children.length - this.i > 40 || k){ uploadAll(this.i); this.i = scene.children.length; }
     if (now - (this.bt || 0) > 200){ this.bt = now; ldBar(.6 + .38*Math.min(1, this.n/this.N)); } if (this.log) this.log.push([this.n, now - this.t | 0, new Error().stack.split('\n')[2]]); await PRE.rest(); this.t = performance.now(); },
   async sl(){ if (performance.now() - this.t > (PRE.on ? 45 : 140)){ this.n--; await this.go(); } },
@@ -6102,6 +6102,7 @@ async function buildWorld(D){
   // asphalt added at the junctions (see "one surface at every junction"): square metres in 48 m blocks; medG: the drawn medians of the dual roads, quads of [x, z]
   await LDS.go(); const FILL = new Map(), medG = new Grid(24); w.fillAt = (x, z) => fillAt(x, z);
   await LDS.go(); const fillAt = (x, z) => { const i = Math.floor(x/48), j = Math.floor(z/48), A = FILL.get(i*8192 + j); return !!A && A[(Math.floor(z) - j*48)*48 + Math.floor(x) - i*48] === 1; };
+  await LDS.go(); w.onAsph = (x, z, pad) => onCarRoad(x, z, pad);
   await LDS.go(); const quadDist = (q, x, z) => { let d = 1e9, s = 0; for (let i=0;i<4;i++){ const a = q[i], b = q[(i+1)&3]; d = Math.min(d, segQ(x, z, a[0], a[1], b[0], b[1]).d); s += Math.sign((b[0]-a[0])*(z-a[1]) - (b[1]-a[1])*(x-a[0])); } return Math.abs(s) > 3 ? -d : d; };
   // the nearest place to (x, z) that is m or more off every carriageway; null when there is none close by
   await LDS.go(); w.kerbD = (x, z) => { let b = -9; w.roadGrid.each(x, z, 3, s => { if (s.deck || D.roads[s.r].c > 8 || D.roads[s.r].t) return; const p = s.h - segQ(x, z, s.ax, s.az, s.bx, s.bz).d; if (p > b) b = p; }); return b; };
@@ -12966,6 +12967,7 @@ function dressHill(st, K = HILLC){ const hc = K === HILLC;
   const g = new THREE.Group(), gb = new GB(), C = h => new THREE.Color(h), at = K.at, L = K.L, D0 = W.D.roads, TH = (x, z) => W.T.H(x, z), H = (x, z) => K.gy(x, z) ?? TH(x, z), R = rng32(58), grid = new Grid(16), cs = lang === 'cs', wht = C(0xf2f2ee), blk = C(0x1b1d21), org = C(0xf07a1c), red = C(0xc8202a), grey = C(0x9aa1a6), add = m => { g.add(m); return m; };
   const HR = HRT = {K, grid, bales: [], flags: [], lamp: null, t: 0, st: 0}; FANS.l = []; FANS.hot = 0;
   const other = (x, z, pad) => { let hit = false; W.roadGrid.each(x, z, pad + 4, s => { if (hit || s.deck || D0[s.r].c > 9) return; if (K.near((s.ax+s.bx)/2, (s.az+s.bz)/2, 1.6) && K.near(s.ax, s.az, 1.6)) return; if (segQ(x, z, s.ax, s.az, s.bx, s.bz).d < s.h + pad) hit = true; }); return hit; };
+  const asph = (x, z, pad) => W.onAsph(x, z, pad) || W.onAsph(x + .8, z, .1) || W.onAsph(x - .8, z, .1) || W.onAsph(x, z + .8, .1) || W.onAsph(x, z - .8, .1); // on or right beside any road's asphalt, the stage's own included
   const free = (x, z, pad = .4, own = 3.6) => { if (K.near(x, z, own) || other(x, z, pad) || W.inWater(x, z)) return false; let ok = true; W.bgrid.each(x, z, pad, q => { if (segQ(x, z, q.ax, q.az, q.bx, q.bz).d < pad) ok = false; }); return ok; };
   const solid = (x0, z0, x1, z1, k = 0, t = .1) => grid.add(x0, z0, x1, z1, {ax:x0, az:z0, bx:x1, bz:z1, ya:TH(x0, z0), yb:TH(x1, z1), k, t});
   // an upright box: centre x, z, foot y, along (ux, uz), half length a, half width b
@@ -12980,7 +12982,7 @@ function dressHill(st, K = HILLC){ const hc = K === HILLC;
     const a = Math.atan2(ux, uz); for (const e of [1, -1]) board(txt, 3.7, .74, cx + ux*hl*.66*e, y0 + ht*.66, cz + uz*hl*.66*e, a, '#15161a', '#ffffff'); for (const [a1, b1] of [[1,1],[1,-1],[-1,-1],[-1,1]]){ const x = cx + ux*hl*a1 - uz*hw*b1, z = cz + uz*hl*a1 + ux*hw*b1; solid(x - ux*.3, z - uz*.3, x + ux*.3, z + uz*.3, 2, .3); } };
   // steel crowd barriers with a banner, 2.3 m each, standing in a row
   const fence = (P, col) => { for (let i=1;i<P.length;i++){ const [ax, az] = P[i-1], [ex, ez] = P[i], l = Math.hypot(ex-ax, ez-az), n = Math.max(1, Math.round(l/2.3)); for (let k=0;k<n;k++){ const f = (k + .04)/n, e = (k + .96)/n, x0 = ax + (ex-ax)*f, z0 = az + (ez-az)*f, x1 = ax + (ex-ax)*e, z1 = az + (ez-az)*e, y0 = H(x0, z0), y1 = H(x1, z1), ux = (ex-ax)/l, uz = (ez-az)/l; for (const [x, z, y] of [[x0, z0, y0], [x1, z1, y1]]){ bx(x, y - .1, z, ux, uz, .02, .02, 1.2, grey); bx(x, y - .03, z, ux, uz, .03, .3, .05, grey); } const q = (h0, h1, c) => gb.quad([x0, y0 + h0, z0], [x1, y1 + h0, z1], [x1, y1 + h1, z1], [x0, y0 + h1, z0], c, [-uz, 0, ux]); q(1.03, 1.09, grey); q(.12, .17, grey); q(.22, .98, col[k % col.length]); } solid(ax, az, ex, ez, 0, .12); } };
-  const tape = (s0, s1, o, up) => { const n = Math.max(1, Math.round((s1-s0)/.8)); let a = null; for (let i=0;i<=n;i++){ const s = s0 + (s1-s0)*i/n, [x, z] = at(s, o), y = (K.bankY(s, o) ?? H(x, z)) + 1, b = other(x, z, .2) || !hc && !free(x, z, .3, 3.3) ? null : [x, y - .1*Math.abs(Math.sin(i*Math.PI/5)), z]; if (b && i % 5 === 0) bx(x, y - 1.35, z, 1, 0, .025, .025, 1.45, C(0x8a6a45)); if (a && b) gb.quad([a[0], a[1] - .075, a[2]], [b[0], b[1] - .075, b[2]], b, a, i % 2 ? red : wht, [b[2]-a[2], 0, a[0]-b[0]]); a = b; } };
+  const tape = (s0, s1, o, up) => { const n = Math.max(1, Math.round((s1-s0)/.8)); let a = null; for (let i=0;i<=n;i++){ const s = s0 + (s1-s0)*i/n, [x, z] = at(s, o), y = (K.bankY(s, o) ?? H(x, z)) + 1, b = other(x, z, .2) || !hc && (!free(x, z, .3, 3.3) || asph(x, z, .4)) ? null : [x, y - .1*Math.abs(Math.sin(i*Math.PI/5)), z]; if (b && i % 5 === 0) bx(x, y - 1.35, z, 1, 0, .025, .025, 1.45, C(0x8a6a45)); if (a && b) gb.quad([a[0], a[1] - .075, a[2]], [b[0], b[1] - .075, b[2]], b, a, i % 2 ? red : wht, [b[2]-a[2], 0, a[0]-b[0]]); a = b; } };
   const awning = (x, z, ux, uz, a, b, c) => { const y = H(x, z); for (const [p, q] of [[-a,-b],[a,-b],[a,b],[-a,b]]) bx(x + ux*p - uz*q, y - .3, z + uz*p + ux*q, ux, uz, .025, .025, 2.55, wht); const T = [[-a,-b],[a,-b],[a,b],[-a,b]].map(([p, q]) => [x + ux*p*1.04 - uz*q*1.04, y + 2.2, z + uz*p*1.04 + ux*q*1.04]), top = [x, y + 3.05, z]; for (let k=0;k<4;k++){ const p = T[k], q = T[(k+1)%4]; gb.tri(p, q, top, c, UP); gb.quad([p[0], p[1] - .26, p[2]], [q[0], q[1] - .26, q[2]], q, p, c, [(p[0]+q[0])/2-x, 0, (p[2]+q[2])/2-z]); } };
   const tyres = (x, z, n) => { const y = H(x, z); for (let i=0;i<n;i++) tube([V(x, y + i*.2, z), V(x, y + i*.2 + .18, z)], .3, blk, 9); gb.quad([x-.2, y + n*.2 - .01, z-.2], [x+.2, y + n*.2 - .01, z-.2], [x+.2, y + n*.2 - .01, z+.2], [x-.2, y + n*.2 - .01, z+.2], C(0x33363b), UP); };
   // ---- people
@@ -12992,7 +12994,7 @@ function dressHill(st, K = HILLC){ const hc = K === HILLC;
       [x, z] = at(s, o), y = K.bankY(s, o); if (Math.abs(K.proj(x, z).d - Math.abs(o)) > 1.2) continue; if (put(x, z, y != null ? {y: y - .03} : {})) m++; } return sg*m; };
   // ---- the start: tent, light, barriers across the other road
   tent(1.2, 3.1, 4.3 + (hc ? 0 : K.ex(1.2)), 4.9, blk, org, 'START');
-  if (!hc) for (const sd of [1, -1]) for (let s=9;s<34;s+=2.35){ const a = at(s, sd*4.2), b = at(s + 2.3, sd*4.2); if (free(a[0], a[1], .3, 3.4) && free(b[0], b[1], .3, 3.4)) fence([a, b], [[wht, org, wht, blk][Math.round(s/2.35) % 4]]); }
+  if (!hc) for (const sd of [1, -1]) for (let s=9;s<34;s+=2.35){ const a = at(s, sd*4.2), b = at(s + 2.3, sd*4.2); if (free(a[0], a[1], .3, 3.4) && free(b[0], b[1], .3, 3.4) && ![a, b, [(a[0]+b[0])/2, (a[1]+b[1])/2]].some(q => asph(q[0], q[1], .25))) fence([a, b], [[wht, org, wht, blk][Math.round(s/2.35) % 4]]); }
   if (hc){ const q = [[9, 4.2], [14, 4.4], [22, 4.4], [34, 4.4], [46, 4.3]].map(([s, o]) => at(s, o)); fence(q, [wht, org, wht, blk]); const b = [[9, -4.2], [22, -4.2]].map(([s, o]) => at(s, o)); fence(b, [wht, wht, org]); }
   { const [x, z, ux, uz] = at(8.2, 3.75), y = H(x, z), a = Math.atan2(ux, uz), K = (c, h) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.13, 12, 8), new THREE.MeshBasicMaterial({color:c})); m.position.set(x - ux*.13, y + h, z - uz*.13); m.userData.own = 1; return add(m); }; bx(x, y - .1, z, ux, uz, .04, .04, 1.5, blk); bx(x, y + 1.35, z, ux, uz, .09, .22, .92, blk); HR.lamp = [K(0xff2a1c, 2.02), K(0x25e04a, 1.6)]; }
   bx(...(([x, z]) => [x, TH(x, z) + .27, z])(at(4)), at(4)[2], at(4)[3], .05, 3.1, .012, blk); // the timing cable
@@ -13014,11 +13016,11 @@ function dressHill(st, K = HILLC){ const hc = K === HILLC;
     const fl = new THREE.Group(); fl.add(new THREE.Mesh(FG[0], FM), new THREE.Mesh(FG[1], FM)); fl.rotation.order = 'YXZ'; add(fl); m.fl = fl; }
   // ---- the spectators' places: mostly on the banks, behind tape
   const SP = BD.slice().sort((a, b) => b[2] - a[2]).slice(0, 9).flatMap(([s, sd]) => [[s - 16, s + 14, -sd*5.8, -sd*9, 13], [s - 42, s - 20, sd*6, sd*9, 7]]); if (!hc) SP.push([L - 62, L + 4, 5.4, 7.8, 16], [L - 62, L + 4, -5.4, -7.8, 14]);
-  for (const [s0, s1, o0, o1, n] of !hc ? SP : [[27, 58, -5.8, -9, 16], [70, 112, -5.8, -9, 14], [436, 500, -6.2, -11, 20], [508, 534, 9.5, 12.5, 10], [600, 700, 5.9, 9.5, 18], [905, 985, 5.9, 9.5, 16], [1232, 1318, 5.9, 9.5, 20], [1546, 1632, 5.9, 8.5, 16], [1738, 1812, 5.9, 9.5, 20], [2010, 2072, 5.9, 9.5, 16], [2140, 2222, 5.9, 9.5, 16], [2296, 2340, 5.4, 8.5, 12], [2430, 2478, 5.4, 8.5, 10], [2600, 2650, 5.2, 7.6, 8], [2600, 2650, -5.2, -7.6, 8], [L - 62, L + 6, 5.2, 7.8, 18], [L - 62, L + 6, -5.2, -7.8, 16]]){ tape(s0, s1, o0 - Math.sign(o0)*.55); crowd(s0, s1, o0, o1, n); }
+  for (const [s0, s1, o0, o1, n] of !hc ? SP : [[27, 58, -5.8, -9, 16], [70, 112, -5.8, -9, 14], [436, 500, -6.2, -11, 20], [508, 534, 9.5, 12.5, 10], [600, 700, 5.9, 9.5, 18], [905, 985, 5.9, 9.5, 16], [1232, 1318, 5.9, 9.5, 20], [1546, 1632, 5.9, 8.5, 16], [1738, 1812, 5.9, 9.5, 20], [2010, 2072, 5.9, 9.5, 16], [2140, 2222, 5.9, 9.5, 16], [2296, 2340, 5.4, 8.5, 12], [2430, 2478, 5.4, 8.5, 10], [2600, 2650, 5.2, 7.6, 8], [2600, 2650, -5.2, -7.6, 8], [L - 62, L + 6, 5.2, 7.8, 18], [L - 62, L + 6, -5.2, -7.8, 16]]){ if (hc || s0 === L - 62) tape(s0, s1, o0 - Math.sign(o0)*.55); crowd(s0, s1, o0, o1, n); }
   if (!hc) RLY.dress(st, K, put, free, R); else RLY.G = null;
   // ---- straw bales: before the rails' and walls' ends, before the trees nearest to the road in the upper forest; you can send them flying
-  const bale = (s, o, a = 0, up = 0) => { if (HR.bales.length >= 96) return; const [x, z, ux, uz] = at(s, o); if (K.near(x, z, 3.1) || other(x, z, .3) || !hc && !free(x, z, .55, 3.2)) return; HR.bales.push({x, z, y: H(x, z) + up*.47, h: Math.atan2(ux, uz) + a, vx: 0, vz: 0, vy: 0, w: 0, r: 0, up}); };
-  if (!hc) for (const [s, sd, a] of BD) for (let k=0;k<(a > 1.25 ? 6 : 4);k++) for (let u=0;u<2;u++) bale(s - 4 + k*1.14, sd*4.15, 0, u);
+  const bale = (s, o, a = 0, up = 0) => { if (HR.bales.length >= 96) return; const [x, z, ux, uz] = at(s, o); if (K.near(x, z, 3.1) || other(x, z, .3) || !hc && (!free(x, z, .55, 3.2) || asph(x, z, .35))) return; HR.bales.push({x, z, y: H(x, z) + up*.47, h: Math.atan2(ux, uz) + a, vx: 0, vz: 0, vy: 0, w: 0, r: 0, up}); };
+  if (!hc) for (const [s, sd, a] of BD) { const nk = a > 1.25 ? 6 : 4; if (!Array.from({length: nk}, (_, k) => at(s - 4 + k*1.14, sd*4.15)).some(q => asph(q[0], q[1], .35))) for (let k=0;k<nk;k++) for (let u=0;u<2;u++) bale(s - 4 + k*1.14, sd*4.15, 0, u); }
   if (hc) for (const [s, o] of [[293, 3.75], [538, -3.75], [1941, 4.0], [2043.5, 4.0]]) for (let k=0;k<3;k++) for (let u=0;u<2;u++) bale(s - k*.2 + .1*u, o + Math.sign(o)*(k*1.08 - .2), Math.PI/2, u);
   if (hc) for (const [s0, s1, o] of [[196, 222, 3.7], [346 - 60, 296, 3.7], [508, 516, 4.2]]) for (let s=s0;s<s1;s+=1.12) for (let u=0;u<2;u++) bale(s, o, 0, u);
   if (hc){ let n = 0; for (let s=2300;s<2585 && n<10;s+=3) for (const o of [3.9, 4.6, 5.3, -3.9, -4.6, -5.3]){ const [x, z] = at(s, o); if (!W.treeNear(x, z, .25)) continue; for (let k=0;k<2;k++) for (let u=0;u<2;u++) bale(s - 1.5, o + (k - .5)*1.08, Math.PI/2, u); n++; s += 9; break; } }
@@ -13752,10 +13754,10 @@ function mBank(dt){ const V = VEH[car.kind] || {}; let w = 0; if (SUS.has(V)) re
    Every wheel stands on its own piece of road, so crests, dips, kerbs, braking and bends move the weight between the tyres. A tyre is one curve over the combined slip, along and
    across together: past the peak it slides and holds less, what it uses for braking it lacks in the bend, a tyre pressed twice as hard does not hold twice as much, and its side
    force needs a little way to build up. All forces are per kilogram of car (m/s2); wheels: front left, front right, rear left, rear right; to the left, up and nose up are positive */
-const SUS = {n: 4, z: 0, zv: 0, p: 0, pv: 0, q: 0, qv: 0, gy: 0, g1: 0, g2: 0, k: null, P: null, air: false,
-  r: new Float64Array(4), x: new Float64Array(4), N: new Float64Array(4), al: new Float64Array(4), vw: new Float64Array(4), hang: new Float64Array(4), X: new Float64Array(4), Y: new Float64Array(4), Fx: new Float64Array(4), Fy: new Float64Array(4), sl: new Float64Array(4),
+const SUS = {n: 4, z: 0, zv: 0, af: 0, p: 0, pv: 0, q: 0, qv: 0, gy: 0, g1: 0, g2: 0, k: null, P: null, air: false,
+  r: new Float64Array(4), x: new Float64Array(4), N: new Float64Array(4), Ng: new Float64Array(4), al: new Float64Array(4), vw: new Float64Array(4), hang: new Float64Array(4), X: new Float64Array(4), Y: new Float64Array(4), Fx: new Float64Array(4), Fy: new Float64Array(4), sl: new Float64Array(4),
   has: V => !!(V && V.car && !V.mhd && V.drv),
-  reset(){ for (const a of ['r', 'x', 'al', 'vw', 'hang', 'sl']) this[a].fill(0); this.z = this.zv = this.p = this.pv = this.q = this.qv = 0; this.gy = this.g1 = this.g2 = Math.max(-9, Math.min(9, car.gy || 0)); this.air = false; const P = this.P; if (P) for (let i=0;i<4;i++) this.N[i] = P.N0[i]; },
+  reset(){ for (const a of ['r', 'x', 'al', 'vw', 'hang', 'sl']) this[a].fill(0); this.af = this.z = this.zv = this.p = this.pv = this.q = this.qv = 0; this.gy = this.g1 = this.g2 = Math.max(-9, Math.min(9, car.gy || 0)); this.air = false; const P = this.P; if (P) for (let i=0;i<4;i++) this.N[i] = this.Ng[i] = P.N0[i]; },
   // springs, dampers and bars that suit the car: D.ks (stiffness), D.roll and D.dive (how far it leans and nods at 1 g)
   setup(V){ const D = V.drv, L = V.wb, g = 9.81, a = L*(1 - D.wf), b = L*D.wf, t = V.hw ? .47 : V.body > 1 ? .84 : .76, ks = D.ks || 1, w2 = 78*Math.pow(ks, .8), h = Math.min(.34, .6*D.h*L), P = {a, b, t, h, L, g, D, V};
     P.N0 = [b, b, a, a].map(v => g*v/L/2); P.ks = P.N0.map((v, i) => w2*v/g*(i < 2 ? .96 : 1.05)); const c = 2*.36*Math.sqrt(w2); P.cb = P.N0.map(v => c*.75*v/g); P.cr = P.N0.map(v => c*1.45*v/g);
@@ -13776,9 +13778,11 @@ const SUS = {n: 4, z: 0, zv: 0, p: 0, pv: 0, q: 0, qv: 0, gy: 0, g1: 0, g2: 0, k
     if (air){ this.zv += (-60*(this.z - .06) - 9*this.zv)*h; this.pv += (-40*this.p - 9*this.pv)*h; this.qv += (-40*this.q - 9*this.qv)*h; }
     else { this.zv += (Z - af)*h; this.pv += ((M + fx*P.hs)/P.iy - P.cp/P.iy*this.pv)*h; this.qv += ((R + fy*P.h)/P.ix - P.cq/P.ix*this.qv)*h; }
     this.z += this.zv*h; this.p += this.pv*h; this.q += this.qv*h; if (Math.abs(this.z) > .17){ this.z = Math.sign(this.z)*.17; this.zv *= -.1; } if (Math.abs(this.p) > .13){ this.p = Math.sign(this.p)*.13; this.pv *= -.1; } if (Math.abs(this.q) > .19){ this.q = Math.sign(this.q)*.19; this.qv *= -.1; } },
+  // the map's crests are sharper than real ones, its junctions lie flat with an edge: they take weight off the tyres, but never most of it (0.51.03)
   // how the ground lifts the car (gy: m/s up). A step in the road, a kerb for instance, lasts one moment only: the wheels go up it at once, the body comes after on its springs
   lift(dt, air){ const g = air ? 0 : Math.max(-20, Math.min(20, car.gy || 0)); if (this.air && !air) this.gy = this.g1 = this.g2 = Math.max(-9, Math.min(9, g)); this.air = air; const a = this.g1, b = this.g2, md = Math.max(Math.min(g, a), Math.min(Math.max(g, a), b)); this.g2 = a; this.g1 = g;
-    const j = (g - md)*dt; if (!air && Math.abs(j) > .015) this.z -= Math.max(-.11, Math.min(.11, j)); const g1 = this.gy + (Math.max(-9, Math.min(9, md)) - this.gy)*Math.min(1, dt*22), af = air ? 0 : Math.max(-11, Math.min(11, (g1 - this.gy)/Math.max(dt, 1e-3))); this.gy = g1; return af; },
+    const j = (g - md)*dt; if (!air && Math.abs(j) > .015) this.z -= Math.max(-.11, Math.min(.11, j)); const g1 = this.gy + (Math.max(-9, Math.min(9, md)) - this.gy)*Math.min(1, dt*22), ac = air ? 0 : Math.max(-11, Math.min(11, (g1 - this.gy)/Math.max(dt, 1e-3))); this.gy = g1;
+    this.af = air ? 0 : this.af + (Math.max(-4.5, Math.min(7, ac)) - this.af)*(1 - Math.exp(-dt*14)); return this.af; },
   // knocks from elsewhere (rails, landings, blows) come as a speed of the body
   knock(){ this.zv += car.byV || 0; this.pv += car.bpV || 0; car.byV = car.bpV = car.by = car.bp = 0; },
   // the wheels follow the road, the body goes its own way
@@ -13791,7 +13795,7 @@ function stepTyres(dt, V, mu, onRoad, rcls, vmax, pull, st, hb){
   const S = SUS, D = V.drv, L = V.wb, g = 9.81; if (S.k !== car.kind || S.P.V !== V) S.setup(V); const P = S.P, a = P.a, b = P.b, loose = mu < 0.9, pk = loose ? 0.21 : 0.125, pl = loose ? .2 : .11, C = loose ? 1.2 : 1.32, air = car.vy !== 0, sp0 = Math.abs(car.v);
   const wet = mu*(loose ? (D.grip + 1)/2/D.grip*1.06 : 1), m = OPT.grip*D.grip*wet*(1 - .34*CHX.k)*(V.mt && loose ? V.mt*(1 + (WX.gk ?? 1))/2 : WX.gk ?? 1)*STEEP.tr, aero = (loose ? 0.2 : 0.5)*smooth(9, 36, sp0); // (user: grippier at speed: the air presses the car down)
   if (car.mh == null) car.mh = car.h;
-  let sl = Math.atan2(Math.sin(car.h - car.mh), Math.cos(car.h - car.mh)); if (Math.abs(sl) > 2.6){ sl = 0; car.yaw = 0; }
+  let sl = Math.atan2(Math.sin(car.h - car.mh), Math.cos(car.h - car.mh)); if (Math.abs(sl) > Math.PI/2){ sl -= Math.sign(sl)*Math.PI; car.v = -car.v; car.mh = car.h - sl; } // tail first: the same way of travel, counted backwards
   let u = car.v*Math.cos(sl), w = -car.v*Math.sin(sl), r = Math.max(-4, Math.min(4, car.yaw || 0)); if (Math.abs(car.v) < 0.05) r = 0;  // ahead, to the left, turning left
   // the steering wheel: a driver turns it in and back at a finite rate, and the front wheels follow the car's way of travel by themselves
   // (caster), which catches slides when you let go. Lock is full at parking speed; at speed the wheel goes to where the tyres grip best
@@ -13803,7 +13807,10 @@ function stepTyres(dt, V, mu, onRoad, rcls, vmax, pull, st, hb){
   // what the pedals ask for (m/s2)
   const gas = car.v < -0.3 ? 0 : inp.up, fwd = Math.max(0, u);
   const M_ = MOT[car.kind]; let Fd = M_ ? gas*mDrive(M_, pull)*(car.boost ? 1.45 : 1)*(1 - smooth(vmax*.985, vmax*1.01, fwd)) : gas*(pull*(car.boost ? V.accN : V.acc)*Math.max(0, 1 - fwd/vmax)), Fb = 0;
-  if (inp.down > 0){ if (u > 0.3 || u < -13) Fb = (car.bkS = Math.min(inp.down, (car.bkS || 0) + dt*7)); else Fd -= inp.down*4.6*Math.max(0, 1 + u/12); }
+  // a brake held since the car went forwards or slid stays a brake until it stands, however a spin or a crash turned it; only then does the pedal mean reverse (0.51.03)
+  if (u > .5) car.rvG = 0; else if (inp.down > 0 && sp0 < 1.5) car.rvG = 1; // reversing on purpose began from a stand
+  if (!(inp.down > 0)) car.bkH = 0; if (car.bkH) car.bkL = 1; else if (!(inp.down > 0) || sp0 < .5) car.bkL = 0; else if (sp0 > 1.5 && (u > .3 || Math.abs(sl) > .6 || !car.rvG)) car.bkL = 1;
+  if (inp.down > 0){ if (u > 0.3 || u < -13 || car.bkL) Fb = (car.bkS = Math.min(inp.down, (car.bkS || 0) + dt*7)); else Fd -= inp.down*4.6*Math.max(0, 1 + u/12); }
   if (!(inp.down > 0)) car.bkS = 0; if (inp.up > 0 && car.v < -0.3) Fb = Math.max(Fb, inp.up);
   if (u > 0) Fd *= 1 - 0.65*smooth(0.3, 0.75, Math.abs(sl)); // sideways already: a driver eases off
   const coast = !inp.up && !(inp.down > 0), eb = coast ? Math.min((M_ ? mCoast(M_, u) : D.eb)*(0.7 + 0.3*Math.min(1, Math.abs(u)/25))*(0.25 + 0.75*smooth(0, 6, Math.abs(u))), Math.abs(u)/dt) : 0;
@@ -13812,15 +13819,16 @@ function stepTyres(dt, V, mu, onRoad, rcls, vmax, pull, st, hb){
   // the ground, and how fast it carries the car up or down
   S.road(dt, V, sp0); S.knock(); const af = S.lift(dt, air);
   const n = Math.max(2, Math.ceil(dt/.0045)), h = dt/n, kF = loose ? HND.kl : HND.kf - 0.3*smooth(14, 40, sp0), kR = kF*(HND.kr + (HND.krf - HND.kr)*smooth(14, 36, sp0))*(Fb > 0 && !hb ? HND.kb : 1), rear = D.rear + 0.12*smooth(12, 36, sp0), sig = loose ? .5 : .32, awd = D.f > 0 && D.f < 1, lsd = 1 - Math.min(1, D.open/.32);
+  const eN = 1 - Math.exp(-h*15); // the grip follows the load a moment later: the edge where two streets meet must not jerk one wheel
   let Fx = S.fx || 0, Fy = S.fy || 0, skF = 0, skR = 0, spin = 0; const {N, X, Y, vw, al} = S;
   for (let q=0;q<n;q++){
-    if (air){ u += drag*0.15*h; S.body(h, 0, 0, 0, true); Fx = Fy = 0; for (let i=0;i<4;i++) vw[i] = u; continue; }
+    if (air){ const c = Math.cos(r*h), s = Math.sin(r*h), u1 = u*c + w*s; w = w*c - u*s; u = u1 + drag*0.15*h; S.body(h, 0, 0, 0, true); Fx = Fy = 0; for (let i=0;i<4;i++){ vw[i] = u; al[i] = 0; S.Ng[i] = P.N0[i]*.7; } continue; } // it flies on straight, however the nose turns
     S.body(h, af, Fx, Fy, false);
-    const cd = Math.cos(del), sd = Math.sin(del), sp = Math.hypot(u, w), W_ = car.v < -0.3 && Math.abs(sl) < 0.6 ? 0 : smooth(0.5, 3.5, sp), gate = smooth(2, 7, sp); let fx = 0, fy = 0, mz = 0; skF = skR = spin = 0;
+    const cd = Math.cos(del), sd = Math.sin(del), sp = Math.hypot(u, w), back = u < -.3 && Math.abs(w) < -u*.68, W_ = back ? 0 : smooth(0.5, 3.5, sp), gate = smooth(2, 7, sp); let fx = 0, fy = 0, mz = 0; skF = skR = spin = 0;
     for (let i=0;i<4;i++){ const f = i < 2, x = X[i], y = Y[i], lx = u - r*y, ly = w + r*x, ul = f ? lx*cd + ly*sd : lx, vl = f ? ly*cd - lx*sd : ly, uA = Math.max(Math.abs(ul), 2.5);
       // its load; a tyre pressed harder holds more, but not as much more, and slips further to its best
-      const Ni = N[i] + P.N0[i]*aero, o = Math.max(.02, Math.min(2.6, Ni/P.N0[i]/(1 + aero))), ls = Math.max(.7, Math.min(1.13, 1.075 - .13*(o - 1))), base = m*Ni*ls*(f ? 1 : rear), py = pk*(.88 + .12*o), kap = pl*(.9 + .1*o);
-      const at = -Math.atan2(vl, uA)*(ul < -.2 ? -1 : 1), ar = al[i] += (at - al[i])*(1 - Math.exp(-(Math.abs(ul) + 3)*h/sig));
+      S.Ng[i] += (Math.max(P.N0[i]*.18, Math.min(N[i], P.N0[i]*1.9)) - S.Ng[i])*eN; const Ni = S.Ng[i] + P.N0[i]*aero, o = Math.max(.02, Math.min(2.6, Ni/P.N0[i]/(1 + aero))), ls = Math.max(.7, Math.min(1.13, 1.075 - .13*(o - 1))), base = m*Ni*ls*(f ? 1 : rear), py = pk*(.88 + .12*o), kap = pl*(.9 + .1*o);
+      const at = -Math.atan2(vl, uA), ar = al[i] += (at - al[i])*(1 - Math.exp(-(Math.abs(ul) + 3)*h/sig));
       // the wheel: the engine turns it, the brake holds it, the road drags it along
       const dr = f ? D.f : 1 - D.f; let T = Fd*dr/2; if (hb && awd && !f) T = 0; const Tm = Math.abs(T), s0 = Math.abs(vw[i] - ul)/uA/kap; if (Tm > 0) T *= 1 - .85*smooth(1, loose ? 3 : 1.9, s0); /* the right foot */ if (dr > 0 && lsd > 0) T += lsd*Math.max(-1, Math.min(1, vw[i^1] - vw[i]))*Math.min(base, 3)*.35;
       let B = Fb > 0 ? base*.93*OPT.brk*Fb*(1 - smooth(.85, 1.7, Math.abs(vw[i] - ul)/uA/kap)*(f ? .8 : .95))*(f ? 1 : .84 - .4*Math.min(1, Math.abs(car.stS))) : 0; if (dr > 0) B += eb*dr/2; const lock = hb && !f; if (lock) B = 30;
@@ -13836,12 +13844,12 @@ function stepTyres(dt, V, mu, onRoad, rcls, vmax, pull, st, hb){
     Mz -= 1.5*(r - Fy/uB)*smooth(5, 12, u)*(hb ? 0 : 1);                                              // dampers: a slide grows and dies without wagging
     if (!hb && r*sl > 0) Mz -= r*2.2*smooth(0.35, 0.8, Math.abs(sl));                                    // and catches the tail before it comes round
     const du = Fx + drag + w*r, dw = Fy - u*r; u += du*h; w += dw*h; r += Mz*h;
-    const kr = u*Math.tan(del)/L; r = kr + (r - kr)*W_; w = L/2*kr + (w - L/2*kr)*W_; if (sp < 0.5) w *= 1 - Math.min(1, 10*h);   // at a crawl it simply rolls where it is steered
+    const kr = u*Math.tan(del)/L, q = m*g*h, er = (kr - r)*(1 - W_), ew = (L/2*kr - w)*(1 - W_); r += Math.max(-14*h, Math.min(14*h, er)); w += Math.max(-q, Math.min(q, ew)); // slow or backwards it rolls where it is steered, but no faster than the tyres could bring it there if (sp < 0.5) w *= 1 - Math.min(1, 10*h);   // at a crawl it simply rolls where it is steered
     if ((coast || Fb > 0 || hb && !gas) && Math.abs(u) < (coast ? .05 : .12)){ u = 0; vw.fill(0); }
   }
   S.fx = Fx; S.fy = Fy; const e = 1 - Math.exp(-dt*7); car.axL = (car.axL || 0) + (Fx - (car.axL || 0))*e; car.ayL = (car.ayL || 0) + (Fy - (car.ayL || 0))*e;
   car.spin = (car.spin || 0) + ((air ? 0 : Math.max(0, Math.min(9, spin*1.5))) - (car.spin || 0))*Math.min(1, dt*8); if (Fb > 0 && !hb) skF = skR = 0; /* ABS: the ordinary brake leaves no marks (user) */ car.skF = air ? 0 : skF; car.skR = air ? 0 : skR; car.spinF = D.f > 0 ? car.spin : 0; car.spinR = D.f < 1 ? car.spin : 0;
-  if (!air) car.yaw = r; car.h += r*dt;
+  car.yaw = air ? r*Math.exp(-dt) : r; car.h += r*dt;
   const sp = Math.hypot(u, w); if (sp < 0.04){ car.v = u; car.mh = car.h; sl = 0; } else { sl = u >= 0 ? Math.atan2(-w, u) : Math.atan2(w, -u); car.v = (u >= 0 ? 1 : -1)*sp; car.mh = car.h - sl; }
   car.slip = sl; car.roll = S.q; car.dive = -S.p; car.rollV = S.qv; car.dv = -S.pv;
   if (!isFinite(S.z + S.p + S.q + S.zv + S.pv + S.qv + car.v + car.yaw)){ S.reset(); car.roll = car.dive = 0; if (!isFinite(car.v)) car.v = 0; if (!isFinite(car.yaw)) car.yaw = 0; if (!isFinite(car.h)) car.h = car.mh = 0; }
@@ -14177,7 +14185,7 @@ function dmMe(make){ const u = car.mesh && car.mesh.userData, c = u && u.dm; if 
 function dmHitCar(wx, wz, nx, nz, dv, wd, hy, sp = 0){ if (!(OPT.dmg > 0) || !(dv > 1.1)) return; const V = VEH[car.kind] || {}; if (V.mhd){ STL.hit(wx, wz, nx, nz, dv); return softHit(wx, wz, nx, nz, dv, wd, hy); } const D = dmMe(true); if (!D) return; const [px, pz, lx, lz] = dmLocal(D.S, car.x, car.z, car.h, wx, wz, nx, nz); dmHit(D, px, pz, lx, lz, dv, wd, hy, Math.sin(car.mh)*car.v, Math.cos(car.mh)*car.v, sp); dmFeel(D); STL.hit(wx, wz, nx, nz, dv); if (sp >= HS2) car.yaw = Math.max(-3, Math.min(3, (car.yaw || 0) + (Math.random() < .5 ? 2 : -2))); }
 // where on the body a hit lands: the contact seen from the car, put on the outline of the body; and the normal, turned into the car's axes (pointing inwards)
 function dmLocal(S, x, z, h, wx, wz, nx, nz){ const s = Math.sin(h), c = Math.cos(h), dx = wx - x, dz = wz - z, lx = nx*c - nz*s, lz = nx*s + nz*c, X = Math.max(-S.W/2, Math.min(S.W/2, dx*c - dz*s)), Z = Math.max(S.r, Math.min(S.f, dx*s + dz*c)); let px = X, pz = Z; if (Math.abs(lz) > .55) pz = lz < 0 ? S.f : S.r; else px = lx < 0 ? S.W/2 : -S.W/2; return [px, pz, lx, lz]; }
-function dmFeel(D){ const z = D.z, off = D.bent.map((b, i) => b.off ? D.bent[i] : null).filter(Boolean); DMG.pow = Math.max(.35, 1 - Math.max(0, z.f - .16)*.85); let pull = 0; D.wl.forEach((q, i) => { if (q.front && !D.bent[i].off) pull += (q.toe || 0)*.5; }); DMG.roll = DMG.pitch = DMG.drag = 0; for (const b of off){ DMG.roll -= Math.sign(b.x)*.055; DMG.pitch -= Math.sign(b.z)*.035; DMG.drag += 1.7; pull += Math.sign(b.x)*(b.z > 0 ? .2 : .08); DMG.pow *= .8; } DMG.pull = Math.max(-.4, Math.min(.4, pull)); DMG.sink = 0; if (D.split){ DMG.pitch = .115; DMG.sink = D.S.zw*.115; DMG.pull *= .5; } if (D.ruin) DMG.pow = 0;
+function dmFeel(D){ const z = D.z, off = D.bent.map((b, i) => b.off ? D.bent[i] : null).filter(Boolean); DMG.pow = Math.max(.35, 1 - Math.max(0, z.f - .16)*.85); let pull = 0; D.wl.forEach((q, i) => { if (q.front && !D.bent[i].off) pull += (q.toe || 0)*.12; }); DMG.roll = DMG.pitch = DMG.drag = 0; for (const b of off){ DMG.roll -= Math.sign(b.x)*.055; DMG.pitch -= Math.sign(b.z)*.035; DMG.drag += 1.7; pull += Math.sign(b.x)*(b.z > 0 ? .06 : .025); DMG.pow *= .8; } DMG.pull = Math.max(-.08, Math.min(.08, pull)); DMG.sink = 0; if (D.split){ DMG.pitch = .115; DMG.sink = D.S.zw*.115; DMG.pull *= .5; } if (D.ruin) DMG.pow = 0;
   if (OPT.dmg < 2){ DMG.pow = 1; DMG.pull = DMG.drag = 0; } else if (!DMG.told && (DMG.pow < .75 || off.length)){ DMG.told = true; toast(t('dmgR', {k: kbName(kbCode('g', 'fix'))}), 'bad', 6000); } }
 function dmFix(){ STL.fix(); const u = car.mesh && car.mesh.userData; if (u && u.D){ dmMend(u.D); u.D = null; } if (car.mesh){ softMend(car.mesh); BDM.mend(car.mesh.userData); } Object.assign(DMG, {pow:1, pull:0, drag:0, roll:0, pitch:0, sink:0}); }
 function dmFrame(dt){ if (dt <= 0) return; BDM.frame(dt); const D = dmMe(false); if (D && car.mesh.visible && G.state === 'play'){ D.vx = Math.sin(car.mh)*car.v; D.vz = Math.cos(car.mh)*car.v; dmStep(D, dt, car.v, (car.yaw || 0)*car.v, dt > 0 ? (car.v - (D.pv ?? car.v))/dt : 0); D.pv = car.v; if (DMG.drag && Math.abs(car.v) > 1.5){ if (OPT.dmg > 1) car.v -= Math.sign(car.v)*Math.min(Math.abs(car.v), DMG.drag*dt); if (Math.random() < .5) D.bent.forEach(b => { if (!b.off) return; const p = dV.set(b.x, .06, D.split && b.z < D.split.zs ? D.split.zs : b.z); D.g.localToWorld(p); sparks(p.x, p.y, p.z, 0, 0, 2); }); SCR.s = Math.max(SCR.s, .35); SCR.k = 0; } }
@@ -14637,7 +14645,7 @@ function stepCar(dt){
   if (car.kind === 'enduro'){ if (car.vy === 0) mxGround(dt, s0, surf); else { car.vy -= MXG*dt; car.y += car.vy*dt; if (car.y <= s0){ if (car.airT < 0.22 && car.vy > 0) car.y = s0; /* still brushing the lip */ else impact = Math.max(impact, mxLand(V, s0)); } } if (car.down > 0) return; }
   else if (car.vy === 0){ const jv = JMP.lip(car.x, car.z, car.y, Math.sin(car.mh ?? car.h)*(car.v < 0 ? -1 : 1), Math.cos(car.mh ?? car.h)*(car.v < 0 ? -1 : 1), sp2); if (jv != null){ JMP.off(jv); car.y += car.vy*dt; } else {
     const need = (surf - car.y)/Math.max(dt, 1e-3), dv = (need - (car.gy || 0))/Math.max(dt, 1e-3);
-    if (surf < car.y - 0.35 && (sp2 < 6 || dv < -15)){ car.vy = Math.min(car.gy || 0, 6) || -0.001; if (V.susp && car.vy > 0) car.vy += Math.max(0, Math.min(1.4, -(car.bF + car.bR)/2*9 || 0)); car.y += car.vy*dt; } // the springs kick you off the crest
+    if (surf < car.y - 0.35 && (sp2 < 6 || dv < -15)){ car.vy = Math.min(car.gy || 0, SUS.has(V) ? SUS.gy : 6, 6) || -0.001; if (V.susp && car.vy > 0) car.vy += Math.max(0, Math.min(1.4, -(car.bF + car.bR)/2*9 || 0)); car.y += car.vy*dt; } // the springs kick you off the crest
     else { car.y = surf; car.gy = Math.max(-20, Math.min(20, need)); } }
   } else impact = Math.max(impact, JMP.fly(dt, surf, V));
   if (car.vy === 0){
@@ -14657,7 +14665,7 @@ function stepCar(dt){
       if (side[k] && side[k] !== sg && Math.abs(d) < 8 && Math.abs(l) < X.hw + 2){ const a = Math.min(1, Math.abs(car.v)/17); car.byV = (car.byV || 0) + 0.55*a; car.bpV = (car.bpV || 0) + (j ? -0.5 : 0.5)*a; shake = Math.max(shake, 0.16*a); if (a > 0.15) thud(1.5 + 5*a); car.v *= 1 - 0.006*a; }
       side[k] = sg; })); }
   if (!SUS.has(V)){ const ks = V.drv?.ks || 1, kd = Math.sqrt(ks); car.by = car.by || 0; car.bp = car.bp || 0; car.byV = (car.byV || 0) + (-190*ks*(car.by - (V.car && car.vy !== 0 ? .09 : 0)) - 11*kd*(car.byV || 0))*dt; car.bpV = (car.bpV || 0) + (-150*ks*car.bp - 11*kd*(car.bpV || 0))*dt; car.by += car.byV*dt; car.bp += car.bpV*dt; } // springs
-  if (crash > 1.5) thud(Math.min(12, crash)); if (crash > 3 && crash < 7.5 && (!V.car || V.quad) && !(car.down > 0)) BDM.hit(crash, false);
+  if (crash > 2 && car.bkL && inp.down > 0) car.bkH = 1; if (crash > 1.5) thud(Math.min(12, crash)); if (crash > 3 && crash < 7.5 && (!V.car || V.quad) && !(car.down > 0)) BDM.hit(crash, false);
   if (impact > 2.5) hitFood(impact);
   if (crash > 7) wreck(V, crash);
 }
@@ -22895,9 +22903,10 @@ const NOM = Object.assign(Object.create(BNS), { err: [], near: null, ids: [], W:
    the ground a few tenths of a second ahead against the car's free flight: only where it falls away by more than the springs can reach down do the wheels leave it */
 const JMP = { K: [[.08, .02], [.16, .075], [.24, .165], [.32, .29]], t: 0, best: 0, x: 0, z: 0, pr: 0, r0: 0,
   lip(x, z, y, dx, dz, sp){ // -> the vertical speed it leaves with, or null
-    if (sp < 13) return null; const S = d => W.surfaceY(x + dx*d, z + dz*d, y + .4), M = d => (S(d - .7) + S(d) + S(d + .7))/3, g0 = S(0), v = Math.max(-9, Math.min(11, (M(0) - M(-3))/3*sp));
+    if (sp < 13) return null; const S = d => W.surfaceY(x + dx*d, z + dz*d, y + .4), M = d => (S(d - .7) + S(d) + S(d + .7))/3, g0 = S(0), v = Math.max(-9, Math.min(11, this.mid((M(0) - M(-2.6))/2.6, (M(-2.6) - M(-5.2))/2.6, (M(-5.2) - M(-7.8))/2.6)*sp, (M(0) - M(-11))/11*sp + .4, (VEH[car.kind] || {}).quad ? 7 : 3.5));
     for (let i=this.K.length-1;i>=0;i--){ const [t, m] = this.K[i]; if (M(sp*t) > g0 + v*t - 4.905*t*t - m) return null; }
     const s1 = Math.atan((M(1.6) - M(-1.6))/3.2); this.pr = Math.max(-.5, Math.min(.2, (Math.atan((M(sp*.1 + 1.3) - M(sp*.1 - 1.3))/2.6) - s1)/.1*.35)); return v; },
+  mid: (a, b, c) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), c)),
   off(v){ car.vy = v || -.001; this.t = 0; this.x = car.x; this.z = car.z; this.r0 = car.roll; },
   fly(dt, surf, V){ // -> how hard it comes down (0 while it flies)
     this.t += dt; car.vy -= 9.81*dt; car.vy *= 1 - .004*dt*Math.abs(car.vy); car.y += car.vy*dt;
