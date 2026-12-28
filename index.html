@@ -292,7 +292,7 @@ body.rgl #toasts{top:124px}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div><div id="fpsc" class="hidden" aria-hidden="true"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.51.06</span> · <span id="credit">© 2027 Mikita Elinov</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.51.07</span> · <span id="credit">© 2027 Mikita Elinov</span></div>
 
 <div class="hud hidden" id="wkP"></div>
 <div class="hud hidden" id="touch">
@@ -12175,6 +12175,50 @@ const rd = {a:rV(), b:rV(), pole:rV(), end:rV(), sh:[rV(), rV()], gr:[rV(), rV()
 // the rider's pose for this moment. L: the bike's lean (left +). On the sports bike the rider hangs off to the inside, the inside knee
 // out towards the tarmac; on the enduro they sit up over a bike pushed down into the turn, the inside leg off the peg and out along
 // the front wheel, and stand on the pegs on rough ground and in the air
+/* ---------------- the enduro rider's own weight (0.51.07; user: "his hands and hips should mimic the shaky nature of controlling the bike, better animations after big drops,
+   head right to left wind sniffing … when you accelerate for a steady couple of seconds and reach a high speed, hand up with yeah movement when you land a very long jump") ----
+   Riding schools say: loose, knees and elbows bent, the bike moves about under a body that stays where it is, and ankles, knees, hips and then the chest soak up a landing.
+   So the hips, the chest, the head and the bars hang on springs which the bike pushes: y how far the hips are pressed down (m), c the chest after them, n the nod of the
+   head after that, x / z the hips sideways / along, w the bars, r how the bike rocks between the legs. Kept for each rider (the others in the race have it too) */
+const MVR = {
+  LONG: 200,                                                      // metres from take-off to landing for the cheer (user: "make it 200")
+  new(){ return {y:0, yv:0, c:0, cv:0, n:0, nv:0, x:0, xv:0, z:0, zv:0, w:0, wv:0, r:0, rv:0, L:0, bv:0, air:false, vm:0, sl:0, slS:1, hit:9, pull:0, sn:-1, snC:0, snK:0, ch:-1, chW:0, chK:0, next:3}; },
+  spr(m, q, k, d, dt, to = 0){ const v = q + 'v'; m[v] += (-k*(m[q] - to) - d*m[v])*dt; m[q] += m[v]*dt; },
+  // called by poseRider every frame before the body is placed
+  step(R, dt, c, inp, L, own, sd){
+    const m = R.m ||= this.new(); dt = Math.min(dt, .034); const air = c.vy !== 0, down = c.down > 0, v = Math.abs(c.v), sp = smooth(1.5, 13, v), A = (c.offr ? 1 : .16)*sp;
+    if (down){ Object.assign(m, this.new()); m.snC = 6; m.L = L; return m; }
+    if (air && !m.air) m.vm = 0; if (air) m.vm = Math.max(m.vm, -c.vy);
+    if (!air && m.air){ const h = own && c.vnL !== undefined ? c.vnL : Math.max(0, ((c.sqz || 0) - .25)*11); // the landing: how hard (m/s)
+      m.hit = 0; m.yv += Math.min(5.4, .44*h); m.cv += Math.min(3, .16*h); m.zv -= Math.min(1.4, .1*h); if (h > 10.5){ m.sl = .01; m.slS = Math.random() < .5 ? 1 : -1; } m.wv += (Math.random() - .5)*.35*h; }
+    m.air = air; m.hit += dt; if (own) c.vnL = undefined;
+    if (!air && A > .01){ // the springs of the bike, and the stones and ruts one by one
+      const b = c.bFv === undefined ? 0 : (c.bFv + c.bRv)/2, d = Math.max(-1.6, Math.min(1.6, b - m.bv)); m.bv = b; if (m.hit > .12) m.yv += d*.3*(.25 + .75*sd);
+      if ((m.next -= v*dt) < 0){ m.next = 1.1 + Math.random()*3.6; const k = A*(.45 + Math.random()*.75), s = Math.random() < .5 ? 1 : -1; m.wv += s*2.5*k; m.rv -= s*.95*k; m.xv += s*.52*k; m.yv += .62*k*(.35 + .65*sd); m.zv -= .2*k*sd; m.cv += .12*k; } }
+    else m.bv = 0;
+    const dL = Math.max(-3, Math.min(3, (L - m.L)/Math.max(dt, .004))); m.L = L; if (!air) m.xv -= dL*.55*dt*6*sp; // the bike goes over first, the hips after it
+    for (let i=0;i<2;i++){ const e = dt/2; this.spr(m, 'y', 48, 7.6, e); this.spr(m, 'c', 105, 12, e, Math.max(-.05, m.y)*1.15); this.spr(m, 'n', 120, 11, e, m.c*.9); this.spr(m, 'x', 95, 10, e); this.spr(m, 'z', 80, 10, e); this.spr(m, 'w', 330, 15, e); this.spr(m, 'r', 210, 15, e); }
+    const lo = .06 + .2*sd; if (m.y > lo){ m.y = lo; m.yv *= -.12; } m.y = Math.max(-.07, m.y); m.c = Math.max(-.06, Math.min(.36, m.c)); m.x = Math.max(-.07, Math.min(.08, m.x)); m.z = Math.max(-.09, Math.min(.06, m.z)); m.w = Math.max(-.11, Math.min(.11, m.w)); m.r = Math.max(-.035, Math.min(.035, m.r));
+    if (m.sl > 0 && (m.sl += dt) > .75) m.sl = 0;               // a foot knocked off its peg, and back on it
+    if (!own) return m;
+    // nose in the wind: the throttle held for a while, fast, straight on -> the chin comes up and the head goes slowly from right to left
+    const gas = G.state === 'play' && inp.up > .6 && !(inp.down > .1), calm = !air && Math.abs(L) < .2 && !inp.back && !(c.wh > .05) && m.hit > 1.2; m.pull = gas && !air ? m.pull + dt : 0; m.snC = Math.max(0, m.snC - dt);
+    if (m.sn < 0 && m.ch < 0 && m.pull > 2.4 && v > 22 && calm && !m.snC) m.sn = 0;
+    if (m.sn >= 0){ m.sn += dt; if (m.sn > 3.8 || !gas || !calm || v < 17){ m.snC = m.sn > 1.5 ? 16 + Math.random()*16 : 4; m.sn = -1; } }
+    m.snK += ((m.sn >= 0 && m.sn < 3.2 ? 1 : 0) - m.snK)*Math.min(1, dt*(calm ? 4 : 11)); if (m.sn >= 0) m.snT = m.sn;
+    // the fist: once the landing is soaked up and the bike runs straight
+    if (m.chW > 0){ m.chW -= dt; if (air) m.chW = 0; else if (m.hit > .5 && Math.abs(L) < .32 && !(inp.down > .1) && v > 3){ m.ch = 0; m.chW = 0; m.sn = -1; } }
+    if (m.ch >= 0){ m.ch += dt; m.chT = m.ch; if (m.ch > 1.75 || air || inp.down > .3 || Math.abs(L) > .5) m.ch = -1; }
+    m.chK += ((m.ch >= 0 ? 1 : 0) - m.chK)*Math.min(1, dt*(m.ch >= 0 ? 10 : 7)); if (m.chK < .003) m.chK = 0; return m; },
+  // the sweep: right (-) first, over to the left, and a few short breaths through the nose
+  yaw(m){ const a = m.snT || 0; return m.snK*(-.62*smooth(0, .75, a) + 1.22*smooth(1.0, 2.5, a)); },
+  nose(m){ const a = m.snT || 0; return m.snK*(-.24 - .045*Math.max(0, Math.sin(a*11))*smooth(.4, .7, a)); },
+  pump(m){ return Math.max(0, Math.sin((m.chT || 0)*11.5 - .9))*smooth(.12, .3, m.chT || 0); },
+  // told by the landing (mxLand)
+  landed(c, vn, dist, ok){ c.vnL = vn; const m = c.mesh.userData.rider && c.mesh.userData.rider.m; if (m && ok && dist >= this.LONG) m.chW = 2.6; },
+  me(){ const R = car.kind === 'enduro' && car.mesh && car.mesh.userData.rider; return R && !R.fly && R.m || null; },
+  bars(){ const m = this.me(); return m ? m.w : 0; }, tilt(){ const m = this.me(); return m && !(car.down > 0) && car.vy === 0 ? m.r : 0; }
+};
 const carG = () => car, inpG = () => inp;
 function poseRider(R, dt, car = carG(), inp = inpG()){
   if (R.fly){ ragdoll(R, dt); return; }
@@ -12186,7 +12230,7 @@ function poseRider(R, dt, car = carG(), inp = inpG()){
   const fy = enduro && air && !down, aP = fy ? car.aP || 0 : 0, spin = smooth(0.9, 2.2, Math.abs(aP)), fb = to('fb', aP > 0 ? spin : 0, 5), ff = to('ff', aP < 0 ? spin : 0, 5), lT = car.landT ?? 9;
   const ex = to('ex', fy ? (car.airT < 0.28 ? 0.8 : lT < 0.42 ? 1 : 0) : 0, 9), tuk = to('tu', fy && car.airT >= 0.28 && lT >= 0.42 ? 1 : 0, 4), wl = to('wl', fy ? L : 0, 7);
   const gp = to('gp', enduro && !air && !down ? Math.max(-0.6, Math.min(0.6, wrapA(car.pitch))) : 0, 6), ga = to('ga', enduro && !air && !down ? Math.max(-1, Math.min(0.8, (car.axS || 0)/9)) : 0, 6);
-  car.sqz = (car.sqz || 0)*Math.exp(-3.6*dt); const lz = enduro ? to('lz', down || air ? 0 : car.sqz, 18) : 0, cb = enduro ? to('cb', SDW.env(car), 22) : 0;
+  car.sqz = (car.sqz || 0)*Math.exp(-3.6*dt); const cb = enduro ? to('cb', SDW.env(car), 22) : 0;
   const Lp = down ? 0 : quad ? .5*(car.stS || 0)*Math.min(1, sp/7) : fy ? 0.3*L : L + 0.22*st*Math.min(1, sp/8), c0 = busa ? 0.2 : enduro ? 0.16 : 0.2, c1 = busa ? 0.72 : enduro ? 0.46 : 0.6; // the body goes in a little before the bike
   const l = to('l', smooth(c0, c1, Lp), 6.5), r = to('r', smooth(c0, c1, -Lp), 6.5), c = Math.max(l, r), ss = l - r;      // how deep in a left / right turn
   const stop = to('st', !quad && !down && !air && sp < 1.4 && !(play && inp.up > 0.1) ? 1 : 0, 7), rev = to('rv', !quad && !down && v < -0.15 ? 1 : 0, 7);
@@ -12197,28 +12241,30 @@ function poseRider(R, dt, car = carG(), inp = inpG()){
   if (R.gear !== car.gear){ R.gear = car.gear; R.shT = 0.22; } R.shT = Math.max(0, R.shT - dt); const toe = to('to', R.shT > 0 ? 1 : 0, 22); R.ph += v*dt*3.2;
   to('thr', play ? Math.max(0, inp.up) : 0, 14); const own = car === carG() && enduro, kk = own ? KCK.k*KCK.k*(3 - 2*KCK.k) : 0, ks = own ? KCK.th : 0, kA = own && KCK.ang && KCK.t >= 0 ? kk : 0, sh_ = own && KCK.shk > 0 ? Math.sin(Math.PI*(1 - KCK.shk/1.25)) : 0, shy = sh_*.62*Math.sin((1.25 - KCK.shk)*12.5), idl = to('id', stop > .9 && !kk && play ? 1 : 0, 1.2); R.it = (R.it || 0) + dt; const ig = idl*(Math.sin(R.it*.37) + Math.sin(R.it*.23 + 1.3))*.5, br = stop*Math.sin(R.it*1.7), wy = enduro ? to('wy', Math.min(1, wh/.7), 6) : 0;
   const sq = to('sq', Math.max(-0.1, Math.min(0.14, (car.hv || 0))), 14);                           // the legs give when the bike comes up at you
+  const M = enduro ? MVR.step(R, dt, car, inp, L, own, sd) : null, lz = M ? Math.max(0, M.y)/.24 : 0, lc = M ? Math.max(0, M.c)/.24 : 0, sn = M ? M.snK : 0, fi = M ? M.chK : 0;
   // hips
   const px = busa ? 0.13*ss : enduro ? -0.06*ss : quad ? .1*ss : 0.02*ss, hip = R.hipP.set(S.hip[0] + px + stop*(enduro ? 0.11 : 0.05)*(1 - rev), S.hip[1] - 0.03*c*(busa ? 1 : 0) + sd*0.2 - stop*0.02 - sq*(0.3 + 0.7*sd), S.hip[2] + (enduro ? 0.13*c - 0.04*sd : busa ? -0.06*tk : 0) - 0.06*ln*(ln < 0 ? -1 : 0.4));
-  if (enduro && !down){ hip.x -= 0.17*wl; hip.y += 0.05*ex - 0.09*tuk - 0.24*lz - 0.05*fb + 0.04*ff; hip.z += 0.16*gp*(0.4 + 0.6*sd) + 0.08*ga - 0.05*ex - 0.1*lz - 0.13*fb - 0.05*ff; if (cb > .002){ hip.y += (S.hip[1] + .1 - hip.y)*cb; hip.z += (S.hip[2] + .2 - hip.z)*cb; } }
+  if (enduro && !down){ hip.x -= 0.17*wl; hip.y += 0.05*ex - 0.09*tuk - M.y - 0.05*fb + 0.04*ff + .035*fi + .02*sn; hip.x += M.x - 1.05*M.r; hip.z += M.z + .05*fi; hip.z += 0.16*gp*(0.4 + 0.6*sd) + 0.08*ga - 0.05*ex - 0.34*Math.max(0, M.y) - 0.13*fb - 0.05*ff; if (cb > .002){ hip.y += (S.hip[1] + .1 - hip.y)*cb; hip.z += (S.hip[2] + .2 - hip.z)*cb; } }
   if (kk) hip.add(rd.off.set(.07*kk, (.1*(1 - ks) - .035*ks)*kk, (.09 - .05*ks)*kk)); if (kA) hip.y += kA*(.09*(1 - ks) - .08*ks); hip.x += .03*ig; hip.y += .004*br; if (wy){ hip.z -= .13*wy; hip.y -= .03*wy; }
   const tw = enduro && !down ? (q => q*q*(3 - 2*q))(car.trW || 0) : 0, tr = car.trk; if (tw > 0.01){ if (tr === 'sup') hip.lerp(rd.off.set(0, 1.74, -0.43), tw); else if (tr === 'heel') hip.lerp(rd.off.set(0, 1.32, -0.2), tw); else if (tr === 'noh') hip.lerp(rd.off.set(0, 1.36, -0.22), tw); else { hip.x += (tr === 'nac' ? 0.17 : -0.17)*tw; hip.y += 0.1*tw; } }
   const pRoll = busa ? -0.2*ss : enduro ? 0.22*ss : quad ? -.1*ss : 0.05*ss, pYaw = busa ? 0.2*ss : 0.08*ss;
-  R.pelvis.position.copy(hip); R.pelvis.rotation.set(0.2, pYaw, pRoll - stop*(enduro ? 0.24 : 0.08)*(1 - rev), 'ZYX');
+  R.pelvis.position.copy(hip); R.pelvis.rotation.set(0.2, pYaw, pRoll - stop*(enduro ? 0.24 : 0.08)*(1 - rev) + (M ? 1.6*M.x - M.r : 0), 'ZYX');
   // torso: bent at the hips, then bent further if the bars would be out of reach
-  let pitch = (busa ? 0.95 + 0.2*tk - 0.32*bk - 0.38*stop : enduro ? 0.42 + 0.38*sd + 0.14*c - 0.12*bk : quad ? .3 + .3*sd + .1*c - .1*bk : 0.24 + 0.08*c - 0.06*bk) + (busa ? 0.2 : 0.32)*ln + 0.3*Math.min(1, wh/0.8) + 0.5*sq + cr*0.2 + (enduro ? 0.7*gp + 0.16*ga + 0.16*tuk - 0.1*ex + 0.4*lz - 0.4*fb + 0.4*ff : 0);
+  let pitch = (busa ? 0.95 + 0.2*tk - 0.32*bk - 0.38*stop : enduro ? 0.42 + 0.38*sd + 0.14*c - 0.12*bk : quad ? .3 + .3*sd + .1*c - .1*bk : 0.24 + 0.08*c - 0.06*bk) + (busa ? 0.2 : 0.32)*ln + 0.3*Math.min(1, wh/0.8) + 0.5*sq + cr*0.2 + (enduro ? 0.7*gp + 0.16*ga + 0.16*tuk - 0.1*ex + 0.5*lc - 0.4*fb + 0.4*ff - .16*sn - .2*fi + .9*M.z : 0);
   pitch += .1*sh_ + kA*(.28*ks - .06) + .012*br + kk*(.1 + .2*ks) - .16*wy; if (cb > .002) pitch += (1.18 - pitch)*cb; if (tw > 0.01) pitch += ((tr === 'sup' ? 1.5 : tr === 'noh' ? 0.02 : tr === 'heel' ? 0.75 : pitch) - pitch)*tw; if (tw > 0.01 && tr === 'sup') R.pelvis.rotation.x = 0.2 + 1.2*tw;
-  const over = fy ? wrapA(car.mh - car.h) : 0, roll = busa ? -0.16*ss : enduro ? 0.5*L*c + 0.06*ss + 0.55*wl : quad ? -.24*ss : 0.35*L*c, yaw = (busa ? 0.18 : 0.22)*ss + car.fs*0.3 + 0.35*over - .2*kk;
+  const over = fy ? wrapA(car.mh - car.h) : 0, roll = busa ? -0.16*ss : enduro ? 0.5*L*c + 0.06*ss + 0.55*wl - .7*M.x - .8*M.r - .06*fi : quad ? -.24*ss : 0.35*L*c, yaw = (busa ? 0.18 : 0.22)*ss + car.fs*0.3 + 0.35*over - .2*kk + (M ? .55*M.w + .16*fi : 0);
   for (let i=0;i<2;i++){ const x = i ? -1 : 1, g = S.grip; rd.gr[i].set(x*g[0], g[1], g[2]).applyQuaternion(R.front.quaternion).add(R.front.position); if (tw > 0.01 && tr === 'noh') rd.gr[i].lerp(rd.off.set(x*0.74, 2.02, -0.2), tw); }
   for (let k=0;;k++){ R.torso.quaternion.setFromEuler(rd.E.set(pitch, yaw, roll, 'ZXY')); let far = 0;
     for (let i=0;i<2;i++){ rd.sh[i].set(i ? -0.19 : 0.19, 0.44, 0.01).applyQuaternion(R.torso.quaternion).add(hip); far = Math.max(far, rd.sh[i].distanceTo(rd.gr[i])); }
     if (far < 0.575 || k > 14 || pitch > 1.4) break; pitch += 0.05; }
   R.torso.position.copy(hip);
+  if (fi > .003){ const e = fi*fi*(3 - 2*fi), pu = MVR.pump(M); rd.off.set(.2, .34 + .19*pu, .1 - .03*pu).applyQuaternion(rd.q.setFromEuler(rd.E.set(pitch*.35, yaw, roll*.5, 'ZXY'))).add(rd.sh[0]); rd.gr[0].lerp(rd.off, e); rd.gr[0].x += .62*e*(1 - e); }
   // head: eyes level-ish and through the turn, whatever the body does
-  rd.E.set(0.06 + .3*sh_ + .5*kk*(1 - .5*ks) + .05*idl*Math.sin(R.it*.51) - .14*wy + 0.1*tk + 0.12*ln - 0.85*fb + 0.5*ff - (enduro ? 0.5*gp : 0) + 0.2*lz + .3*cb, (busa ? 0.5 : 0.42)*ss + 0.35*car.fs - look*1.15 + 0.8*over + shy - .42*kk + .75*ig, L*(0.72)*(1 - cr), 'ZYX'); rd.q.setFromEuler(rd.E); R.head.quaternion.copy(rd.q2.copy(R.torso.quaternion).invert()).multiply(rd.q);
+  rd.E.set(0.06 + .3*sh_ + .5*kk*(1 - .5*ks) + .05*idl*Math.sin(R.it*.51) - .14*wy + 0.1*tk + 0.12*ln - 0.85*fb + 0.5*ff - (enduro ? 0.5*gp : 0) - .14*lz + (M ? (.9*M.n - .6*M.c) + MVR.nose(M) - .2*fi - .12*fi*MVR.pump(M) : 0) + .3*cb, (busa ? 0.5 : 0.42)*ss + 0.35*car.fs - look*1.15 + 0.8*over + shy - .42*kk + .75*ig + (M ? MVR.yaw(M) + .12*fi : 0), L*(0.72)*(1 - cr) + (M ? .5*M.x : 0), 'ZYX'); rd.q.setFromEuler(rd.E); R.head.quaternion.copy(rd.q2.copy(R.torso.quaternion).invert()).multiply(rd.q);
   // arms
   for (let i=0;i<2;i++){ const x = i ? -1 : 1, out = i ? l : r; // out: this is the outside arm of the turn
-    rd.pole.set(x*(enduro ? 1.0 : 0.75), enduro ? (0.2 + 0.18*out + 0.2*sd)*(1 - cb) - .55*cb : -0.75 + 0.35*out, -0.45);
-    rd.gw[i].set(x*.004, .014, -.056).applyQuaternion(rd.q.setFromEuler(rd.E.set(.25, x*(busa ? -.3 : -.14), 0, 'YXZ'))).applyQuaternion(R.front.quaternion).add(rd.gr[i]); twoBone(R.upper[i], R.fore[i], rd.sh[i], rd.gw[i], rd.pole, ARM, rd.end); const H = R.hand[i], tr1 = tw > .01 && tr === 'noh' ? tw : 0; H.quaternion.copy(R.front.quaternion).multiply(rd.q.setFromEuler(rd.E.set((quad || busa ? .1 : .25) - (i ? .55*(p.thr || 0) : 0), x*(busa ? -.3 : -.14), 0, 'YXZ'))); if (tr1) H.quaternion.slerp(R.fore[i].quaternion, tr1); H.position.copy(rd.end).addScaledVector(rd.off.subVectors(rd.gw[i], rd.end), 0).add(rd.off.copy(rd.gr[i]).sub(rd.gw[i])); }
+    rd.pole.set(x*(enduro ? 1.0 : 0.75), enduro ? (0.2 + 0.18*out + 0.2*sd + .5*lc)*(1 - cb) - .55*cb - (i ? 0 : .5*fi) : -0.75 + 0.35*out, -0.45);
+    rd.gw[i].set(x*.004, .014, -.056).applyQuaternion(rd.q.setFromEuler(rd.E.set(.25, x*(busa ? -.3 : -.14), 0, 'YXZ'))).applyQuaternion(R.front.quaternion).add(rd.gr[i]); twoBone(R.upper[i], R.fore[i], rd.sh[i], rd.gw[i], rd.pole, ARM, rd.end); const H = R.hand[i], tr1 = Math.max(tw > .01 && tr === 'noh' ? tw : 0, i ? 0 : fi); H.quaternion.copy(R.front.quaternion).multiply(rd.q.setFromEuler(rd.E.set((quad || busa ? .1 : .25) - (i ? .55*(p.thr || 0) : 0), x*(busa ? -.3 : -.14), 0, 'YXZ'))); if (tr1) H.quaternion.slerp(R.fore[i].quaternion, tr1); H.position.copy(rd.end).addScaledVector(rd.off.subVectors(rd.gw[i], rd.end), 0).add(rd.off.copy(rd.gr[i]).sub(rd.gw[i])); }
   // legs
   const gy = (x, h) => (h + x*sL)/cL;                                                               // the ground, seen from the leaning bike
   for (let i=0;i<2;i++){ const x = i ? -1 : 1, ci = i ? r : l, co = i ? l : r;                        // ci / co: this leg is on the inside / outside of the turn
@@ -12228,6 +12274,7 @@ function poseRider(R, dt, car = carG(), inp = inpG()){
     rd.pole.set(x*(busa ? 0.5 + 1.5*ci - 0.18*co : enduro ? 0.34 + 0.5*ci + 0.35*lz + (fy ? 0.8*Math.max(0, -x*wl) : 0) : quad ? .75 : 0.1 + 0.55*ci - 0.06*co), 0.35, 1 - (busa ? 0.35*ci : 0));
     if (enduro){ const w = ci*smooth(2.5, 5, sp)*(1 - smooth(20, 27, sp))*(air ? 0.25 : 1);             // the leg out, skimming the ground
       if (w > 0.002){ rd.off.set(x*0.5, Math.max(0.2, gy(x*0.5, 0.17 + 0.02*Math.sin(R.ph*2))), 0.44); A.lerp(rd.off, w); A.y += 0.1*w*(1 - w)*4*0.5; bp += (-0.35 - 0.12)*w; by += x*0.15*w; bz = L*0.8*w; rd.pole.lerp(rd.off.set(x*0.5, 1, 0.5), w); } }
+    if (M && M.sl > 0 && x === M.slS){ const w = smooth(0, .12, M.sl)*(1 - smooth(.38, .75, M.sl)); A.x += x*.17*w; A.y -= .13*w; A.z += .1*w; bp -= .3*w; by += x*.25*w; }
     const f = Math.max(i === 0 ? stop : 0, rev);                                                      // a foot down at a stop, both when paddling back
     if (f > 0.002){ const step = rev*Math.sin(R.ph + i*Math.PI), X = x*(busa ? 0.34 : enduro ? 0.36 : 0.33), Y = gy(X, 0.105 + rev*0.07*Math.max(0, Math.cos(R.ph + i*Math.PI)));
       rd.off.set(X, Y, (K === 'scooter' ? 0.12 : -0.02) + 0.14*step); A.lerp(rd.off, f); A.y += 0.12*f*(1 - f); bp += (0.02 - bp)*f; bz += (L - bz)*f; rd.pole.lerp(rd.off.set(x*0.35, 0.2, 1), f); }
@@ -14557,7 +14604,7 @@ function mxLand(V, surf){ // -> how hard
   if (car.v > 0) car.v = Math.max(0, Math.min(car.v + 6, (car.v + vy*sl)*c*c));                                        // a downhill landing turns the fall into speed
   if (big) for (let i=0;i<9;i++) puff(car.x + (Math.random() - 0.5)*1.4, car.y + 0.2, car.z + (Math.random() - 0.5)*1.4, 0xa58a63, 1.1, 1.1, 1.0, 0.5);
   if (bad){ car.pitch = pit; wreck(V, Math.max(9, vn)); return Math.max(9, vn); }
-  car.pitch = pit + Math.max(-0.5, Math.min(0.5, dp))*0.7; const sld = big && SDW.hit(dh, car.ln || 0, vn); mxScore(!sld && Math.abs(dp) < 0.24 && dh < 0.25, Math.hypot(car.x - car.ax0, car.z - car.az0)); return vn*0.42;
+  car.pitch = pit + Math.max(-0.5, Math.min(0.5, dp))*0.7; const sld = big && SDW.hit(dh, car.ln || 0, vn); MVR.landed(car, vn, Math.hypot(car.x - car.ax0, car.z - car.az0), !sld); mxScore(!sld && Math.abs(dp) < 0.24 && dh < 0.25, Math.hypot(car.x - car.ax0, car.z - car.az0)); return vn*0.42;
 }
 function mxScore(clean, dist){
   if (car.airT < 1) return; const PT = {sup:500, heel:400, noh:300, nac:350, can:350}, L = [], n = v => Math.floor((Math.abs(v) + 1.1)/(2*Math.PI)); let p = car.airT*120 + dist*6, k = 0;
@@ -14665,7 +14712,7 @@ function stepCar(dt){
     car.yaw = yawG*(1 - w) + w*9.81*(HND.yaw + 0.15*fast)*Math.tan(car.ln)/Math.max(4, sp); // (user: grippier at speed)
     car.skR = (hb && sp > 2 || car.spn > .12 && sp > .8) && car.vy === 0 ? 1 : 0;                                     // the locked back wheel draws a mark
     if (w < 0.02 && sp < 0.5) car.yaw = yawG;
-    car.fsT = car.steer*(1 - w) + w*(Math.atan(car.yaw*V.wb/Math.max(4, sp)) - 0.045*car.lnV + (hb ? -car.steer*0.7 : 0) - (car.kind === 'enduro' && !hb ? 0.9*(car.slip || 0) : 0)) + (car.kind === 'enduro' && car.offr ? .035*Math.min(1, sp/6)*(Math.sin(G.dist*2.1) + .7*Math.sin(G.dist*3.37 + 1)) : 0) + SDW.bars(); // the bars at speed: hardly turned, and first pushed the other way (countersteering)
+    car.fsT = car.steer*(1 - w) + w*(Math.atan(car.yaw*V.wb/Math.max(4, sp)) - 0.045*car.lnV + (hb ? -car.steer*0.7 : 0) - (car.kind === 'enduro' && !hb ? 0.9*(car.slip || 0) : 0)) + (car.kind === 'enduro' && car.offr ? .022*Math.min(1, sp/6)*(Math.sin(G.dist*2.1) + .7*Math.sin(G.dist*3.37 + 1)) : 0) + SDW.bars() + MVR.bars(); // the bars at speed: hardly turned, and first pushed the other way (countersteering)
   } else {
     const target = hb ? st*0.55 : st * Math.min(0.92, OPT.sens * (0.42 + 0.5*slow) * (1 + (HND.st - 1)*smooth(2, 7, sp)) / (1 + Math.abs(car.v)/9));
     car.steer += (target - car.steer) * Math.min(1, dt*(hb ? 4.5 : (3.2 + 3*slow)*(Math.abs(target) >= Math.abs(car.steer) ? optStyle() : OPT.rec)));
@@ -25958,7 +26005,7 @@ function frame(now){
   car.mesh.position.set(car.x, car.y + (car.by || 0) + (car.lift || 0) - DMG.sink, car.z); car.mesh.rotation.set(-car.pitch - (car.bp || 0) - DMG.pitch, car.h, (G.state === 'pause' ? car.bank || 0 : mBank(dt)) + (car.kind === 'quad' && car.down > 0 ? car.roll : 0), 'YXZ'); if (car.kind === 'quad' && car.down > 0) car.mesh.position.y += .6*Math.abs(Math.sin(car.roll));
   HZS.frame(dt); HZM.frame(dt);
   { const w = car.pvW = (car.pvW || 0) + ((car.kind === 'enduro' && car.vy !== 0 && !(car.down > 0) ? 1 : 0) - (car.pvW || 0))*Math.min(1, dt*12); if (w > 0.01){ const p = car.pitch, k = 0.75*w; car.mesh.position.x += k*Math.sin(p)*Math.sin(car.h); car.mesh.position.y += k*(1 - Math.cos(p)); car.mesh.position.z += k*Math.sin(p)*Math.cos(car.h); const l = car.ln || 0; car.mesh.position.x -= k*Math.sin(l)*Math.cos(car.h); car.mesh.position.z += k*Math.sin(l)*Math.sin(car.h); car.mesh.position.y += k*(1 - Math.cos(l)); } }
-  car.mesh.userData.lean.rotation.z = (car.kind === 'quad' && car.down > 0 ? 0 : car.roll) + DMG.roll; { // the bars turn no further than real ones do (the R1 27°, the enduro 42°; user), about the raked steering head
+  car.mesh.userData.lean.rotation.z = (car.kind === 'quad' && car.down > 0 ? 0 : car.roll) + DMG.roll + MVR.tilt(); { // the bars turn no further than real ones do (the R1 27°, the enduro 42°; user), about the raked steering head
     const fr = car.mesh.userData.front, lk = car.kind === 'busa' ? 0.47 : car.kind === 'enduro' ? 0.73 : 0.7, raw = (VEH[car.kind] || {}).bike ? car.fsT || 0 : car.steer, fs = car.fs = lk*Math.tanh(raw/lk);
     if (fr.userData.z0 == null) fr.userData.z0 = fr.position.z;
     if ((VEH[car.kind] || {}).bike){ const q = fr.quaternion.setFromAxisAngle(STEERAX, fs), c = STEERC.set(0, 0.76, 0.02).applyQuaternion(q); fr.position.set(-c.x, 0.76 - c.y, fr.userData.z0 + 0.02 - c.z); } else fr.rotation.y = fs; }
