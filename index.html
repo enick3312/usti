@@ -295,7 +295,7 @@ body.rgl #toasts{top:124px}
 <div class="hud hidden" id="street"></div>
 <div class="hud hidden" id="xy"></div><div id="fpsc" class="hidden" aria-hidden="true"></div>
 <div class="hud" id="toasts"></div>
-<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.53.02</span> · <span id="credit">© 2027 Mikita Elinov</span></div>
+<div class="hud" id="attr"><span data-t="attr">Mapová data</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="attrDem">výšky</span> <a href="https://geoportal.cuzk.cz" target="_blank" rel="noopener">© ČÚZK</a> · <span id="build" title="19. 12. 2026">build 0.53.023</span> · <span id="credit">© 2027 Mikita Elinov</span></div>
 
 <div class="hud hidden" id="wkP"></div>
 <div class="hud hidden" id="touch">
@@ -18226,11 +18226,11 @@ function orbView(dt){
 // bonnet view (C): from the car's bonnet, the rider's eyes, the helicopter's nose. [height, forward, looking down]
 const BON = {car:[1.32, 0.78, 0.06], arteon:[1.42, 0.88, 0.06], frontera:[1.36, 1.06, 0.06], sti:[1.3, 0.92, 0.06], quad:[1.62, 0.02, 0.2], crx:[1.1, 0.62, 0.06], fwd:[1.17, 0.78, 0.06], rally:[1.26, 0.98, 0.06], lr:[1.2, 0.75, 0.06], busa:[1.42, -0.04, 0.24], enduro:[1.6, 0.06, 0.16], scooter:[1.6, 0.08, 0.15], heli:[1.78, 1.75, 0.12], ec135:[1.6, 3.8, 0.12], police:[1.3, 0.9, 0.06], amb:[2.0, 0.95, 0.1], b412:[1.98, 1.6, 0.12]}, bonQ = new THREE.Quaternion(), bonE = new THREE.Euler(0, 0, 0, 'YXZ'), BON_Y = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
 const camSay = () => { if (camMode === 5 && !UND.said){ UND.said = 1; toast(t('camU'), '', 3500); } }, camNext = () => { camMode = [4, 2, G.state === 'play' && UND.can() ? 5 : 0, 1, 3, 0][camMode]; camSay(); }, camSet = m => { if (m === 5 && !(G.state === 'play' && UND.can())) return; camMode = m; camSay(); };
-// a rally car at speed, seen from its bonnet or its seat: the stiff springs hand every unevenness on - nothing below 40 km/h, full at 150; rougher on gravel and grass, still in the air, in patches as the road goes
+// a rally car at speed, seen from its bonnet or its seat: the stiff springs hand every unevenness on - nothing below 100 km/h, full at 190; rougher on gravel and grass, still in the air, in patches as the road goes
 const RIG = {t: 0, d: 0, k: 0, y: 0, x: 0, p: 0, r: 0, w: 0, on: () => G.mode === 'rally' || car.kind === 'rally' || car.kind === 'sti',
-  step(dt){ const v = Math.abs(car.v), a = this.on() && !(car.wr > 0) ? smooth(11, 42, v)*(car.vy !== 0 ? .12 : car.grs ? 2.1 : car.offr ? 1.7 : 1) : 0; this.k += (a - this.k)*Math.min(1, dt*(a < this.k ? 14 : 7)); if (this.k < .002){ this.y = this.x = this.p = this.r = this.w = 0; return; }
+  step(dt){ const v = Math.abs(car.v), a = this.on() && !(car.wr > 0) ? smooth(28, 53, v)*(car.vy !== 0 ? .12 : car.grs ? 1.5 : car.offr ? 1.3 : 1) : 0; this.k += (a - this.k)*Math.min(1, dt*(a < this.k ? 14 : 7)); if (this.k < .002){ this.y = this.x = this.p = this.r = this.w = 0; return; }
     this.t += dt*(.8 + .35*Math.min(1, v/46)); this.d += v*dt; const t = this.t, d = this.d, k = this.k*(.72 + .3*Math.sin(d*.043) + .28*Math.sin(d*.117 + 1.3)); // patches of 50 to 150 m
-    this.p = .012*k*shakeW(t, 52, 79, 121); this.r = .0096*k*shakeW(t + 2.3, 43, 71, 109); this.w = .005*k*shakeW(t + 5.1, 37, 61, 97); this.y = .017*k*shakeW(t + 1.1, 57, 88, 131); this.x = .008*k*shakeW(t + 7.7, 41, 67, 101); },
+    this.p = .006*k*shakeW(t, 52, 79, 121); this.r = .0046*k*shakeW(t + 2.3, 43, 71, 109); this.w = .0024*k*shakeW(t + 5.1, 37, 61, 97); this.y = .008*k*shakeW(t + 1.1, 57, 88, 131); this.x = .004*k*shakeW(t + 7.7, 41, 67, 101); },
   turn(q){ if (this.p || this.r) q.multiply(ckQ2.setFromEuler(bonE.set(this.p, this.w, this.r))); }};
 function bonView(dt){ RIG.step(G.state === 'play' ? dt : 0);
   const st = G.state === 'pause' ? G.prev : G.state === 'games' ? G.prevG : G.state === 'map' ? bigV.from : G.state, h = G.state === 'heli', R = car.mesh && car.mesh.userData.rider;
